@@ -151,6 +151,8 @@ python3 -m http.server 8000
 
 Then open <http://localhost:8000>. Three.js loads from a CDN, so you need to be online. To put your own copy online, use any static host. On GitHub, that is **Settings → Pages → Deploy from a branch**, then `main` and `/ (root)`.
 
+`index.html` loads `workshop.js` and `farm-data.js` with a `?v=` number on the end, so browsers don't keep an old cached copy of one file alongside a new one of the other. Raise that file's number whenever you change it.
+
 | File | What it does |
 |---|---|
 | `index.html` | The page: scene, animals, seasons, controls and crop numbers |
