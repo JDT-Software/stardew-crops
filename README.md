@@ -9,7 +9,7 @@ A low-poly 3D farm that is also a chart. Each beam of light is a Stardew Valley 
 - **Barns** and **Coops** fly you over to the animals.
 - Crops in **red pits** lose money.
 - A **welcome window** explains the page and how the crop numbers are worked out. Reopen it with the light bulb.
-- **Workshop** reads your save file and shows what you can craft right now, what is one ingredient short, and which chest everything is in. Tap a chest to look inside.
+- **Crafting** reads your save file and shows what you can craft right now, what is one ingredient short, and which chest everything is in. Tap a chest to look inside.
 
 ## Run it
 
@@ -62,7 +62,7 @@ The buttons at the top right zoom, turn and reset the view, and turn the animal 
 | File | What it does |
 |---|---|
 | `index.html` | The page: scene, animals, seasons, controls and crop numbers |
-| `workshop.js` | The Workshop: crafting recipes, the save reader and the panel |
+| `workshop.js` | The Crafting panel: recipes, the save reader and the panel |
 | `farm-data.js` | The crop models, packed as text. Generated, so don't edit it by hand |
 | `tools/build_model.py` | Sculpts the crops with [Sculta](https://github.com/wrong-nebula/sculta) and writes `farm-data.js` |
 

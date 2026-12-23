@@ -264,7 +264,7 @@ function body(){
     return`<button class="back" data-do="back">‹ Back</button><h2>${view.chest<0?'':dot(c)}${esc(c.name)}${view.chest<0||c.name==='Fridge'?'':' chest'}</h2><ul>${c.items.map(thing).join('')||'<p class="none">Empty.</p>'}</ul>`;
   }
   if(view.tab==='chests')return`<ul>${W.save.chests.map((c,n)=>`<li><button class="thing" data-chest="${n}"><span>${dot(c)}${esc(c.name)}</span><em>${c.items.length} kinds</em></button></li>`).join('')}<li><button class="thing" data-chest="-1"><span>Backpack</span><em>${W.save.bag.length} kinds</em></button></li></ul>`;
-  if(view.tab==='now')return group('Good to make next',made.next.map(r=>recipe(r,true)).join(''))+group('Everything you can make',made.now.filter(r=>!made.next.includes(r)).map(r=>recipe(r)).join(''))+'<p class="none">Each number counts that craft on its own. Two crafts that share an ingredient share the pile.</p>';
+  if(view.tab==='now')return group('Available to craft',made.next.map(r=>recipe(r,true)).join(''))+group('More you can make',made.now.filter(r=>!made.next.includes(r)).map(r=>recipe(r)).join(''))+'<p class="none">Each number counts that craft on its own. Two crafts that share an ingredient share the pile.</p>';
   return`<ul>${made[view.tab].map(r=>recipe(r,true)).join('')||'<p class="none">Nothing here.</p>'}</ul>`;
 }
 const dot=c=>`<i style="background:${c.color||'#b9793c'}"></i>`;
@@ -275,10 +275,23 @@ function head(){
   <div class="tabs">${[['now','Make now'],['almost','Almost'],['later','Not yet'],['chests','Chests']].map(([k,n])=>`<button data-tab="${k}" aria-pressed="${!words&&!view.item&&view.chest==null&&view.tab===k}">${n}<b>${k==='chests'?s.chests.length:made[k].length}</b></button>`).join('')}</div>`;
 }
 function draw(all=true){
-  if(all)box.innerHTML=`<header><span>Workshop</span><button data-do="close" aria-label="Close the Workshop">×</button></header><p class="oops" role="alert"${problem?'':' hidden'}>${esc(problem)}</p><div class="head">${head()}</div><div class="body"></div>`;
+  if(all)box.innerHTML=`<header><span>Crafting</span><button data-do="close" aria-label="Close Crafting">×</button></header><p class="oops" role="alert"${problem?'':' hidden'}>${esc(problem)}</p><div class="head">${head()}</div><div class="body"></div>`;
   else for(const b of box.querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',!words&&!view.item&&view.chest==null&&view.tab===b.dataset.tab);
-  const b=box.querySelector('.body');b.innerHTML=body();b.scrollTop=0;
+  const b=box.querySelector('.body');b.innerHTML=body();b.scrollTop=0;tuck(false);
 }
+// on a phone, scrolling down tucks away everything under the yellow bar, and scrolling up brings it back
+const small=matchMedia('(max-width:620px)');let lastTop=0,settle=0;
+function tuck(on){if(box.classList.contains('tucked')===on)return;box.classList.toggle('tucked',on);settle=Date.now()+320;}
+box.addEventListener('scroll',e=>{
+  const b=e.target;if(!b.classList||!b.classList.contains('body')||!small.matches)return;
+  const top=b.scrollTop,by=top-lastTop;
+  if(Date.now()<settle){lastTop=top;return;} // the list is changing size, not being scrolled
+  if(top<=4){tuck(false);lastTop=top;return;}
+  if(Math.abs(by)<10)return;
+  lastTop=top;
+  const h=box.querySelector('.head'),typing=document.activeElement&&document.activeElement.id==='find';
+  if(by>0){if(!typing&&(box.classList.contains('tucked')||b.scrollHeight-b.clientHeight>h.offsetHeight+80))tuck(true);}else tuck(false);
+},true);
 const tell=()=>W.onview&&W.onview(isOpen,isOpen&&view.chest!=null&&view.chest>=0?view.chest:-1);
 function go(v,keep){if(!keep)back.push(view);view=v;words='';draw();tell();}
 W.open=v=>{back=[];words='';problem='';view={tab:view.tab||'now',...v};if(v)back=[{tab:view.tab}];isOpen=true;box.hidden=false;document.body.classList.add('shopping');draw();tell();};
@@ -295,6 +308,7 @@ W.load=load;
 const pick=document.createElement('input');pick.type='file';pick.hidden=true;pick.id='savefile';document.body.appendChild(pick);
 pick.addEventListener('change',()=>{load(pick.files[0]);pick.value='';});
 box.addEventListener('click',e=>{
+  if(e.target.closest('header')&&!e.target.closest('button')){tuck(false);return;}
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.item)go({tab:view.tab,item:d.item});
   else if(d.chest)go({tab:view.tab,chest:+d.chest});
