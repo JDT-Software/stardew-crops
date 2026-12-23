@@ -1,4 +1,4 @@
-# Harvest Profit Farm
+# Stardew 3D Wiki
 
 A small 3D wiki for Stardew Valley. Fly around a low-poly farm and tap things to see what they cost, need and earn. Plug in your own save file, and it also shows what you can craft from your own chests.
 
