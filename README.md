@@ -24,6 +24,14 @@ Then open http://localhost:8000. Three.js loads from a CDN, so you need to be on
 
 In the repo, go to **Settings → Pages**, choose **Deploy from a branch**, then `main` and `/ (root)`.
 
+## Live updates
+
+```bash
+dotnet run --project helper
+```
+
+This serves the whole page at `http://localhost:5249` and watches your Stardew Valley saves folder, so the Workshop panel refreshes itself every time the game saves (go to bed, or save and quit). It's entirely optional, only listens on your own machine, and doesn't change the public GitHub Pages site at all.
+
 ## Controls
 
 | | Mouse | Touch |
