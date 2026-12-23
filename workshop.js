@@ -319,8 +319,7 @@ function refreshPreserving(){
   const b2=box.querySelector('.body');if(b2)b2.scrollTop=top;
   if(hadFocus){const f2=box.querySelector('#find');if(f2){f2.focus();f2.setSelectionRange(sel[0],sel[1]);}}
 }
-if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){
-  let sawHelper=false;
+if(document.querySelector('meta[name="stardew-helper"]')){
   LIVE={state:'connecting',at:null};
   function setLive(next){
     if(LIVE===next)return;
@@ -329,20 +328,17 @@ if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){
   }
   function syncNow(){
     fetch('/save/info').then(r=>{
-      const fromHelper=(r.headers.get('content-type')||'').indexOf('application/json')===0;
-      if(!fromHelper){setLive(null);return null;}
-      sawHelper=true;
       if(r.status===404){setLive({state:'none',at:null});return null;}
       if(!r.ok)throw new Error('bad status');
       return r.json();
     }).then(info=>info&&fetch('/save').then(r=>{if(!r.ok)throw new Error('bad status');return r.text();}).then(text=>{
       take(readSave(text),true);setLive({state:'live',at:info.lastWriteUtc});
-    })).catch(()=>{if(sawHelper)setLive({state:'offline',at:LIVE&&LIVE.at});});
+    })).catch(()=>setLive({state:'offline',at:LIVE&&LIVE.at}));
   }
   syncNow();
   const es=new EventSource('/save/events');
   es.onopen=syncNow;
   es.onmessage=syncNow;
-  es.onerror=()=>{if(sawHelper)setLive({state:'offline',at:LIVE&&LIVE.at});};
+  es.onerror=()=>setLive({state:'offline',at:LIVE&&LIVE.at});
 }
 })();

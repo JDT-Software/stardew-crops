@@ -9,7 +9,12 @@ builder.Services.AddHostedService<SaveWatcherService>();
 var app = builder.Build();
 
 var repoRoot = Path.GetFullPath(Path.Combine(app.Environment.ContentRootPath, ".."));
-app.MapGet("/", () => Results.File(Path.Combine(repoRoot, "index.html"), "text/html"));
+app.MapGet("/", () =>
+{
+    var html = File.ReadAllText(Path.Combine(repoRoot, "index.html"));
+    html = html.Replace("<head>", "<head>\n<meta name=\"stardew-helper\" content=\"1\">", StringComparison.OrdinalIgnoreCase);
+    return Results.Content(html, "text/html");
+});
 app.MapGet("/workshop.js", () => Results.File(Path.Combine(repoRoot, "workshop.js"), "text/javascript"));
 app.MapGet("/farm-data.js", () => Results.File(Path.Combine(repoRoot, "farm-data.js"), "text/javascript"));
 
