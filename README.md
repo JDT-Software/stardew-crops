@@ -1,51 +1,122 @@
 # Harvest Profit Farm
 
-A low-poly 3D farm that is also a chart. Each beam of light is a Stardew Valley crop, and its height is the profit from 40 tiles over one 28-day season.
+A small 3D wiki for Stardew Valley. Fly around a low-poly farm and tap things to see what they cost, need and earn. Plug in your own save file, and it also shows what you can craft from your own chests.
 
-- **Pick a season** to fly to its field, and the whole valley changes with it: blossom, fireflies or falling leaves.
-- **Tap a crop** for its full breakdown: harvests, seed cost, prices, revenue and profit.
-- **Tap an animal** for its price, products, income over 28 days and how long it takes to pay off.
-- **Tap a barn, a coop or its pen** for the gold, wood and stone it takes to build.
-- **Barns** and **Coops** fly you over to the animals.
-- Crops in **red pits** lose money.
-- A **welcome window** explains the page and how the crop numbers are worked out. Reopen it with the light bulb.
-- **Crafting** reads your save file and shows what you can craft right now, what is one ingredient short, and which chest everything is in. Tap a chest to look inside.
+**[Open the farm](https://jdt-software.github.io/stardew-crops/)**. It runs in your browser, with nothing to install.
 
-## Run it
+## What you can do
 
-There is no build step.
+- **Crops:** each beam of light is a crop, and its height is the profit from 40 tiles over one 28-day season. Crops in red pits lose money.
+- **Animals:** what each one costs, makes and earns.
+- **Barns and coops:** what they take to build, and who can live there.
+- **Crafting:** what you can make right now, what is one ingredient short, and which chest everything is in.
+
+The light bulb in the corner explains the page and how the numbers are worked out.
+
+## Plug in your info
+
+There are three ways to connect your save. Pick the one that suits you.
+
+| | Best for | Updates by itself |
+|---|---|---|
+| [1. Choose the file](#1-choose-the-file) | A quick look, nothing to install | No |
+| [2. Run the helper on your computer](#2-run-the-helper-on-your-computer) | Keeping the farm open while you play | Yes |
+| [3. Run the helper on a home server](#3-run-the-helper-on-a-home-server) | Using it from your phone or other devices | Yes |
+
+### Where your save is
+
+| System | Saves folder |
+|---|---|
+| Windows | `%AppData%\StardewValley\Saves` |
+| macOS | `~/.config/StardewValley/Saves` |
+| Linux | `~/.config/StardewValley/Saves` |
+
+Each farm has its own folder, named like `FarmName_123456789`. The save is the file inside it **with the same name as the folder**. Ignore `SaveGameInfo` and anything ending in `_old`.
+
+The game writes a new save when you go to bed.
+
+### 1. Choose the file
+
+1. Open the farm and tap **Crafting**.
+2. Under **Plug in your info**, press **Choose save file** and pick your save, or drop the file anywhere on the page.
+
+After you've played another day, press **Load newer save** to update it.
+
+### 2. Run the helper on your computer
+
+The helper is a small program that watches your saves folder and updates the page whenever the game saves. You need [Git](https://git-scm.com/downloads) and the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 
 ```bash
-python3 -m http.server 8000
-```
-
-Then open http://localhost:8000. Three.js loads from a CDN, so you need to be online.
-
-## Put it online
-
-In the repo, go to **Settings → Pages**, choose **Deploy from a branch**, then `main` and `/ (root)`.
-
-## Live updates
-
-```bash
+git clone https://github.com/JDT-Software/stardew-crops.git
+cd stardew-crops
 dotnet run --project helper
 ```
 
-This serves the whole page at `http://localhost:5249` and watches your Stardew Valley saves folder, so the Workshop panel refreshes itself every time the game saves (go to bed, or save and quit). It's entirely optional, only listens on your own machine, and doesn't change the public GitHub Pages site at all.
+Then open <http://localhost:5249>. Your chests appear without choosing a file.
 
-## Run it on a home server
-
-If something like Syncthing copies your saves folder to another machine (a home server, a NAS), you can run the same live-updating helper there instead, in Docker:
+On Windows and Linux it finds your saves by itself. On macOS, or if your saves are somewhere else, tell it where to look:
 
 ```bash
-cp .env.example .env
-# edit .env: set SAVES_FOLDER_HOST to where your saves end up on that machine
-docker compose up -d
+Stardew__SavesFolder="$HOME/.config/StardewValley/Saves" dotnet run --project helper
 ```
 
-Then open `http://<that machine's address>:8095` (or whatever port you set in `.env`). The saves folder is mounted read-only, and the container restarts on its own if it ever stops unexpectedly.
+In Windows PowerShell, that is:
 
-**This helper has no login of any kind.** Keep it on your private LAN — never expose it to the internet.
+```powershell
+$env:Stardew__SavesFolder = "D:\path\to\Saves"
+dotnet run --project helper
+```
+
+### 3. Run the helper on a home server
+
+This works on any machine with [Docker](https://docs.docker.com/get-started/get-docker/) that stays on.
+
+**First, get your saves onto the server.** Use any tool that keeps a folder in sync, such as [Syncthing](https://syncthing.net/). Make it one way, from the computer you play on to the server, so nothing on the server can change your real saves. Keep a backup of your saves folder before you set it up.
+
+**Then start the helper on the server:**
+
+```bash
+git clone https://github.com/JDT-Software/stardew-crops.git
+cd stardew-crops
+cp .env.example .env
+```
+
+Edit `.env`:
+
+| Setting | What it does |
+|---|---|
+| `SAVES_FOLDER_HOST` | The full path of the synced saves folder on the server. Required |
+| `PORT` | The port to open the farm on. The default is 8095 |
+| `ALLOWED_HOSTS` | The names and addresses you open it by, separated by semicolons. Any are allowed if you leave it out |
+
+```bash
+docker compose up -d --build
+```
+
+Open `http://your-server:8095` from any device on your network.
+
+To update to a newer version:
+
+```bash
+git pull
+docker compose up -d --build
+```
+
+> **The helper has no login.** Keep it on your home network or a private VPN, and don't open its port to the internet.
+
+### If your chests don't show up
+
+- **The page asks for a file:** you're on the public site, or a copy that isn't served by the helper. Open the helper's own address instead.
+- **"Helper running, no save found yet":** the saves folder setting is wrong, or nothing has synced yet. It should be the folder that *contains* your farm's folder.
+- **It shows an old day:** sleep in the game first, then check that your sync tool is running.
+- **To see what the helper is doing on a server:** `docker compose logs --tail 50`
+
+## Your save stays yours
+
+- The save is read in your browser. The public site never uploads it.
+- The helper only ever reads your saves. In Docker, the folder is mounted read-only.
+- Your browser remembers a short list of what is in your chests, so the page can show it next time.
+- If you fork this repo, never commit a save file. `.gitignore` leaves them out.
 
 ## Controls
 
@@ -55,36 +126,11 @@ Then open `http://<that machine's address>:8095` (or whatever port you set in `.
 | Zoom | Scroll | Pinch |
 | Move | Right-drag | Two fingers |
 
-The buttons at the top right zoom, turn and reset the view, and turn the animal sounds on or off.
-
-## What's here
-
-| File | What it does |
-|---|---|
-| `index.html` | The page: scene, animals, seasons, controls and crop numbers |
-| `workshop.js` | The Crafting panel: recipes, the save reader and the panel |
-| `farm-data.js` | The crop models, packed as text. Generated, so don't edit it by hand |
-| `tools/build_model.py` | Sculpts the crops with [Sculta](https://github.com/wrong-nebula/sculta) and writes `farm-data.js` |
-
-Good places to start tinkering in `index.html`:
-
-- `PLOTS`, `YARDS`, `SHOP` and `LANES`: where the fields, pens, workshop and paths sit, and how far each is turned
-- `LOOK`: every colour in the valley, in the order All, Spring, Summer, Fall
-- `KINDS`: the shape, size, speed and voice of each animal
-- `VOICES`: the sound each animal makes, built in code with no audio files
-- `LIVE`: which animals live in which pen
-- `BEASTS` and `HOMES`: the animal and building facts shown on the cards
-
-## Your save file
-
-The save is read inside your browser and never uploaded or changed. Only a short list of what your chests hold is remembered, in that browser. The game writes a new save when you go to bed, so load it again after that.
-
-Crafting recipes are for game version 1.6.15, from the wiki's [recipe data](https://stardewvalleywiki.com/Modding:Recipe_data).
-
-Never commit a save file here: `.gitignore` leaves them out.
+Tap a crop, animal, building or name to zoom in on it. The buttons at the top right zoom, turn and reset the view, and turn the animal sounds on or off.
 
 ## How the profit is worked out
 
+- 40 tiles of one crop over one 28-day season
 - Planted on day 1, watered daily, and replanted on harvest day where needed
 - Regular, silver and gold prices averaged equally; iridium left out
 - Extra berries and bonus potatoes counted at the regular price
@@ -93,8 +139,39 @@ Never commit a save file here: `.gitignore` leaves them out.
 
 Animal income is for one grown, fed animal over 28 days, selling regular-quality products raw. It leaves out the building and hay.
 
-Prices, growth times and building costs come from the Stardew Valley Wiki: [Crops](https://stardewvalleywiki.com/Crops), [Animals](https://stardewvalleywiki.com/Animals), [Barn](https://stardewvalleywiki.com/Barn) and [Coop](https://stardewvalleywiki.com/Coop).
+Crafting recipes are for game version 1.6.15.
 
-The letter shapes of the 3D names come from the [Pixel Game font](https://www.fontspace.com/pixel-game-font-f121080) by suhadidesign, which is free for personal, non-commercial use only. The font file itself isn't included.
+## Change it or host your own
 
-This is an unofficial fan project, not affiliated with the makers of Stardew Valley. All models are original.
+The page has no build step. Serve the folder with any web server, for example:
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open <http://localhost:8000>. Three.js loads from a CDN, so you need to be online. To put your own copy online, use any static host. On GitHub, that is **Settings → Pages → Deploy from a branch**, then `main` and `/ (root)`.
+
+| File | What it does |
+|---|---|
+| `index.html` | The page: scene, animals, seasons, controls and crop numbers |
+| `workshop.js` | Crafting: the recipes, the save reader and the panel |
+| `farm-data.js` | The crop models, packed as text. Generated, so don't edit it by hand |
+| `helper/` | The program that watches your saves and serves the page (.NET) |
+| `helper.Tests/` | Tests for the helper. Run them with `dotnet test helper.Tests` |
+| `tools/build_model.py` | Sculpts the crops with [Sculta](https://github.com/wrong-nebula/sculta) and writes `farm-data.js` |
+
+Good places to start tinkering in `index.html`:
+
+- `LOOK`: every colour in the valley, in the order All, Spring, Summer, Fall
+- `PLOTS`, `YARDS`, `SHOP` and `LANES`: where the fields, pens, crafting shed and paths sit
+- `KINDS`: the shape, size, speed and voice of each animal
+- `VOICES`: the sound each animal makes, built in code with no audio files
+- `LIVE`: which animals live in which pen
+- `BEASTS` and `HOMES`: the animal and building facts shown on the cards
+
+## Credits
+
+- Prices, growth times, building costs and recipes come from the [Stardew Valley Wiki](https://stardewvalleywiki.com): [Crops](https://stardewvalleywiki.com/Crops), [Animals](https://stardewvalleywiki.com/Animals), [Barn](https://stardewvalleywiki.com/Barn), [Coop](https://stardewvalleywiki.com/Coop) and [recipe data](https://stardewvalleywiki.com/Modding:Recipe_data).
+- The letter shapes of the 3D names come from the [Pixel Game font](https://www.fontspace.com/pixel-game-font-f121080) by suhadidesign, which is free for personal, non-commercial use only. The font file itself isn't included.
+
+This is an unofficial fan project, not affiliated with the makers of Stardew Valley.
