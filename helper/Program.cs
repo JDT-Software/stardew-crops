@@ -6,6 +6,13 @@ builder.Services.AddSingleton<SaveLocator>();
 builder.Services.AddSingleton<SaveEventHub>();
 builder.Services.AddHostedService<SaveWatcherService>();
 
+// appsettings.json's "Urls" key and the ASPNETCORE_URLS env var don't compete in the same
+// configuration slot (ASPNETCORE_URLS isn't remapped to "urls" by the plain, unprefixed
+// AddEnvironmentVariables() the default host uses), so only fall back to our default when
+// nothing has set ASPNETCORE_URLS — that keeps the Docker image's ENV ASPNETCORE_URLS in charge.
+if (Environment.GetEnvironmentVariable("ASPNETCORE_URLS") is null)
+    builder.WebHost.UseUrls("http://localhost:5249");
+
 var app = builder.Build();
 
 var repoRoot = Path.GetFullPath(Path.Combine(app.Environment.ContentRootPath, ".."));
