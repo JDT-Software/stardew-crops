@@ -1,0 +1,11 @@
+services:
+  stardew-helper:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8095}:8080"
+    environment:
+      Stardew__SavesFolder: /saves
+      AllowedHosts: ${ALLOWED_HOSTS:-*}
+    volumes:
+      - ${SAVES_FOLDER_HOST}:/saves:ro

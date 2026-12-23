@@ -5,3 +5,4 @@ helper/obj/
 helper.Tests/bin/
 helper.Tests/obj/
 docs/superpowers/
+.env
