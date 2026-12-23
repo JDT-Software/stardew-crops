@@ -229,8 +229,9 @@ const box=document.getElementById('shop'),esc=v=>String(v).replace(/[&<>"]/g,c=>
 const PATH='%AppData%\\StardewValley\\Saves';
 let made=null,view={tab:'now'},back=[],words='',problem='',isOpen=false,LIVE=null;
 function liveTime(iso){try{return new Date(iso).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});}catch{return'';}}
+const PLUG_URL='https://github.com/JDT-Software/stardew-crops#live-updates';
 function liveNote(){
-  if(!LIVE)return'';
+  if(!LIVE)return`<p class="live off">Plug your info in. <a href="${PLUG_URL}" target="_blank" rel="noopener">How</a></p>`;
   if(LIVE.state==='live')return`<p class="live">● Live <small>saved ${esc(liveTime(LIVE.at))}</small></p>`;
   if(LIVE.state==='none')return`<p class="live off">○ Helper running, no save found yet</p>`;
   if(LIVE.state==='offline')return`<p class="live off">○ Helper not responding — retrying…</p>`;
