@@ -1,6 +1,6 @@
 # Stardew 3D Wiki
 
-A small 3D wiki for Stardew Valley. Fly around a low-poly farm and tap things to see what they cost, need and earn. Plug in your own save file, and it also shows what you can craft from your own chests. I can't memorise all the ingredients/materials needed I built this in.
+A small 3D wiki for Stardew Valley. Fly around a low-poly farm and tap things to see what they cost, need and earn. Plug in your own save file, and it also shows what you can craft from your own chests. I can't memorise all the ingredients/materials needed so I added this in.
 
 **[Open the farm](https://jdt-software.github.io/stardew-crops/)**. It runs in your browser, with nothing to install.
 
