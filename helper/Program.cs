@@ -1,3 +1,4 @@
+using System.Text.Json;
 using helper;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -7,6 +8,45 @@ builder.Services.AddHostedService<SaveWatcherService>();
 
 var app = builder.Build();
 
-app.MapGet("/", () => "Hello World!");
+var repoRoot = Path.GetFullPath(Path.Combine(app.Environment.ContentRootPath, ".."));
+app.MapGet("/", () => Results.File(Path.Combine(repoRoot, "index.html"), "text/html"));
+app.MapGet("/workshop.js", () => Results.File(Path.Combine(repoRoot, "workshop.js"), "text/javascript"));
+app.MapGet("/farm-data.js", () => Results.File(Path.Combine(repoRoot, "farm-data.js"), "text/javascript"));
+
+app.MapGet("/save/info", (SaveLocator locator) =>
+{
+    var save = locator.FindLatestSave();
+    return save is null
+        ? Results.NotFound(new { message = $"No Stardew Valley save was found in {locator.SavesFolder}." })
+        : Results.Ok(new { farm = save.FarmName, lastWriteUtc = save.LastWriteUtc });
+});
+
+app.MapGet("/save", (HttpContext ctx, SaveLocator locator) =>
+{
+    var save = locator.FindLatestSave();
+    if (save is null) return Results.NotFound(new { message = "No Stardew Valley save was found." });
+    ctx.Response.Headers.CacheControl = "no-store";
+    var stream = new FileStream(save.FilePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+    return Results.Stream(stream, "application/xml");
+});
+
+app.MapGet("/save/events", async (HttpContext ctx, SaveEventHub hub) =>
+{
+    ctx.Response.Headers.CacheControl = "no-cache";
+    ctx.Response.ContentType = "text/event-stream";
+    await ctx.Response.WriteAsync(":connected\n\n", ctx.RequestAborted); // an SSE comment opens the stream immediately, so EventSource sees it as open instead of waiting for the first save
+    await ctx.Response.Body.FlushAsync(ctx.RequestAborted);
+    var reader = hub.Subscribe(out var id);
+    try
+    {
+        await foreach (var save in reader.ReadAllAsync(ctx.RequestAborted))
+        {
+            var json = JsonSerializer.Serialize(new { farm = save.FarmName, lastWriteUtc = save.LastWriteUtc });
+            await ctx.Response.WriteAsync($"data: {json}\n\n", ctx.RequestAborted);
+            await ctx.Response.Body.FlushAsync(ctx.RequestAborted);
+        }
+    }
+    finally { hub.Unsubscribe(id); }
+});
 
 app.Run();
