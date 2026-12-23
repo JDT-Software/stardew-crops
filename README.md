@@ -33,6 +33,20 @@ dotnet run --project helper
 
 This serves the whole page at `http://localhost:5249` and watches your Stardew Valley saves folder, so the Workshop panel refreshes itself every time the game saves (go to bed, or save and quit). It's entirely optional, only listens on your own machine, and doesn't change the public GitHub Pages site at all.
 
+## Run it on a home server
+
+If something like Syncthing copies your saves folder to another machine (a home server, a NAS), you can run the same live-updating helper there instead, in Docker:
+
+```bash
+cp .env.example .env
+# edit .env: set SAVES_FOLDER_HOST to where your saves end up on that machine
+docker compose up -d
+```
+
+Then open `http://<that machine's address>:8095` (or whatever port you set in `.env`). The saves folder is mounted read-only, and the container restarts on its own if it ever stops unexpectedly.
+
+**This helper has no login of any kind.** Keep it on your private LAN — never expose it to the internet.
+
 ## Controls
 
 | | Mouse | Touch |
