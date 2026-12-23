@@ -1,0 +1,304 @@
+// The Workshop: reads a Stardew Valley save in the browser and works out what you can craft.
+// Nothing is uploaded. Only a short list of what is in your chests is remembered, in this browser.
+(()=>{
+// crafting recipes for game version 1.6.15: name | ingredient id and count pairs | how many you get | where it is learned
+// ids starting BC are machines; -4 is any fish and -777 any wild seeds
+const RAW=`Wood Fence|388 2|1|start
+Stone Fence|390 2|1|Farming 2
+Iron Fence|335 1|10|Farming 4
+Hardwood Fence|709 1|1|Farming 6
+Grass Starter|771 10|1|
+Blue Grass Starter|771 25 Moss 10 MysticSyrup 1|1|
+Gate|388 10|1|start
+Chest|388 50|1|start
+Big Chest|388 120 334 2|1|
+Stone Chest|390 50|1|
+Big Stone Chest|390 250|1|
+Torch|388 1 92 2|1|start
+Scarecrow|388 50 382 1 771 20|1|Farming 1
+Deluxe Scarecrow|388 50 386 1 771 40|1|
+Bee House|388 40 382 8 335 1 724 1|1|Farming 3
+Keg|388 30 334 1 335 1 725 1|1|Farming 8
+Cask|388 20 709 1|1|
+Dehydrator|388 30 330 2 82 1|1|
+Furnace|378 20 390 25|1|
+Heavy Furnace|BC13 2 335 3 390 50|1|
+Anvil|335 50|1|
+Mini-Forge|852 5 335 10 336 10 337 5|1|
+Garden Pot|330 1 390 10 338 1|1|
+Wood Sign|388 25|1|start
+Stone Sign|390 25|1|start
+Dark Sign|767 5 881 5|1|Krobus 3♥
+Text Sign|388 25|1|start
+Cheese Press|388 45 390 45 709 10 334 1|1|Farming 6
+Mayonnaise Machine|388 15 390 15 86 1 334 1|1|Farming 2
+Seed Maker|388 25 382 10 336 1|1|Farming 9
+Loom|388 60 771 30 726 1|1|Farming 7
+Oil Maker|766 50 709 20 336 1|1|Farming 8
+Recycling Machine|388 25 390 25 335 1|1|Fishing 4
+Worm Bin|709 15 336 1 335 1 771 50|1|Fishing 4
+Deluxe Worm Bin|BC154 1 Moss 30|1|Fishing 8
+Bait Maker|335 3 393 3 397 1|1|Fishing 6
+Fish Smoker|709 10 SeaJelly 1 RiverJelly 1 CaveJelly 1|1|
+Preserves Jar|388 50 390 40 382 8|1|Farming 4
+Charcoal Kiln|388 20 334 2|1|Foraging 2
+Tapper|388 40 334 2|1|Foraging 4
+Mushroom Log|709 10 Moss 10|1|Foraging 4
+Lightning Rod|335 1 338 1 767 5|1|Foraging 6
+Slime Incubator|337 2 766 100|1|Combat 8
+Slime Egg-Press|382 25 82 1 787 1|1|Combat 6
+Crystalarium|390 99 336 5 337 2 787 1|1|Mining 9
+Mini-Jukebox|335 2 787 1|1|
+Sprinkler|334 1 335 1|1|Farming 2
+Quality Sprinkler|335 1 336 1 338 1|1|Farming 6
+Iridium Sprinkler|336 1 337 1 787 1|1|Farming 9
+Staircase|390 99|1|Mining 2
+Flute Block|388 10 378 2 771 20|1|
+Drum Block|390 10 378 2 771 20|1|
+Basic Fertilizer|92 2|1|Farming 1
+Tree Fertilizer|771 5 390 5|1|Foraging 7
+Mystic Tree Seed|309 5 310 5 311 5 292 5|1|
+Quality Fertilizer|92 4 -4 1|2|Farming 9
+Basic Retaining Soil|390 2|1|Farming 4
+Quality Retaining Soil|390 3 330 1|2|Farming 7
+Speed-Gro|726 1 Moss 5|5|Farming 3
+Deluxe Speed-Gro|725 1 881 5|5|Farming 8
+Hyper Speed-Gro|909 1 881 3 768 1|1|
+Deluxe Fertilizer|337 1 92 40|5|
+Deluxe Retaining Soil|390 5 771 3 330 1|1|
+Cherry Bomb|378 4 382 1|1|Mining 1
+Bomb|380 4 382 1|1|Mining 6
+Mega Bomb|384 4 768 1 769 1|1|Mining 8
+Explosive Ammo|335 1 382 2|5|Combat 8
+Transmute (Fe)|334 3|1|Mining 4
+Transmute (Au)|335 2|1|Mining 7
+Ancient Seeds|114 1|1|
+Wild Seeds (Sp)|16 1 18 1 20 1 22 1|10|Foraging 1
+Wild Seeds (Su)|396 1 398 1 402 1|10|Foraging 4
+Wild Seeds (Fa)|404 1 406 1 408 1 410 1|10|Foraging 6
+Wild Seeds (Wi)|412 1 414 1 416 1 418 1|10|Foraging 7
+Fiber Seeds|770 1 92 5 330 1|4|
+Tea Sapling|-777 2 771 5 388 5|1|
+Warp Totem: Farm|709 1 340 1 771 20|1|Foraging 8
+Warp Totem: Mountains|709 1 335 1 390 25|1|Foraging 7
+Warp Totem: Beach|709 1 393 2 771 10|1|Foraging 6
+Warp Totem: Desert|709 2 88 1 386 4|1|
+Warp Totem: Island|709 5 852 1 829 1|1|
+Rain Totem|709 1 432 1 726 5|1|Foraging 9
+Treasure Totem|709 5 MysticSyrup 1 Moss 10|1|
+Cookout Kit|388 15 771 10 382 3|1|Foraging 3
+Tent Kit|709 10 771 25 428 1|1|Foraging 8
+Field Snack|309 1 310 1 311 1|1|Foraging 1
+Statue Of Blessings|390 999 771 999 92 999 Moss 333|1|
+Statue Of The Dwarf King|337 20|1|
+Jack-O-Lantern|276 1 93 1|1|
+Wood Floor|388 1|1|
+Straw Floor|388 1 771 1|1|
+Weathered Floor|388 1|1|
+Rustic Plank Floor|388 1|1|
+Crystal Floor|338 1|5|
+Stone Floor|390 1|1|
+Stone Walkway Floor|390 1|1|
+Brick Floor|330 2 390 5|5|
+Wood Path|388 1|1|start
+Gravel Path|390 1|1|start
+Cobblestone Path|390 1|1|start
+Stepping Stone Path|390 1|1|
+Crystal Path|338 1|5|
+Bait|684 1|5|Fishing 2
+Deluxe Bait|685 5 Moss 2|5|Fishing 4
+Wild Bait|771 10 684 5 766 5|5|
+Challenge Bait|881 5 Moss 2|5|
+Magnet|335 1|3|Fishing 9
+Spinner|335 2|1|Fishing 6
+Dressed Spinner|335 2 428 1|1|Fishing 8
+Trap Bobber|334 1 92 10|1|Fishing 6
+Sonar Bobber|335 1 338 2|1|Fishing 6
+Cork Bobber|388 10 709 5 766 10|1|Fishing 7
+Treasure Hunter|336 2|1|Fishing 7
+Barbed Hook|334 1 335 1 336 1|1|Fishing 8
+Oil Of Garlic|248 10 247 1|1|Combat 6
+Life Elixir|420 1 422 1 257 1 281 1|1|Combat 2
+Crab Pot|388 40 335 3|1|Fishing 3
+Iridium Band|337 5 768 50 769 50|1|Combat 9
+Wedding Ring|337 5 74 1|1|
+Ring of Yoba|336 5 335 5 72 1|1|Combat 7
+Sturdy Ring|334 2 684 25 766 25|1|Combat 1
+Warrior Ring|335 10 382 25 84 10|1|Combat 4
+Tub o' Flowers|388 15 427 1 429 1 453 1 455 1|1|
+Wooden Brazier|388 10 382 1 771 5|1|
+Wicked Statue|382 5 390 25|1|
+Stone Brazier|390 10 382 1 771 5|1|
+Gold Brazier|336 1 382 1 771 5|1|
+Campfire|390 10 388 10 771 10|1|start
+Stump Brazier|709 5 382 1|1|
+Carved Brazier|709 10 382 1|1|
+Skull Brazier|881 10|1|
+Barrel Brazier|388 50 768 1 382 1|1|
+Marble Brazier|567 1 62 1 390 100|1|
+Wood Lamp-post|388 50 787 1|1|
+Iron Lamp-post|335 1 787 1|1|
+Fairy Dust|72 1 595 1|1|
+Bug Steak|684 10|1|Combat 1
+Quality Bobber|334 1 92 20 768 5|1|
+Monster Musk|767 30 766 30|1|
+Mini-Obelisk|709 30 768 20 336 3|1|
+Farm Computer|122 1 787 1 338 10|1|
+Ostrich Incubator|881 50 709 50 848 20|1|
+Geode Crusher|336 2 390 50 72 1|1|
+Solar Panel|338 10 335 5 336 5|1|
+Bone Mill|881 10 330 3 390 20|1|
+Thorns Ring|881 50 390 50 336 1|1|Combat 7
+Glowstone Ring|768 5 335 5|1|Mining 4
+Heavy Tapper|709 30 910 1|1|
+Hopper|709 10 337 1 910 1|1|
+Magic Bait|909 1 684 3|5|`;
+const ITEM={};
+`388 Wood|390 Stone|335 Iron Bar|709 Hardwood|771 Fiber|Moss Moss|MysticSyrup Mystic Syrup|334 Copper Bar|92 Sap|382 Coal|386 Iridium Ore|724 Maple Syrup|725 Oak Resin|726 Pine Tar|330 Clay|82 Fire Quartz|378 Copper Ore|BC13 Furnace|852 Dragon Tooth|336 Gold Bar|337 Iridium Bar|338 Refined Quartz|767 Bat Wing|881 Bone Fragment|86 Earth Crystal|766 Slime|BC154 Worm Bin|393 Coral|397 Sea Urchin|SeaJelly Sea Jelly|RiverJelly River Jelly|CaveJelly Cave Jelly|787 Battery Pack|909 Radioactive Ore|910 Radioactive Bar|768 Solar Essence|769 Void Essence|384 Gold Ore|380 Iron Ore|114 Ancient Seed|16 Wild Horseradish|18 Daffodil|20 Leek|22 Dandelion|396 Spice Berry|398 Grape|402 Sweet Pea|404 Common Mushroom|406 Wild Plum|408 Hazelnut|410 Blackberry|412 Winter Root|414 Crystal Fruit|416 Snow Yam|418 Crocus|309 Acorn|310 Maple Seed|311 Pine Cone|292 Mahogany Seed|770 Mixed Seeds|-777 Wild Seeds (any)|340 Honey|88 Coconut|829 Ginger|432 Truffle Oil|428 Cloth|276 Pumpkin|93 Torch|684 Bug Meat|685 Bait|248 Garlic|247 Oil|420 Red Mushroom|422 Purple Mushroom|257 Morel|281 Chanterelle|74 Prismatic Shard|72 Diamond|84 Frozen Tear|427 Tulip Bulb|429 Jazz Seeds|453 Poppy Seeds|455 Spangle Seeds|567 Marble|62 Aquamarine|595 Fairy Rose|122 Dwarf Gadget|848 Cinder Shard|-4 Fish (any)`.split('|').forEach(p=>{const n=p.indexOf(' ');ITEM[p.slice(0,n)]=p.slice(n+1);});
+// where to get the things you tend to be short of
+const HINT={725:'Tapper on an oak tree',724:'Tapper on a maple tree',726:'Tapper on a pine tree',378:'Mines, floors 1 to 39',380:'Mines, floors 40 to 79',384:'Mines, floors 80 to 119',386:'Skull Cavern',
+  334:'Furnace: 5 Copper Ore + 1 Coal',335:'Furnace: 5 Iron Ore + 1 Coal',336:'Furnace: 5 Gold Ore + 1 Coal',337:'Furnace: 5 Iridium Ore + 1 Coal',338:'Furnace: 1 Quartz + 1 Coal',382:'Mines, or a Charcoal Kiln',
+  684:'Bugs, grubs and flies in the Mines',393:'The Beach, on the sand',397:'The Beach, on the sand',428:'Loom, from wool',787:'Lightning Rod after a storm','-4':'Any fish you catch',BC154:'Craft a Worm Bin first',BC13:'Craft a Furnace first',
+  420:'Forage, summer and fall',422:'Mines, or Mushroom Boxes',257:'Forage in spring',281:'Mushroom Boxes, or the Secret Woods',330:'Hoe the ground',709:'Large stumps and logs',771:'Cut weeds',92:'Chop trees',766:'Slimes',767:'Bats in the Mines',84:'Mines, floors 40 to 79',881:'Skeletons, or dig sites',
+  16:'Forage in spring',18:'Forage in spring',20:'Forage in spring',22:'Forage in spring',396:'Forage in summer',398:'Forage in summer',402:'Forage in summer',406:'Forage in fall',408:'Forage in fall',410:'Forage in fall',404:'Forage in fall'};
+// the most useful things first: [how many are worth having, why]
+const GOOD={'Preserves Jar':[8,'Turns crops into jelly and pickles that sell for more.'],Keg:[8,'Turns fruit into wine and hops into pale ale.'],'Quality Sprinkler':[8,'Waters 8 tiles every morning.'],'Iridium Sprinkler':[6,'Waters 24 tiles every morning.'],
+  Tapper:[6,'Collects the syrups that Kegs, Bee Houses and Looms need.'],'Bee House':[4,'Makes honey by itself, except in winter.'],'Lightning Rod':[4,'Catches storms and makes Battery Packs.'],Crystalarium:[2,'Copies a gem over and over.'],'Seed Maker':[1,'Turns a crop back into seeds.'],
+  Furnace:[3,'Smelts ore into bars.'],'Ancient Seeds':[1,'Turns the artifact into a seed you can plant.'],'Recycling Machine':[1,'Turns fished-up trash into something useful.'],Chest:[6,'More room to sort things.'],Loom:[1,'Turns wool into cloth.'],'Cheese Press':[1,'Turns milk into cheese.'],'Mayonnaise Machine':[1,'Turns eggs into mayonnaise.'],'Oil Maker':[1,'Turns truffles into oil.'],'Deluxe Speed-Gro':[10,'Crops grow 25% faster.'],'Speed-Gro':[10,'Crops grow 10% faster.'],'Crab Pot':[6,'Catches shellfish every day.'],Staircase:[5,'Skips a floor in the Mines.']};
+const RANK=Object.keys(GOOD);
+const NICE={'Wild Seeds (Sp)':'Spring Seeds','Wild Seeds (Su)':'Summer Seeds','Wild Seeds (Fa)':'Fall Seeds','Wild Seeds (Wi)':'Winter Seeds','Transmute (Fe)':'Iron Bar, from copper','Transmute (Au)':'Gold Bar, from iron'};
+const RECIPES=RAW.split('\n').map(l=>{const [id,parts,makes,from]=l.split('|'),p=parts.split(' '),need=[];for(let n=0;n<p.length;n+=2)need.push([p[n],+p[n+1]]);return{id,name:NICE[id]||id,need,makes:+makes,from};});
+
+// ---------- reading the save ----------
+const kid=(e,tag)=>{for(let c=e&&e.firstElementChild;c;c=c.nextElementSibling)if(c.tagName===tag)return c;return null;};
+const say=(e,tag)=>{const c=kid(e,tag);return c?c.textContent:'';};
+const type=e=>e.getAttribute('xsi:type')||'';
+function itemsOf(list){
+  const got={};
+  for(const e of list?list.children:[]){
+    if(e.getAttribute('xsi:nil')==='true'||!say(e,'name'))continue;
+    const t=type(e),plain=!t||/Object$|^Torch$|^Chest$|^CrabPot$|^Cask$/.test(t),raw=say(e,'itemId')||say(e,'parentSheetIndex');
+    const id=(plain?say(e,'bigCraftable')==='true'?'BC':'':t+':')+raw;
+    const g=got[id]||(got[id]={id,name:say(e,'name'),cat:+say(e,'category')||0,n:0});g.n+=+say(e,'stack')||1;
+  }
+  return Object.values(got);
+}
+const SORTS=[['Gear',c=>c<=-95||c===-22||c===-21],['Farming',c=>c===-74||c===-19||c===-75],['Minerals',c=>c===-2||c===-12||c===-15],['Food',c=>c===-7||c===-79||c===-26||c===-5||c===-6],['Fish',c=>c===-4],['Materials',c=>c===-16||c===-28||c===-81||c===-23||c===-8]];
+const sortOf=items=>{let best=['Mixed',0];for(const [n,f] of SORTS){const k=items.filter(i=>f(i.cat)).length;if(k>best[1])best=[n,k];}return best[0];};
+function readSave(text){
+  const doc=new DOMParser().parseFromString(text.replace(/^\uFEFF/,''),'text/xml'),root=doc.documentElement;
+  if(root.tagName==='Farmer')throw new Error('That is SaveGameInfo, which only holds your character. Pick the bigger file next to it, named after your farm.');
+  if(root.tagName!=='SaveGame'||!kid(root,'player'))throw new Error('That does not look like a Stardew Valley save. Pick the file named after your farm, like Farm_123456789.');
+  const player=kid(root,'player'),chests=[],placed={};
+  const where=e=>{for(let p=e.parentElement;p;p=p.parentElement)if(p.tagName==='GameLocation'||p.tagName==='indoors')return say(p,'name');return'';};
+  for(const e of root.getElementsByTagName('Object')){
+    if(e.parentElement.tagName!=='value')continue;
+    const at=where(e);if(at!=='Mountain'){const n=say(e,'name');placed[n]=(placed[n]||0)+1;}
+    if(type(e)==='Chest'&&say(e,'playerChest')==='true'){
+      const items=itemsOf(kid(e,'items')),c=kid(e,'playerChoiceColor'),rgb=['R','G','B'].map(k=>+say(c,k)||0),t=kid(e,'tileLocation');
+      chests.push({items,at,x:+say(t,'X'),y:+say(t,'Y'),color:rgb.some(Boolean)?'#'+rgb.map(v=>v.toString(16).padStart(2,'0')).join(''):''});
+    }
+  }
+  for(const e of root.getElementsByTagName('fridge')){const items=itemsOf(kid(e,'items'));if(items.length)chests.push({items,at:'Fridge',x:0,y:0,color:'#e8eef2',name:'Fridge'});}
+  chests.sort((a,b)=>(a.at!=='Farm')-(b.at!=='Farm')||a.at.localeCompare(b.at)||a.y-b.y||a.x-b.x);
+  const used={};for(const c of chests)if(!c.name){const n=c.items.length?sortOf(c.items):'Empty';used[n]=(used[n]||0)+1;c.name=n+(used[n]>1?' '+used[n]:'');}
+  const list=kid(player,'craftingRecipes'),jobs=kid(player,'professions'),season=say(root,'currentSeason');
+  return{farm:say(player,'farmName'),day:(season[0]||'').toUpperCase()+season.slice(1)+' '+say(root,'dayOfMonth')+', Year '+say(root,'year'),version:say(root,'gameVersion'),
+    chests,bag:itemsOf(kid(player,'items')),known:[...(list?list.children:[])].map(e=>say(kid(e,'key'),'string')),trapper:[...(jobs?jobs.children:[])].some(e=>e.textContent==='7'),placed};
+}
+function work(s){ // what is there, where it is, and what it makes
+  const stock={},add=(i,spot)=>{const g=stock[i.id]||(stock[i.id]={id:i.id,name:i.name,cat:i.cat,n:0,spots:[]});g.n+=i.n;g.spots.push([spot,i.n]);};
+  s.chests.forEach((c,n)=>c.items.forEach(i=>add(i,n)));s.bag.forEach(i=>add(i,-1));
+  const plain=Object.values(stock).filter(i=>!i.id.includes(':'));
+  const have=id=>id==='-4'?plain.filter(i=>i.cat===-4).reduce((t,i)=>t+i.n,0):id==='-777'?['495','496','497','498'].reduce((t,k)=>t+(stock[k]?stock[k].n:0),0):stock[id]?stock[id].n:0;
+  const known=new Set(s.known);
+  const list=RECIPES.map(r=>{
+    const need=r.id==='Crab Pot'&&s.trapper?[['388',25],['334',2]]:r.need; // Trappers build Crab Pots for less
+    const parts=need.map(([id,q])=>({id,q,has:have(id),name:ITEM[id]||id}));
+    return{...r,parts,known:known.has(r.id),times:Math.min(...parts.map(p=>p.has/p.q|0)),short:parts.filter(p=>p.has<p.q),own:(s.placed[r.id]||0)+Object.values(stock).filter(i=>i.name===r.id).reduce((t,i)=>t+i.n,0)};
+  });
+  const rank=r=>{const k=RANK.indexOf(r.id);return k<0?99:k;},by=(a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name);
+  const mine=list.filter(r=>r.known).sort(by);
+  const now=mine.filter(r=>r.times>0);
+  return{stock,list,now,almost:mine.filter(r=>r.short.length===1),later:mine.filter(r=>r.short.length>1).sort((a,b)=>a.short.length-b.short.length||by(a,b)),next:now.filter(r=>GOOD[r.id]&&r.own<GOOD[r.id][0]).slice(0,3)};
+}
+
+// ---------- the panel ----------
+const W=window.Workshop={save:null,onsave:null,onview:null,readSave,work};
+const box=document.getElementById('shop'),esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),num=v=>v.toLocaleString('en-US');
+const PATH='%AppData%\\StardewValley\\Saves';
+let made=null,view={tab:'now'},back=[],words='',problem='',isOpen=false;
+const chip=p=>`<button class="part${p.has<p.q?' short':''}" data-item="${esc(p.id)}">${esc(p.name)} <b>${num(p.has)}/${num(p.q)}</b></button>`;
+const recipe=(r,why)=>`<li><div class="line"><span>${esc(r.name)}${r.makes>1?` <small>makes ${r.makes}</small>`:''}</span>${!r.known?`<em>${r.from&&r.from!=='start'?esc(r.from):'Not learned'}</em>`:r.times?`<em class="yes">Make ${num(r.times)}</em>`:`<em>${r.short.length===1?'1 short':r.short.length+' short'}</em>`}</div>
+  ${why&&GOOD[r.id]?`<p>${GOOD[r.id][1]}${r.own?` You have ${num(r.own)}.`:''}</p>`:''}<div class="parts">${r.parts.map(chip).join('')}</div>
+  ${r.known&&r.short.length===1?`<p>Need ${num(r.short[0].q-r.short[0].has)} more ${esc(r.short[0].name)}${HINT[r.short[0].id]?'. '+HINT[r.short[0].id]:''}.</p>`:''}</li>`;
+const uses=id=>made.list.filter(r=>r.parts.some(p=>p.id===id||(p.id==='-4'&&made.stock[id]&&made.stock[id].cat===-4)));
+const thing=i=>{const all=uses(i.id),u=all.filter(r=>r.known).length;return`<li><button class="thing" data-item="${esc(i.id)}"><span>${esc(i.name)} <b>×${num(i.n)}</b></span><em>${u?`${u} recipe${u>1?'s':''}`:all.length?'Not learned yet':'Not in recipes'}</em></button></li>`;};
+const group=(title,html)=>html?`<h3>${title}</h3><ul>${html}</ul>`:'';
+function body(){
+  if(!W.save)return`<div class="load"><p>Open your save and the chests fill up with what you really own.</p><button class="go" data-do="pick">Choose save file</button>
+    <ol><li>In the file window, paste this in the address bar: <code>${PATH}</code> <button data-do="copy">Copy</button></li><li>Open the folder named after your farm.</li><li>Pick the file with the <b>same name as the folder</b>. Not SaveGameInfo, and not the one ending in _old.</li></ol>
+    <p>You can also drop the file anywhere on the farm. It is read here in your browser and never uploaded or changed.</p></div>`;
+  const q=words.trim().toLowerCase();
+  if(q){
+    const things=Object.values(made.stock).filter(i=>i.name.toLowerCase().includes(q)).sort((a,b)=>b.n-a.n),rs=made.list.filter(r=>(r.name+' '+r.id).toLowerCase().includes(q)).sort((a,b)=>b.known-a.known||b.times-a.times);
+    return group('In your chests',things.map(thing).join(''))+group('Recipes',rs.map(r=>recipe(r,true)).join(''))||'<p class="none">Nothing in your chests or recipes has that name.</p>';
+  }
+  if(view.item){
+    const i=made.stock[view.item],name=i?i.name:ITEM[view.item]||view.item,u=uses(view.item),order=(a,b)=>b.times-a.times;
+    const spots=i?i.spots.map(([c,n])=>c<0?`<li><div class="line"><span>Backpack</span><b>×${num(n)}</b></div></li>`:`<li><button class="thing" data-chest="${c}"><span>${dot(W.save.chests[c])}${esc(W.save.chests[c].name)} chest</span><b>×${num(n)}</b></button></li>`).join(''):'';
+    return`<button class="back" data-do="back">‹ Back</button><h2>${esc(name)}${i?` <b>×${num(i.n)}</b>`:''}</h2>${i?'':`<p class="none">You have none.${HINT[view.item]?` Get it here: ${HINT[view.item]}.`:''}</p>`}`+group('Where it is',spots)
+      +group('Used in',u.filter(r=>r.known).sort(order).map(r=>recipe(r)).join(''))+group('Used in, but not learned yet',u.filter(r=>!r.known).map(r=>recipe(r)).join(''))
+      +(u.length?'':'<p class="none">No crafting recipe uses this. It may still go in a machine, a bundle or a quest, so check before you sell it.</p>');
+  }
+  if(view.chest!=null){
+    const c=view.chest<0?{name:'Backpack',items:W.save.bag}:W.save.chests[view.chest];
+    return`<button class="back" data-do="back">‹ Back</button><h2>${view.chest<0?'':dot(c)}${esc(c.name)}${view.chest<0||c.name==='Fridge'?'':' chest'}</h2><ul>${c.items.map(thing).join('')||'<p class="none">Empty.</p>'}</ul>`;
+  }
+  if(view.tab==='chests')return`<ul>${W.save.chests.map((c,n)=>`<li><button class="thing" data-chest="${n}"><span>${dot(c)}${esc(c.name)}</span><em>${c.items.length} kinds</em></button></li>`).join('')}<li><button class="thing" data-chest="-1"><span>Backpack</span><em>${W.save.bag.length} kinds</em></button></li></ul>`;
+  if(view.tab==='now')return group('Good to make next',made.next.map(r=>recipe(r,true)).join(''))+group('Everything you can make',made.now.filter(r=>!made.next.includes(r)).map(r=>recipe(r)).join(''))+'<p class="none">Each number counts that craft on its own. Two crafts that share an ingredient share the pile.</p>';
+  return`<ul>${made[view.tab].map(r=>recipe(r,true)).join('')||'<p class="none">Nothing here.</p>'}</ul>`;
+}
+const dot=c=>`<i style="background:${c.color||'#b9793c'}"></i>`;
+function head(){
+  const s=W.save;if(!s)return'';
+  return`<p class="when"><span>${esc(s.farm)} Farm<br>${esc(s.day)}</span><button data-do="pick">Load newer save</button></p>
+  <input id="find" type="search" placeholder="Search an item or recipe" aria-label="Search an item or recipe" autocomplete="off" value="${esc(words)}">
+  <div class="tabs">${[['now','Make now'],['almost','Almost'],['later','Not yet'],['chests','Chests']].map(([k,n])=>`<button data-tab="${k}" aria-pressed="${!words&&!view.item&&view.chest==null&&view.tab===k}">${n}<b>${k==='chests'?s.chests.length:made[k].length}</b></button>`).join('')}</div>`;
+}
+function draw(all=true){
+  if(all)box.innerHTML=`<header><span>Workshop</span><button data-do="close" aria-label="Close the Workshop">×</button></header><p class="oops" role="alert"${problem?'':' hidden'}>${esc(problem)}</p><div class="head">${head()}</div><div class="body"></div>`;
+  else for(const b of box.querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',!words&&!view.item&&view.chest==null&&view.tab===b.dataset.tab);
+  const b=box.querySelector('.body');b.innerHTML=body();b.scrollTop=0;
+}
+const tell=()=>W.onview&&W.onview(isOpen,isOpen&&view.chest!=null&&view.chest>=0?view.chest:-1);
+function go(v,keep){if(!keep)back.push(view);view=v;words='';draw();tell();}
+W.open=v=>{back=[];words='';problem='';view={tab:view.tab||'now',...v};if(v)back=[{tab:view.tab}];isOpen=true;box.hidden=false;document.body.classList.add('shopping');draw();tell();};
+W.close=()=>{if(!isOpen)return;isOpen=false;box.hidden=true;document.body.classList.remove('shopping');view={tab:view.tab||'now'};tell();};
+W.isOpen=()=>isOpen;
+function take(s,keep){W.save=s;made=work(s);W.made=made;if(keep)try{localStorage.setItem('farm-save',JSON.stringify({v:1,s}));}catch{}if(W.onsave)W.onsave(s);}
+async function load(file){
+  if(!file)return;problem='';
+  try{take(readSave(await file.text()),true);view={tab:'now'};back=[];words='';}
+  catch(e){problem=/^That/.test(e.message)?e.message:'That file could not be read. Try choosing it again.';}
+  if(isOpen){draw();tell();}else{const p=problem;W.open();problem=p;draw();}
+}
+W.load=load;
+const pick=document.createElement('input');pick.type='file';pick.hidden=true;pick.id='savefile';document.body.appendChild(pick);
+pick.addEventListener('change',()=>{load(pick.files[0]);pick.value='';});
+box.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.item)go({tab:view.tab,item:d.item});
+  else if(d.chest)go({tab:view.tab,chest:+d.chest});
+  else if(d.tab){back=[];go({tab:d.tab},true);}
+  else if(d.do==='pick')pick.click();
+  else if(d.do==='close')W.close();
+  else if(d.do==='back')go(back.pop()||{tab:view.tab||'now'},true);
+  else if(d.do==='copy')Promise.resolve().then(()=>navigator.clipboard.writeText(PATH)).then(()=>b.textContent='Copied',()=>{const r=document.createRange();r.selectNodeContents(b.previousElementSibling);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Press Ctrl+C';});
+});
+box.addEventListener('input',e=>{if(e.target.id==='find'){words=e.target.value;draw(false);}});
+addEventListener('keydown',e=>{if(e.key==='Escape')W.close();});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();load(e.dataTransfer&&e.dataTransfer.files[0]);});
+try{const kept=JSON.parse(localStorage.getItem('farm-save'));if(kept&&kept.v===1)take(kept.s);}catch{}
+})();
