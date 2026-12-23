@@ -10,7 +10,8 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#9bd4f5;font-family:'VT323',monospace;color:#3b2212}
 #c{position:fixed;inset:0;touch-action:none}
 .box{position:fixed;background:#ffe9b8;border:4px solid #8a4b1f;box-shadow:0 0 0 3px #3b2212;padding:8px 14px}
-#top{left:14px;top:14px;max-width:min(290px,calc(100% - 120px));padding:6px 12px}h1{margin:0;font-size:27px;font-weight:400;line-height:1}#top div{font-size:17px;line-height:1.05}
+#about{position:fixed;left:14px;top:14px;z-index:2;width:44px;padding:0;display:grid;place-items:center;background:#ffd54f}
+#about svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#about .glass{fill:#fff6c9}
 #nav{position:fixed;right:14px;top:14px;display:grid;gap:6px;z-index:2}
 #nav button{width:44px;padding:0;display:grid;place-items:center}
 #nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
@@ -34,7 +35,7 @@ button[aria-pressed=true]{background:#ffd54f}
 #card .total.loss{background:#b3261e}
 #shop{left:14px;top:14px;bottom:84px;width:392px;max-width:calc(100% - 100px);box-sizing:border-box;padding:0;z-index:3;display:flex;flex-direction:column;background:#4a2a14;color:#fff4d6;border-color:#ffb627;font-size:19px;line-height:1.1}
 #shop[hidden]{display:none}
-.shopping #top{display:none}
+.shopping #about{display:none}
 #shop header{display:flex;justify-content:space-between;align-items:center;background:#ffb627;color:#2a1608;font-size:27px;padding:2px 4px 2px 12px}
 #shop button{font-size:19px;min-height:40px;padding:2px 10px;border-width:2px}
 #shop header button{width:44px;background:#fff4d6;font-size:24px}
@@ -65,11 +66,26 @@ button[aria-pressed=true]{background:#ffd54f}
 #shop ol{margin:0;padding-left:30px;display:grid;gap:9px}#shop code{font:18px 'VT323',monospace;background:#2a1608;padding:1px 4px;overflow-wrap:anywhere}
 #shop .load button:not(.go){min-height:32px}
 @media(max-width:620px){#shop{left:0;right:0;top:auto;bottom:0;width:100%;max-width:none;height:64%;border-width:4px 0 0}.shopping #bar{display:none}#bar{gap:6px}}
+#hello{width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);box-sizing:border-box;padding:0;overflow:hidden;background:#ffe9b8;color:#3b2212;border:4px solid #8a4b1f;box-shadow:0 0 0 3px #3b2212,0 14px 34px rgba(0,0,0,.45);font-size:20px;line-height:1.12}
+#hello[open]{display:flex;flex-direction:column}
+#hello::backdrop{background:rgba(30,18,6,.45)}
+#hello h2{margin:0;padding:8px 16px;background:#ffb627;color:#2a1608;font-size:32px;font-weight:400;line-height:1.05;border-bottom:3px solid #3b2212}
+#hello .in{overflow-y:auto;padding:14px 16px;display:grid;gap:12px}
+#hello p{margin:0}#hello .lead{font-size:23px}
+#hello dl{margin:0;display:grid;gap:7px}#hello dl div{display:grid;grid-template-columns:132px 1fr;gap:10px}
+#hello dt{color:#8a3a12}#hello dd{margin:0}
+#hello section{background:#4a2a14;color:#fff4d6;padding:10px 14px 12px}#hello h3{margin:0 0 5px;font-size:24px;font-weight:400;color:#ffd54f}
+#hello .fine{font-size:17px;color:#6b4526}
+#hello form{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;border-top:3px solid #3b2212}
+#hello label{display:flex;align-items:center;gap:8px;min-height:44px;font-size:18px;cursor:pointer}#hello input{width:20px;height:20px;margin:0;accent-color:#8a4b1f}
+#hello form button{background:#ffd54f;font-size:23px}
+@media(max-width:480px){#hello dl div{grid-template-columns:1fr;gap:0}#hello form button{width:100%}}
+@media(prefers-reduced-motion:no-preference){#hello[open]{animation:hello .32s ease-out}@keyframes hello{0%{scale:.6;opacity:0}70%{scale:1.03;opacity:1}100%{scale:1}}}
 </style>
 </head>
 <body>
 <canvas id="c" aria-label="3D farm chart of crop profit per season, with animals in their barns and coops"></canvas>
-<div class="box" id="top"><h1>Harvest Profit Farm</h1><div>40 tiles each, gold after seeds. Red pits lose money. Tap a crop, an animal, a barn or a coop. Tap the Workshop to see what you can craft.</div></div>
+<button id="about" aria-label="About this farm" title="About this farm"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="glass" d="M8.5 16.5c0-2.2-3-3.6-3-7.2a6.5 6.5 0 0 1 13 0c0 3.6-3 5-3 7.2z"/><path d="M9 19.5h6M10.5 22h3M12 16.5v-4.2M9.8 10.4l2.2 1.9 2.2-1.9"/></svg></button>
 <div class="box" id="card" aria-live="polite"></div>
 <section class="box" id="shop" aria-label="Workshop" hidden></section>
 <div id="nav">
@@ -81,6 +97,35 @@ button[aria-pressed=true]{background:#ffd54f}
 <button id="mute" aria-label="Animal sounds" aria-pressed="true" title="Animal sounds"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
 </div>
 <div id="bar"></div>
+<dialog id="hello" aria-labelledby="hello-title">
+<h2 id="hello-title">Harvest Profit Farm</h2>
+<div class="in">
+<p class="lead">A small 3D wiki for Stardew Valley. Tap things to see what they cost, need and earn.</p>
+<section><h3>Crop numbers are for 40 tiles</h3>
+<p>Every crop is an estimate for 40 tiles over one 28-day season, sold at the average of regular, silver and gold prices. Seeds are the only cost. Fertiliser and profession bonuses aren’t counted.</p></section>
+<dl>
+<div><dt>Crops</dt><dd>Taller beams of light earn more. Red pits lose money.</dd></div>
+<div><dt>Animals</dt><dd>What each one costs, makes and earns.</dd></div>
+<div><dt>Barns and coops</dt><dd>What you need to build them, and who can live there.</dd></div>
+<div><dt>Workshop</dt><dd>Load your save to see what you can craft.</dd></div>
+</dl>
+<p class="fine">Drag to spin, scroll or pinch to zoom. The light bulb brings this back. Figures come from the Stardew Valley Wiki. This is an unofficial fan project.</p>
+</div>
+<form method="dialog"><label><input type="checkbox" id="hush"> Don’t show this again</label><button autofocus>Explore the farm</button></form>
+</dialog>
+<script>
+// the welcome window: opens with the page until someone asks it not to, and again from the light bulb
+(()=>{
+  const hello=document.getElementById('hello'),hush=document.getElementById('hush');
+  let quiet=false;try{quiet=localStorage.getItem('farm-hello')==='off';}catch{}
+  hush.checked=quiet;
+  const open=()=>{if(!hello.open)hello.showModal();hello.querySelector('.in').scrollTop=0;};
+  hello.addEventListener('close',()=>{try{localStorage.setItem('farm-hello',hush.checked?'off':'on');}catch{}});
+  hello.addEventListener('click',e=>{if(e.target===hello)hello.close();}); // a tap outside the window
+  document.getElementById('about').addEventListener('click',open);
+  if(!quiet)open();
+})();
+</script>
 <script src="farm-data.js"></script>
 <script src="workshop.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -495,7 +540,23 @@ function label(text,h,r,gold){ // a sign, or a crop's name with its gold underne
 }
 const crops=[],picks=[],pivots={},coins=[];
 const JUMP=400;
-const SLIM={bar:0.6,pit:0.72,crop:0.84}; // 1 is the original width; heights never change, so the chart stays true
+const SLIM={pit:0.72,crop:0.84}; // 1 is the original width
+// each profit column is a straight beam of light: a clear shell, a brighter core, a bright rim on top and a glow on the soil
+const BEAM=['#5cff3d','#ffc800','#ff8420'],BEAM_WIDE=0.62;
+const beamPaint=BEAM.map(()=>new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:THREE.DoubleSide}));
+function beamShape(r,tall){
+  const pos=[],col=[],main=new THREE.Color(BEAM[r]),hot=main.clone().lerp(new THREE.Color('#ffffff'),0.6),N=12;
+  const band=(r0,y0,a0,c0,r1,y1,a1,c1)=>{for(let n=0;n<N;n++){ // a ring of panels, fading from one edge to the other
+    const u=n/N*Math.PI*2,v=(n+1)/N*Math.PI*2,p=[[u,r0,y0,a0,c0],[v,r0,y0,a0,c0],[v,r1,y1,a1,c1],[u,r1,y1,a1,c1]];
+    for(const k of[0,1,2,0,2,3]){const [q,w,y,a,c]=p[k];pos.push(Math.cos(q)*w,y,Math.sin(q)*w);col.push(c.r,c.g,c.b,a);}
+  }};
+  const W=BEAM_WIDE,top=0.3+tall,low=0.36;
+  band(W*0.9,low+0.02,0.7,main,W*1.75,low+0.02,0,main);            // glow on the soil
+  band(W*0.45,0.3,0.6,hot,W*0.45,top,0.3,hot);                     // core
+  band(W,0.3,0.78,main,W,0.3+tall*0.5,0.52,main);band(W,0.3+tall*0.5,0.52,main,W,top,0.44,main); // shell
+  band(W*0.84,top,0.9,hot,W,top,0.9,hot);band(0,top,0.45,hot,W*0.84,top,0.3,main); // rim and lid
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,4));return g;
+}
 const coinShape=new THREE.CylinderGeometry(0.17,0.17,0.07,8);
 const coinPaint=new THREE.MeshStandardMaterial({color:'#ffd21f',emissive:'#7a5200',metalness:0.4,roughness:0.35});
 function jump(r,i){const c=pivots[r+'_'+i];if(c&&!c.start&&!still.matches)c.start=performance.now();}
@@ -900,6 +961,7 @@ function popIn(){
 
 const ready=gltf=>{
   const groups={},bars=[];
+  beamPaint.forEach((m,r)=>faders.push({m,c:new THREE.Color('#ffffff'),r}));
   gltf.scene.updateMatrixWorld(true);
   gltf.scene.traverse(o=>{
     if(!o.isMesh)return;
@@ -914,12 +976,15 @@ const ready=gltf=>{
     const key=hit?hit.slice(1).join('_'):'soil_'+row;(groups[key]||(groups[key]=[])).push(g);
   });
   for(const key in groups){
+    if(key.startsWith('bar_')){ // the sculpted column gives way to a beam of the same height
+      const [,r,i]=key.split('_').map(Number),[x,z]=cell(i),m=new THREE.Mesh(beamShape(r,H(DATA[r][i][1])),beamPaint[r]);
+      m.position.set(x,0,z);m.userData={r,i};beds[r].add(m);picks.push(m);bars.push({g:m,r,i});continue;
+    }
     const g=mergeGeometries(groups[key]);g.computeVertexNormals();
     const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true,side:THREE.DoubleSide}));m.castShadow=m.receiveShadow=true;
     const [kind,r,i]=key.split('_');beds[r].add(m);
     if(kind==='soil')continue;m.userData={r:+r,i:+i};picks.push(m);faders.push({m:m.material,c:new THREE.Color('#ffffff'),r:+r});
     if(kind==='pit'){const [x,z]=cell(+i),s=SLIM.pit;m.scale.set(s,1,s);m.position.set(x*(1-s),0,z*(1-s));}
-    if(kind==='bar'){const [x,z]=cell(+i),s=SLIM.bar,b=new THREE.Group();b.scale.set(s,1,s);b.position.set(x*(1-s),0,z*(1-s));beds[r].add(b);b.add(m);bars.push({g:b,r:+r,i:+i});}
     if(kind==='crop'){const [x,z]=cell(+i),b=new THREE.Group();const v=DATA[+r][+i][1],s=SLIM.crop,foot=v<0?0.5:0.3+H(v);b.position.set(x,0,z);m.scale.setScalar(s);m.position.set(-x*s,foot*(1-s),-z*s);beds[r].add(b);b.add(m);crops.push(pivots[r+'_'+i]={g:b,r:+r,i:+i,start:0});}
   }
   DATA.forEach((row,r)=>row.forEach(([n,v],i)=>{
@@ -951,6 +1016,7 @@ const ready=gltf=>{
     const move=!still.matches;
     const k=move?Math.min(1,Math.max(0,(t-start)/1200)):1,e=1-Math.pow(1-k,3);
     if(!grown){for(const b of bars){const s=Math.max(0.001,e);b.g.scale.y=s;b.g.position.y=0.3*(1-s);}renderer.shadowMap.needsUpdate=true;if(k===1)grown=true;}
+    beamPaint.forEach((m,r)=>m.opacity=(0.35+0.65*bright[r])*(move?0.9+0.1*Math.sin(t/900+r*2):1)); // a slow, gentle pulse
     for(const c of crops){const h=H(DATA[c.r][c.i][1]);let up=0,turn=0;
       if(c.start){
         const p=Math.min(1,Math.max(0,(performance.now()-c.start)/JUMP));

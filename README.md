@@ -1,6 +1,6 @@
 # Harvest Profit Farm
 
-A low-poly 3D farm that is also a chart. Each column is a Stardew Valley crop, and its height is the profit from 40 tiles over one 28-day season.
+A low-poly 3D farm that is also a chart. Each beam of light is a Stardew Valley crop, and its height is the profit from 40 tiles over one 28-day season.
 
 - **Pick a season** to fly to its field, and the whole valley changes with it: blossom, fireflies or falling leaves.
 - **Tap a crop** for its full breakdown: harvests, seed cost, prices, revenue and profit.
@@ -8,6 +8,7 @@ A low-poly 3D farm that is also a chart. Each column is a Stardew Valley crop, a
 - **Tap a barn, a coop or its pen** for the gold, wood and stone it takes to build.
 - **Barns** and **Coops** fly you over to the animals.
 - Crops in **red pits** lose money.
+- A **welcome window** explains the page and how the crop numbers are worked out. Reopen it with the light bulb.
 - **Workshop** reads your save file and shows what you can craft right now, what is one ingredient short, and which chest everything is in. Tap a chest to look inside.
 
 ## Run it
