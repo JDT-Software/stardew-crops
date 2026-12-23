@@ -227,7 +227,15 @@ function work(s){ // what is there, where it is, and what it makes
 const W=window.Workshop={save:null,onsave:null,onview:null,readSave,work};
 const box=document.getElementById('shop'),esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),num=v=>v.toLocaleString('en-US');
 const PATH='%AppData%\\StardewValley\\Saves';
-let made=null,view={tab:'now'},back=[],words='',problem='',isOpen=false;
+let made=null,view={tab:'now'},back=[],words='',problem='',isOpen=false,LIVE=null;
+function liveTime(iso){try{return new Date(iso).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});}catch{return'';}}
+function liveNote(){
+  if(!LIVE)return'';
+  if(LIVE.state==='live')return`<p class="live">● Live <small>saved ${esc(liveTime(LIVE.at))}</small></p>`;
+  if(LIVE.state==='none')return`<p class="live off">○ Helper running, no save found yet</p>`;
+  if(LIVE.state==='offline')return`<p class="live off">○ Helper not responding — retrying…</p>`;
+  return`<p class="live off">○ Looking for the helper…</p>`;
+}
 const chip=p=>`<button class="part${p.has<p.q?' short':''}" data-item="${esc(p.id)}">${esc(p.name)} <b>${num(p.has)}/${num(p.q)}</b></button>`;
 const recipe=(r,why)=>`<li><div class="line"><span>${esc(r.name)}${r.makes>1?` <small>makes ${r.makes}</small>`:''}</span>${!r.known?`<em>${r.from&&r.from!=='start'?esc(r.from):'Not learned'}</em>`:r.times?`<em class="yes">Make ${num(r.times)}</em>`:`<em>${r.short.length===1?'1 short':r.short.length+' short'}</em>`}</div>
   ${why&&GOOD[r.id]?`<p>${GOOD[r.id][1]}${r.own?` You have ${num(r.own)}.`:''}</p>`:''}<div class="parts">${r.parts.map(chip).join('')}</div>
@@ -236,7 +244,7 @@ const uses=id=>made.list.filter(r=>r.parts.some(p=>p.id===id||(p.id==='-4'&&made
 const thing=i=>{const all=uses(i.id),u=all.filter(r=>r.known).length;return`<li><button class="thing" data-item="${esc(i.id)}"><span>${esc(i.name)} <b>×${num(i.n)}</b></span><em>${u?`${u} recipe${u>1?'s':''}`:all.length?'Not learned yet':'Not in recipes'}</em></button></li>`;};
 const group=(title,html)=>html?`<h3>${title}</h3><ul>${html}</ul>`:'';
 function body(){
-  if(!W.save)return`<div class="load"><p>Open your save and the chests fill up with what you really own.</p><button class="go" data-do="pick">Choose save file</button>
+  if(!W.save)return`<div class="load"><p>Open your save and the chests fill up with what you really own.</p>${liveNote()}<button class="go" data-do="pick">Choose save file</button>
     <ol><li>In the file window, paste this in the address bar: <code>${PATH}</code> <button data-do="copy">Copy</button></li><li>Open the folder named after your farm.</li><li>Pick the file with the <b>same name as the folder</b>. Not SaveGameInfo, and not the one ending in _old.</li></ol>
     <p>You can also drop the file anywhere on the farm. It is read here in your browser and never uploaded or changed.</p></div>`;
   const q=words.trim().toLowerCase();
@@ -262,7 +270,7 @@ function body(){
 const dot=c=>`<i style="background:${c.color||'#b9793c'}"></i>`;
 function head(){
   const s=W.save;if(!s)return'';
-  return`<p class="when"><span>${esc(s.farm)} Farm<br>${esc(s.day)}</span><button data-do="pick">Load newer save</button></p>
+  return`<p class="when"><span>${esc(s.farm)} Farm<br>${esc(s.day)}</span><button data-do="pick">Load newer save</button></p>${liveNote()}
   <input id="find" type="search" placeholder="Search an item or recipe" aria-label="Search an item or recipe" autocomplete="off" value="${esc(words)}">
   <div class="tabs">${[['now','Make now'],['almost','Almost'],['later','Not yet'],['chests','Chests']].map(([k,n])=>`<button data-tab="${k}" aria-pressed="${!words&&!view.item&&view.chest==null&&view.tab===k}">${n}<b>${k==='chests'?s.chests.length:made[k].length}</b></button>`).join('')}</div>`;
 }
@@ -301,4 +309,30 @@ addEventListener('keydown',e=>{if(e.key==='Escape')W.close();});
 addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();load(e.dataTransfer&&e.dataTransfer.files[0]);});
 try{const kept=JSON.parse(localStorage.getItem('farm-save'));if(kept&&kept.v===1)take(kept.s);}catch{}
+
+function refreshPreserving(){
+  if(!isOpen)return;
+  const b=box.querySelector('.body'),top=b?b.scrollTop:0;
+  const find=box.querySelector('#find'),hadFocus=find===document.activeElement,sel=hadFocus?[find.selectionStart,find.selectionEnd]:null;
+  draw();
+  const b2=box.querySelector('.body');if(b2)b2.scrollTop=top;
+  if(hadFocus){const f2=box.querySelector('#find');if(f2){f2.focus();f2.setSelectionRange(sel[0],sel[1]);}}
+}
+if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){
+  LIVE={state:'connecting',at:null};
+  function syncNow(){
+    fetch('/save/info').then(r=>{
+      if(r.status===404){LIVE={state:'none',at:null};refreshPreserving();return null;}
+      if(!r.ok)throw new Error('bad status');
+      return r.json();
+    }).then(info=>info&&fetch('/save').then(r=>r.text()).then(text=>{
+      take(readSave(text),true);LIVE={state:'live',at:info.lastWriteUtc};refreshPreserving();
+    })).catch(()=>{LIVE={state:'offline',at:LIVE&&LIVE.at};refreshPreserving();});
+  }
+  syncNow();
+  const es=new EventSource('/save/events');
+  es.onopen=syncNow;
+  es.onmessage=syncNow;
+  es.onerror=()=>{LIVE={state:'offline',at:LIVE&&LIVE.at};refreshPreserving();};
+}
 })();
