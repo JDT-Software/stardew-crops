@@ -312,6 +312,7 @@ try{const kept=JSON.parse(localStorage.getItem('farm-save'));if(kept&&kept.v===1
 
 function refreshPreserving(){
   if(!isOpen)return;
+  if(view.chest!=null&&view.chest>=0&&(!W.save||!W.save.chests[view.chest]))view={tab:view.tab||'chests'};
   const b=box.querySelector('.body'),top=b?b.scrollTop:0;
   const find=box.querySelector('#find'),hadFocus=find===document.activeElement,sel=hadFocus?[find.selectionStart,find.selectionEnd]:null;
   draw();
@@ -319,20 +320,29 @@ function refreshPreserving(){
   if(hadFocus){const f2=box.querySelector('#find');if(f2){f2.focus();f2.setSelectionRange(sel[0],sel[1]);}}
 }
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){
+  let sawHelper=false;
   LIVE={state:'connecting',at:null};
+  function setLive(next){
+    if(LIVE===next)return;
+    if(LIVE&&next&&LIVE.state===next.state&&LIVE.at===next.at)return;
+    LIVE=next;refreshPreserving();
+  }
   function syncNow(){
     fetch('/save/info').then(r=>{
-      if(r.status===404){LIVE={state:'none',at:null};refreshPreserving();return null;}
+      const fromHelper=(r.headers.get('content-type')||'').indexOf('application/json')===0;
+      if(!fromHelper){setLive(null);return null;}
+      sawHelper=true;
+      if(r.status===404){setLive({state:'none',at:null});return null;}
       if(!r.ok)throw new Error('bad status');
       return r.json();
     }).then(info=>info&&fetch('/save').then(r=>{if(!r.ok)throw new Error('bad status');return r.text();}).then(text=>{
-      take(readSave(text),true);LIVE={state:'live',at:info.lastWriteUtc};refreshPreserving();
-    })).catch(()=>{LIVE={state:'offline',at:LIVE&&LIVE.at};refreshPreserving();});
+      take(readSave(text),true);setLive({state:'live',at:info.lastWriteUtc});
+    })).catch(()=>{if(sawHelper)setLive({state:'offline',at:LIVE&&LIVE.at});});
   }
   syncNow();
   const es=new EventSource('/save/events');
   es.onopen=syncNow;
   es.onmessage=syncNow;
-  es.onerror=()=>{LIVE={state:'offline',at:LIVE&&LIVE.at};refreshPreserving();};
+  es.onerror=()=>{if(sawHelper)setLive({state:'offline',at:LIVE&&LIVE.at});};
 }
 })();
