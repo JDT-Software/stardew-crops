@@ -13,13 +13,13 @@ A small 3D wiki for Stardew Valley. Fly around a low-poly farm and tap things to
 
 The light bulb in the corner explains the page and how the numbers are worked out.
 
-## Plug in your info
+## Plug in your save
 
 There are three ways to connect your save. Pick the one that suits you.
 
 | | Best for | Updates by itself |
 |---|---|---|
-| [1. Choose the file](#1-choose-the-file) | A quick look, nothing to install | No |
+| [1. Drop the file on the page](#1-drop-the-file-on-the-page) | A quick look on a computer, nothing to install | No |
 | [2. Run the helper on your computer](#2-run-the-helper-on-your-computer) | Keeping the farm open while you play | Yes |
 | [3. Run the helper on a home server](#3-run-the-helper-on-a-home-server) | Using it from your phone or other devices | Yes |
 
@@ -35,12 +35,12 @@ Each farm has its own folder, named like `FarmName_123456789`. The save is the f
 
 The game writes a new save when you go to bed.
 
-### 1. Choose the file
+### 1. Drop the file on the page
 
-1. Open the farm and tap **Crafting**.
-2. Under **Plug in your info**, press **Choose save file** and pick your save, or drop the file anywhere on the page.
+1. Open the farm on the computer you play on, and find your save in the folder above.
+2. Drag the save file from its folder and drop it anywhere on the farm.
 
-After you've played another day, press **Load newer save** to update it.
+**Crafting** opens with everything in your chests. After you've played another day, drop the file again, or press **Load newer save** and choose it.
 
 ### 2. Run the helper on your computer
 
@@ -106,7 +106,7 @@ docker compose up -d --build
 
 ### If your chests don't show up
 
-- **The page asks for a file:** you're on the public site, or a copy that isn't served by the helper. Open the helper's own address instead.
+- **It says "Plug in your save":** you're on the public site, or a copy that isn't served by the helper. Open the helper's own address instead.
 - **"Helper running, no save found yet":** the saves folder setting is wrong, or nothing has synced yet. It should be the folder that *contains* your farm's folder.
 - **It shows an old day:** sleep in the game first, then check that your sync tool is running.
 - **To see what the helper is doing on a server:** `docker compose logs --tail 50`

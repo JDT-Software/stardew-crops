@@ -226,10 +226,9 @@ function work(s){ // what is there, where it is, and what it makes
 // ---------- the panel ----------
 const W=window.Workshop={save:null,onsave:null,onview:null,readSave,work};
 const box=document.getElementById('shop'),esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),num=v=>v.toLocaleString('en-US');
-const PATH='%AppData%\\StardewValley\\Saves';
 let made=null,view={tab:'now'},back=[],words='',problem='',isOpen=false,LIVE=null;
 function liveTime(iso){try{return new Date(iso).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});}catch{return'';}}
-const PLUG_URL='https://github.com/JDT-Software/stardew-crops#plug-in-your-info';
+const REPO='https://github.com/JDT-Software/stardew-crops#plug-in-your-save';
 function liveNote(){
   if(!LIVE)return'';
   if(LIVE.state==='live')return`<p class="live">● Live <small>saved ${esc(liveTime(LIVE.at))}</small></p>`;
@@ -245,9 +244,7 @@ const uses=id=>made.list.filter(r=>r.parts.some(p=>p.id===id||(p.id==='-4'&&made
 const thing=i=>{const all=uses(i.id),u=all.filter(r=>r.known).length;return`<li><button class="thing" data-item="${esc(i.id)}"><span>${esc(i.name)} <b>×${num(i.n)}</b></span><em>${u?`${u} recipe${u>1?'s':''}`:all.length?'Not learned yet':'Not in recipes'}</em></button></li>`;};
 const group=(title,html)=>html?`<h3>${title}</h3><ul>${html}</ul>`:'';
 function body(){
-  if(!W.save)return`<div class="load"><div class="plug"><strong>Plug in your info</strong><span>See what you can craft from your own chests</span><button data-do="pick">Choose save file</button></div>${liveNote()}
-    <ol><li>On Windows, paste this in the address bar of the file window: <code>${PATH}</code> <button data-do="copy">Copy</button></li><li>Open the folder named after your farm.</li><li>Pick the file with the <b>same name as the folder</b>. Not SaveGameInfo, and not the one ending in _old.</li></ol>
-    <p>You can also drop the file anywhere on the farm. It is read here in your browser and never uploaded or changed.</p><p><a href="${PLUG_URL}" target="_blank" rel="noopener">On a Mac or Linux, or want it to update by itself?</a></p></div>`;
+  if(!W.save)return`<div class="load"><div class="plug"><strong>Plug in your save</strong><a href="${REPO}" target="_blank" rel="noopener">Check the repo</a></div>${liveNote()}</div>`;
   const q=words.trim().toLowerCase();
   if(q){
     const things=Object.values(made.stock).filter(i=>i.name.toLowerCase().includes(q)).sort((a,b)=>b.n-a.n),rs=made.list.filter(r=>(r.name+' '+r.id).toLowerCase().includes(q)).sort((a,b)=>b.known-a.known||b.times-a.times);
@@ -317,7 +314,6 @@ box.addEventListener('click',e=>{
   else if(d.do==='pick')pick.click();
   else if(d.do==='close')W.close();
   else if(d.do==='back')go(back.pop()||{tab:view.tab||'now'},true);
-  else if(d.do==='copy')Promise.resolve().then(()=>navigator.clipboard.writeText(PATH)).then(()=>b.textContent='Copied',()=>{const r=document.createRange();r.selectNodeContents(b.previousElementSibling);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Press Ctrl+C';});
 });
 box.addEventListener('input',e=>{if(e.target.id==='find'){words=e.target.value;draw(false);}});
 addEventListener('keydown',e=>{if(e.key==='Escape')W.close();});
