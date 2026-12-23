@@ -1,2 +1,7 @@
 SaveGameInfo*
 *_[0-9][0-9][0-9][0-9][0-9][0-9]*
+helper/bin/
+helper/obj/
+helper.Tests/bin/
+helper.Tests/obj/
+docs/superpowers/
