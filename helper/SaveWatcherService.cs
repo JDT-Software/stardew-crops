@@ -4,7 +4,7 @@ public sealed class SaveWatcherService : BackgroundService
 {
     private static readonly TimeSpan DebounceDelay = TimeSpan.FromSeconds(1.5);
     private static readonly TimeSpan RetryDelay = TimeSpan.FromMilliseconds(400);
-    private static readonly TimeSpan StallRetryDelay = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(60);
     private const int MaxRetries = 6;
 
     private readonly SaveLocator _locator;
@@ -12,7 +12,6 @@ public sealed class SaveWatcherService : BackgroundService
     private readonly ILogger<SaveWatcherService> _logger;
     private readonly object _gate = new();
     private Timer? _debounce;
-    private Timer? _stallRetry;
     private SaveLocation? _lastAnnounced;
 
     public SaveWatcherService(SaveLocator locator, SaveEventHub hub, ILogger<SaveWatcherService> logger)
@@ -24,17 +23,61 @@ public sealed class SaveWatcherService : BackgroundService
 
     protected override async Task ExecuteAsync(CancellationToken ct)
     {
-        var folder = _locator.SavesFolder;
-        while (!Directory.Exists(folder) && !ct.IsCancellationRequested)
+        var poll = RunPeriodicPollAsync(ct);
+        await RunWatchLoopAsync(ct);
+        await poll;
+    }
+
+    private async Task RunPeriodicPollAsync(CancellationToken ct)
+    {
+        try
         {
-            _logger.LogWarning("Saves folder not found: {Folder}", folder);
-            await Task.Delay(TimeSpan.FromSeconds(5), ct);
+            using var timer = new PeriodicTimer(PollInterval);
+            while (await timer.WaitForNextTickAsync(ct))
+                await AttemptAnnounceAsync();
         }
-        if (ct.IsCancellationRequested) return;
+        catch (OperationCanceledException) { }
+    }
 
-        _lastAnnounced = _locator.FindLatestSave();
+    private async Task RunWatchLoopAsync(CancellationToken ct)
+    {
+        while (!ct.IsCancellationRequested)
+        {
+            var folder = _locator.SavesFolder;
+            while (!Directory.Exists(folder) && !ct.IsCancellationRequested)
+            {
+                _logger.LogWarning("Saves folder not found: {Folder}", folder);
+                await Task.Delay(TimeSpan.FromSeconds(5), ct);
+            }
+            if (ct.IsCancellationRequested) return;
 
-        using var watcher = new FileSystemWatcher(folder)
+            _lastAnnounced ??= _locator.FindLatestSave();
+
+            var restart = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            using var reg = ct.Register(() => restart.TrySetResult());
+
+            FileSystemWatcher watcher;
+            try
+            {
+                watcher = CreateWatcher(folder, () => restart.TrySetResult());
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Could not start watching {Folder}; will retry", folder);
+                await Task.Delay(TimeSpan.FromSeconds(5), ct);
+                continue;
+            }
+
+            try { await restart.Task; }
+            finally { watcher.Dispose(); }
+
+            if (!ct.IsCancellationRequested) ScheduleCheck();
+        }
+    }
+
+    private FileSystemWatcher CreateWatcher(string folder, Action onError)
+    {
+        var watcher = new FileSystemWatcher(folder)
         {
             IncludeSubdirectories = true,
             NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.FileName | NotifyFilters.Size,
@@ -45,19 +88,16 @@ public sealed class SaveWatcherService : BackgroundService
         watcher.Renamed += (_, _) => ScheduleCheck();
         watcher.Error += (_, e) =>
         {
-            _logger.LogWarning(e.GetException(), "FileSystemWatcher error; re-checking in case an event was missed");
-            ScheduleCheck();
+            _logger.LogWarning(e.GetException(), "FileSystemWatcher error; replacing the watcher and re-checking");
+            onError();
         };
-
-        try { await Task.Delay(Timeout.Infinite, ct); } catch (OperationCanceledException) { }
+        return watcher;
     }
 
     private void ScheduleCheck()
     {
         lock (_gate)
         {
-            _stallRetry?.Dispose();
-            _stallRetry = null;
             _debounce?.Dispose();
             _debounce = new Timer(_ => _ = AttemptAnnounceAsync(), null, DebounceDelay, Timeout.InfiniteTimeSpan);
         }
@@ -80,11 +120,6 @@ public sealed class SaveWatcherService : BackgroundService
             }
             await Task.Delay(RetryDelay);
         }
-        _logger.LogDebug("Gave up waiting for the save file to settle this round; scheduling another look without waiting for a new write event.");
-        lock (_gate)
-        {
-            _stallRetry?.Dispose();
-            _stallRetry = new Timer(_ => _ = AttemptAnnounceAsync(), null, StallRetryDelay, Timeout.InfiniteTimeSpan);
-        }
+        _logger.LogDebug("Gave up waiting for the save file to settle this round; the 60-second background check will try again.");
     }
 }
