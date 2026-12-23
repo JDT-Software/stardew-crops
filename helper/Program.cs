@@ -26,8 +26,15 @@ app.MapGet("/save", (HttpContext ctx, SaveLocator locator) =>
     var save = locator.FindLatestSave();
     if (save is null) return Results.NotFound(new { message = "No Stardew Valley save was found." });
     ctx.Response.Headers.CacheControl = "no-store";
-    var stream = new FileStream(save.FilePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-    return Results.Stream(stream, "application/xml");
+    try
+    {
+        var stream = new FileStream(save.FilePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        return Results.Stream(stream, "application/xml");
+    }
+    catch (IOException)
+    {
+        return Results.Json(new { message = "The save is being written right now. Try again in a moment." }, statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
 });
 
 app.MapGet("/save/events", async (HttpContext ctx, SaveEventHub hub) =>

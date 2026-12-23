@@ -325,7 +325,7 @@ if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){
       if(r.status===404){LIVE={state:'none',at:null};refreshPreserving();return null;}
       if(!r.ok)throw new Error('bad status');
       return r.json();
-    }).then(info=>info&&fetch('/save').then(r=>r.text()).then(text=>{
+    }).then(info=>info&&fetch('/save').then(r=>{if(!r.ok)throw new Error('bad status');return r.text();}).then(text=>{
       take(readSave(text),true);LIVE={state:'live',at:info.lastWriteUtc};refreshPreserving();
     })).catch(()=>{LIVE={state:'offline',at:LIVE&&LIVE.at};refreshPreserving();});
   }
