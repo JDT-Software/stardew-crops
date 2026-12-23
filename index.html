@@ -160,7 +160,7 @@ const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(50,1,0.5,700);
 const controls=new OrbitControls(camera,canvas);
 Object.assign(controls,{enableDamping:true,dampingFactor:0.09,rotateSpeed:0.55,zoomSpeed:0.9,panSpeed:1.1,
-  minPolarAngle:0.25,maxPolarAngle:1.38,minDistance:9,maxDistance:90,
+  minPolarAngle:0.25,maxPolarAngle:1.38,minDistance:4,maxDistance:90,
   zoomToCursor:true,          // zoom towards whatever you point at
   screenSpacePanning:false}); // panning slides along the ground
 
@@ -456,7 +456,7 @@ function float(t,dt){
   });
   bits.instanceMatrix.needsUpdate=true;
 }
-let big=1,shown=0,pets_=0,visiting=0; // visiting: -1 at the barns, 1 at the coops
+let shown=0,pets_=0,visiting=0; // visiting: -1 at the barns, 1 at the coops
 const faders=[],bright=[1,1,1,1],dull=new THREE.Color('#6b5a4c');
 let calm=0,shown_=-1,tick=0;
 function weather(t,dt){
@@ -473,12 +473,8 @@ function weather(t,dt){
   for(const f of faders)f.m.color.copy(f.c).lerp(dull,0.62*(1-bright[f.r]));
   }
   const near=Math.min(1,Math.max(0,(47-camera.position.distanceTo(controls.target))/8));
-  big+=((season?1.3:1)-big)*k;shown+=((season?1:near)-shown)*k;pets_+=((visiting||near>0.5?1:0)-pets_)*k;
-  for(const l of labels){
-    const {r,h,sign,wide}=l.userData,size=(sign?h:h*big)*Math.min(1,Math.max(0.3,camera.position.distanceTo(l.position)/42)); // stay a steady size up close
-   
-    l.material.opacity=bright[r]*(sign?1:l.userData.pet?pets_:shown);l.visible=l.material.opacity>0.03;l.scale.set(size*wide,size,1);
-  }
+  shown+=((season?1:near)-shown)*k;pets_+=((visiting||near>0.5?1:0)-pets_)*k;
+  if(!still.matches)glint.value=t/1000%3600;
   if(!still.matches)clouds.rotation.y=t/260000;
   float(t,dt);
 }
@@ -525,19 +521,8 @@ const H=v=>Math.max(v,0)/42987*4.2;
 }
 
 const money=v=>v.toLocaleString('en-US')+'g';
-const labels=[];
-function label(text,h,r,gold){ // a sign, or a crop's name with its gold underneath
-  const tall=gold?168:96,wide=384/tall;
-  const k=document.createElement('canvas');k.width=384;k.height=tall;
-  const g=k.getContext('2d');
-  const draw=()=>{g.clearRect(0,0,384,tall);g.font="64px 'VT323', monospace";
-    const w=Math.min(376,Math.max(g.measureText(text).width,gold?g.measureText(gold).width*1.125:0)+28);
-    g.fillStyle='#3b2212';g.fillRect((384-w)/2,10,w,tall-20);g.fillStyle='#ffe9b8';g.fillRect((384-w)/2+6,16,w-12,tall-32);
-    g.fillStyle='#3b2212';g.textAlign='center';g.textBaseline='middle';g.fillText(text,192,50,360);
-    if(gold){g.font="72px 'VT323', monospace";g.fillText(gold,192,114,360);}t.needsUpdate=true;};
-  const t=new THREE.CanvasTexture(k);t.colorSpace=THREE.SRGBColorSpace;draw();document.fonts.load("64px VT323").then(draw,()=>{});
-  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t}));s.scale.set(h*wide,h,1);s.userData={r,h,wide};if(gold)s.center.set(0.5,0);labels.push(s);scene.add(s);return s;
-}
+const glint={value:0}; // seconds of shimmer so far, shared by every deluxe name
+const pop=l=>{if(l&&!still.matches)l.userData.pop=performance.now();};
 const crops=[],picks=[],pivots={},coins=[];
 const JUMP=400;
 const SLIM={pit:0.72,crop:0.84}; // 1 is the original width
@@ -736,13 +721,13 @@ function chestShape(color){
 }
 let chosen=-1;
 function stock(save){ // set out one chest for each of yours, in its own colour
-  for(const c of chests){scene.remove(c.g);if(c.l){scene.remove(c.l);labels.splice(labels.indexOf(c.l),1);c.l.material.map.dispose();c.l.material.dispose();}for(const m of c.parts)m.geometry.dispose();}
+  for(const c of chests){scene.remove(c.g);if(c.l){scene.remove(c.l);signs.splice(signs.indexOf(c.l),1);c.l.geometry.dispose();}for(const m of c.parts)m.geometry.dispose();}
   chests.length=0;shopParts.length=1;
   const list=save?save.chests.slice(0,8):Array.from({length:4},()=>({}));
   list.forEach((c,n)=>{
     const [x,z,turn]=STANDS[n],[wx,wz]=out(SHOP,x,z),g=new THREE.Group(),parts=chestShape(c.color);g.position.set(wx,G,wz);g.rotation.y=SHOP.turn+turn;scene.add(g);
     for(const m of parts){m.castShadow=m.receiveShadow=true;m.userData.chest=save?n:-1;g.add(m);shopParts.push(m);}
-    let l=null;if(save){l=label(c.name,0.95,3,c.items.length+' kinds');l.userData.pet=true;l.position.set(wx,G+1.7+(n%2)*0.35,wz);}
+    let l=null;if(save){l=solidSign(c.name,0,{gold:c.items.length+(c.items.length===1?' kind':' kinds'),unit:0.03,fit:2,far:20,least:0.6,slim:true});Object.assign(l.userData,{chest:n,face:SHOP.turn,base:G+1.6,see:()=>tracking?0:pets_});l.position.set(wx,G+1.6,wz);}
     chests.push({g,parts,lid:parts[1],l,open:0});
   });
   renderer.shadowMap.needsUpdate=true;
@@ -890,15 +875,154 @@ function roam(t,dt){
     }
     a.head.rotation.x=a.dip*a.k.dip;settle(a);
   }
-  for(const n of names){n.l.position.copy(n.a.g.position);n.l.position.y+=n.tall+n.a.lift.position.y;}
+  for(const n of names){const p=n.a.g.position;n.l.position.set(p.x,p.y+n.tall,p.z);n.l.userData.base=p.y+n.tall+n.a.lift.position.y;n.l.userData.face=-n.a.pen.side*Math.PI/2+n.a.pen.turn;}
 }
+// ---------- solid 3D names for buildings, animals and crops ----------
+// letter outlines on a pixel grid 17 high: [width, corner points; a slash starts a hole]
+// shapes traced from the Pixel Game font by suhadidesign (free for personal, non-commercial use only)
+const GLYPHS={A:[14.2,'10 0,8 0,8 3,7 3,7 4,5 4,5 3,4 3,4 0,2 0,2 1,1 1,1 2,0 2,0 15,1 15,1 16,2 16,2 17,10 17,10 16,11 16,11 15,12 15,12 2,11 2,11 1,10 1/7 8,7 9,8 9,8 12,7 12,7 13,5 13,5 12,4 12,4 9,5 9,5 8'],
+  B:[14.2,'10 0,1 0,1 2,0 2,0 15,1 15,1 17,10 17,10 16,11 16,11 15,12 15,12 10,11 10,11 9,10 9,10 8,11 8,11 7,12 7,12 2,11 2,11 1,10 1/7 10,7 11,8 11,8 13,7 13,7 14,5 14,5 13,4 13,4 11,5 11,5 10/7 3,7 4,8 4,8 6,7 6,7 7,5 7,5 6,4 6,4 4,5 4,5 3'],
+  C:[14.2,'10 0,2 0,2 1,1 1,1 2,0 2,0 15,1 15,1 16,2 16,2 17,10 17,10 16,11 16,11 15,12 15,12 11,11 11,11 10,8 10,8 12,7 12,7 13,5 13,5 12,4 12,4 5,5 5,5 4,7 4,7 5,8 5,8 7,11 7,11 6,12 6,12 2,11 2,11 1,10 1'],
+  D:[14.2,'9 0,1 0,1 2,0 2,0 15,1 15,1 17,9 17,9 16,11 16,11 15,12 15,12 2,11 2,11 1,9 1/6 4,6 5,8 5,8 12,6 12,6 13,4 13,4 4'],
+  E:[13.2,'10 0,2 0,2 1,1 1,1 2,0 2,0 15,1 15,1 17,9 17,9 16,10 16,10 15,11 15,11 13,5 13,5 11,9 11,9 10,10 10,10 9,11 9,11 7,5 7,5 5,9 5,9 4,10 4,10 3,11 3,11 1,10 1'],
+  F:[13.2,'4 0,1 0,1 1,0 1,0 15,1 15,1 17,9 17,9 16,10 16,10 15,11 15,11 13,5 13,5 11,9 11,9 10,10 10,10 9,11 9,11 7,5 7,5 1,4 1'],
+  G:[14.2,'10 0,2 0,2 1,1 1,1 2,0 2,0 15,1 15,1 16,2 16,2 17,10 17,10 16,11 16,11 15,12 15,12 12,11 12,11 11,8 11,8 12,7 12,7 13,5 13,5 12,4 12,4 5,5 5,5 4,7 4,7 5,8 5,8 7,5 7,5 9,6 9,6 10,11 10,11 9,12 9,12 2,11 2,11 1,10 1'],
+  H:[14.2,'11 0,9 0,9 1,8 1,8 5,7 5,7 6,5 6,5 5,4 5,4 1,3 1,3 0,1 0,1 2,0 2,0 15,1 15,1 17,3 17,3 16,4 16,4 12,5 12,5 11,7 11,7 12,8 12,8 16,9 16,9 17,11 17,11 15,12 15,12 2,11 2'],
+  I:[7.2,'3 0,1 0,1 2,0 2,0 15,1 15,1 17,3 17,3 16,4 16,4 15,5 15,5 2,4 2,4 1,3 1'],
+  J:[15.2,'11 0,2 0,2 1,1 1,1 2,0 2,0 8,1 8,1 9,3 9,3 8,4 8,4 5,5 5,5 4,7 4,7 5,8 5,8 16,9 16,9 17,12 17,12 15,13 15,13 2,12 2,12 1,11 1'],
+  K:[15.2,'12 0,9 0,9 2,8 2,8 3,7 3,7 5,6 5,6 6,5 6,5 2,4 2,4 1,3 1,3 0,1 0,1 2,0 2,0 15,1 15,1 17,3 17,3 16,4 16,4 15,5 15,5 11,6 11,6 12,7 12,7 14,8 14,8 15,9 15,9 17,12 17,12 16,13 16,13 13,12 13,12 12,11 12,11 10,10 10,10 9,9 9,9 8,10 8,10 7,11 7,11 5,12 5,12 4,13 4,13 1,12 1'],
+  L:[13.2,'10 0,2 0,2 1,1 1,1 2,0 2,0 15,1 15,1 17,4 17,4 16,5 16,5 5,9 5,9 4,10 4,10 3,11 3,11 1,10 1'],
+  M:[18.2,'15 0,12 0,12 1,11 1,11 7,10 7,10 6,9 6,9 5,7 5,7 6,6 6,6 7,5 7,5 1,4 1,4 0,1 0,1 2,0 2,0 15,1 15,1 17,3 17,3 16,4 16,4 14,5 14,5 13,6 13,6 12,7 12,7 11,9 11,9 12,10 12,10 13,11 13,11 14,12 14,12 16,13 16,13 17,15 17,15 15,16 15,16 2,15 2'],
+  N:[15.2,'12 0,10 0,10 1,9 1,9 2,8 2,8 5,7 5,7 6,6 6,6 7,5 7,5 8,4 8,4 1,3 1,3 0,1 0,1 2,0 2,0 15,1 15,1 17,4 17,4 16,5 16,5 14,6 14,6 12,7 12,7 11,8 11,8 10,9 10,9 16,10 16,10 17,12 17,12 15,13 15,13 2,12 2'],
+  O:[14.2,'10 0,2 0,2 1,1 1,1 2,0 2,0 15,1 15,1 16,2 16,2 17,10 17,10 16,11 16,11 15,12 15,12 2,11 2,11 1,10 1/7 4,7 5,8 5,8 12,7 12,7 13,5 13,5 12,4 12,4 5,5 5,5 4'],
+  P:[14.2,'4 0,1 0,1 1,0 1,0 15,1 15,1 17,10 17,10 16,11 16,11 15,12 15,12 8,11 8,11 7,10 7,10 6,5 6,5 1,4 1/7 9,7 10,8 10,8 13,7 13,7 14,5 14,5 13,4 13,4 10,5 10,5 9'],
+  Q:[14.2,'10 -7,7 -7,7 -6,6 -6,6 -5,5 -5,5 -4,4 -4,4 0,2 0,2 1,1 1,1 2,0 2,0 15,1 15,1 16,2 16,2 17,10 17,10 16,11 16,11 15,12 15,12 2,11 2,11 1,10 1,10 0,8 0,8 -2,9 -2,9 -3,10 -3/7 4,7 5,8 5,8 12,7 12,7 13,5 13,5 12,4 12,4 5,5 5,5 4'],
+  R:[14.2,'11 0,8 0,8 3,7 3,7 5,6 5,6 6,5 6,5 1,4 1,4 0,1 0,1 1,0 1,0 15,1 15,1 17,10 17,10 16,11 16,11 15,12 15,12 8,11 8,11 7,10 7,10 6,11 6,11 5,12 5,12 1,11 1/7 9,7 10,8 10,8 13,7 13,7 14,5 14,5 13,4 13,4 10,5 10,5 9'],
+  S:[13.2,'9 0,1 0,1 1,0 1,0 3,1 3,1 4,2 4,2 5,6 5,6 7,2 7,2 8,1 8,1 9,0 9,0 15,1 15,1 17,10 17,10 15,11 15,11 13,5 13,5 11,9 11,9 10,10 10,10 9,11 9,11 2,10 2,10 1,9 1'],
+  T:[15.2,'7 0,5 0,5 2,4 2,4 12,1 12,1 13,0 13,0 15,1 15,1 16,2 16,2 17,11 17,11 16,12 16,12 15,13 15,13 13,12 13,12 12,9 12,9 2,8 2,8 1,7 1'],
+  U:[14.2,'10 0,2 0,2 1,1 1,1 2,0 2,0 16,1 16,1 17,3 17,3 16,4 16,4 6,5 6,5 5,7 5,7 6,8 6,8 16,9 16,9 17,11 17,11 16,12 16,12 2,11 2,11 1,10 1'],
+  V:[16.2,'8 0,6 0,6 1,5 1,5 2,4 2,4 3,3 3,3 4,2 4,2 5,1 5,1 6,0 6,0 15,1 15,1 17,3 17,3 16,4 16,4 15,5 15,5 8,6 8,6 7,8 7,8 8,9 8,9 15,10 15,10 16,11 16,11 17,13 17,13 15,14 15,14 6,13 6,13 5,12 5,12 4,11 4,11 3,10 3,10 2,9 2,9 1,8 1'],
+  W:[25.2,'17 0,15 0,15 1,14 1,14 2,13 2,13 3,12 3,12 4,11 4,11 3,10 3,10 2,9 2,9 1,8 1,8 0,6 0,6 1,5 1,5 2,4 2,4 3,3 3,3 4,2 4,2 5,1 5,1 6,0 6,0 15,1 15,1 17,3 17,3 16,4 16,4 15,5 15,5 8,6 8,6 7,8 7,8 8,9 8,9 15,10 15,10 17,13 17,13 15,14 15,14 8,15 8,15 7,17 7,17 8,18 8,18 15,19 15,19 16,20 16,20 17,22 17,22 15,23 15,23 6,22 6,22 5,21 5,21 4,20 4,20 3,19 3,19 2,18 2,18 1,17 1'],
+  X:[16.2,'13 0,10 0,10 1,9 1,9 3,8 3,8 4,6 4,6 3,5 3,5 1,4 1,4 0,1 0,1 2,0 2,0 5,1 5,1 6,2 6,2 7,3 7,3 10,2 10,2 11,1 11,1 12,0 12,0 15,1 15,1 17,4 17,4 16,5 16,5 14,6 14,6 13,8 13,8 14,9 14,9 16,10 16,10 17,13 17,13 15,14 15,14 12,13 12,13 11,12 11,12 10,11 10,11 7,12 7,12 6,13 6,13 5,14 5,14 2,13 2'],
+  Y:[16.2,'8 0,6 0,6 1,5 1,5 8,4 8,4 9,3 9,3 10,2 10,2 11,1 11,1 12,0 12,0 15,1 15,1 17,4 17,4 16,5 16,5 14,6 14,6 13,8 13,8 14,9 14,9 16,10 16,10 17,13 17,13 15,14 15,14 12,13 12,13 11,12 11,12 10,11 10,11 9,10 9,10 8,9 8,9 1,8 1'],
+  Z:[16.2,'12 0,1 0,1 2,0 2,0 5,1 5,1 6,2 6,2 7,3 7,3 8,4 8,4 10,5 10,5 11,6 11,6 12,7 12,7 13,4 13,4 12,3 12,3 11,0 11,0 15,1 15,1 16,2 16,2 17,13 17,13 15,14 15,14 12,13 12,13 11,12 11,12 10,11 10,11 9,10 9,10 7,9 7,9 6,8 6,8 5,7 5,7 4,10 4,10 5,11 5,11 6,14 6,14 2,13 2,13 1,12 1'],
+  '0':[13.2,'9 0,2 0,2 1,1 1,1 2,0 2,0 15,1 15,1 16,2 16,2 17,9 17,9 16,10 16,10 15,11 15,11 2,10 2,10 1,9 1/6 4,6 5,7 5,7 12,6 12,6 13,5 13,5 12,4 12,4 5,5 5,5 4'],
+  '1':[10.2,'6 0,4 0,4 2,3 2,3 12,0 12,0 14,1 14,1 15,2 15,2 16,3 16,3 17,6 17,6 16,7 16,7 15,8 15,8 2,7 2,7 1,6 1'],
+  '2':[14.2,'11 0,1 0,1 1,0 1,0 6,1 6,1 7,2 7,2 8,3 8,3 9,4 9,4 10,5 10,5 11,6 11,6 12,7 12,7 14,5 14,5 13,4 13,4 12,0 12,0 15,1 15,1 16,2 16,2 17,10 17,10 16,11 16,11 15,12 15,12 12,11 12,11 10,10 10,10 9,9 9,9 8,8 8,8 7,7 7,7 6,6 6,6 5,10 5,10 4,11 4,11 3,12 3,12 1,11 1'],
+  '3':[14.2,'10 0,2 0,2 1,1 1,1 2,0 2,0 5,4 5,4 4,5 4,5 3,7 3,7 5,6 5,6 6,5 6,5 7,4 7,4 8,3 8,3 9,4 9,4 10,5 10,5 11,6 11,6 12,7 12,7 13,1 13,1 14,0 14,0 16,1 16,1 17,11 17,11 16,12 16,12 11,11 11,11 10,10 10,10 9,9 9,9 8,10 8,10 7,11 7,11 5,12 5,12 2,11 2,11 1,10 1'],
+  '4':[15.2,'12 0,10 0,10 2,9 2,9 6,1 6,1 7,0 7,0 10,1 10,1 11,2 11,2 12,3 12,3 13,4 13,4 14,5 14,5 15,6 15,6 16,7 16,7 17,12 17,12 16,13 16,13 1,12 1/9 9,9 13,8 13,8 12,7 12,7 11,6 11,6 10,5 10,5 9'],
+  '5':[14.2,'10 0,2 0,2 1,1 1,1 2,0 2,0 5,4 5,4 4,5 4,5 3,7 3,7 5,6 5,6 6,5 6,5 7,4 7,4 8,3 8,3 9,1 9,1 10,0 10,0 15,1 15,1 17,11 17,11 16,12 16,12 14,11 14,11 13,5 13,5 11,7 11,7 10,8 10,8 9,9 9,9 8,10 8,10 7,11 7,11 5,12 5,12 2,11 2,11 1,10 1'],
+  '6':[14.2,'10 0,2 0,2 1,1 1,1 2,0 2,0 15,1 15,1 16,2 16,2 17,10 17,10 16,11 16,11 15,12 15,12 12,11 12,11 11,8 11,8 13,7 13,7 14,5 14,5 13,4 13,4 10,10 10,10 9,11 9,11 8,12 8,12 2,11 2,11 1,10 1/8 3,8 6,7 6,7 7,4 7,4 4,5 4,5 3'],
+  '7':[14.2,'5 0,2 0,2 1,1 1,1 4,2 4,2 5,3 5,3 7,4 7,4 10,5 10,5 11,6 11,6 13,1 13,1 14,0 14,0 16,1 16,1 17,11 17,11 15,12 15,12 12,11 12,11 11,10 11,10 9,9 9,9 6,8 6,8 5,7 5,7 3,6 3,6 2,5 2'],
+  '8':[14.2,'10 0,2 0,2 1,1 1,1 2,0 2,0 7,1 7,1 8,2 8,2 9,1 9,1 10,0 10,0 15,1 15,1 16,2 16,2 17,10 17,10 16,11 16,11 15,12 15,12 10,11 10,11 9,10 9,10 8,11 8,11 7,12 7,12 2,11 2,11 1,10 1/7 10,7 11,8 11,8 13,7 13,7 14,5 14,5 13,4 13,4 11,5 11,5 10/7 3,7 4,8 4,8 6,7 6,7 7,5 7,5 6,4 6,4 4,5 4,5 3'],
+  '9':[14.2,'10 0,2 0,2 1,1 1,1 2,0 2,0 5,1 5,1 6,4 6,4 4,5 4,5 3,7 3,7 4,8 4,8 7,2 7,2 8,1 8,1 9,0 9,0 15,1 15,1 16,2 16,2 17,10 17,10 16,11 16,11 15,12 15,12 2,11 2,11 1,10 1/8 10,8 13,7 13,7 14,4 14,4 11,5 11,5 10'],
+  ',':[6.2,'3 -2,1 -2,1 1,0 1,0 3,1 3,1 4,3 4,3 3,4 3,4 1,3 1'],
+  '-':[13.2,'9 7,0 7,0 8,1 8,1 9,2 9,2 10,11 10,11 9,10 9,10 8,9 8']};
+GLYPHS[' ']=[6,''];
+const signs=[];
+const SOLID=[ // front colour at the top and at the bottom, chamfer, sides
+  {front:['#fffaf0','#efd6a4'],rim:'#fffdf5',side:'#5e3b1e'},
+  {front:['#ff8455','#b8321c'],rim:'#ffab84',side:'#561a10'},
+  {front:['#fff08a','#ffa910'],rim:'#fffbe0',side:'#a3520a'},
+  {front:['#e4ffc2','#5cc243'],rim:'#f4ffe4',side:'#245a1c'},  // spring
+  {front:['#fff59a','#ffb01f'],rim:'#fffce0',side:'#9a4a08'},  // summer
+  {front:['#ffc57a','#d9531c'],rim:'#ffe6c4',side:'#6b2208'}]; // fall
+function polish(m){ // deluxe gold: a warm drift of colour and a bright band that sweeps across the metal
+  m.onBeforeCompile=shader=>{
+    shader.uniforms.glint=glint;
+    shader.vertexShader='varying vec3 vSpot;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvSpot=position;');
+    shader.fragmentShader='uniform float glint;\nvarying vec3 vSpot;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+    diffuseColor.rgb*=mix(vec3(1.0),0.78+0.3*cos(6.2832*(vSpot.x*0.05-glint*0.14+vec3(0.0,0.12,0.42))),0.4);`).replace('#include <opaque_fragment>',`
+    float sweep=fract(glint*0.24)*2.6-1.3,band=1.0-smoothstep(0.05,0.12,abs(floor(vSpot.x+vSpot.y*0.5)*0.05-sweep));
+    outgoingLight=mix(outgoingLight+diffuseColor.rgb*0.16,vec3(1.0,0.98,0.88),band*0.8);
+    #include <opaque_fragment>`);
+  };
+  return m;
+}
+const signPaint=[0,1,2].map(n=>{const m=new THREE.MeshPhongMaterial({vertexColors:true,flatShading:true,shininess:n===2?70:18,specular:n===2?'#fff0b0':'#2a1c12'});return n===2?polish(m):m;});
+const starShape=mergeGeometries([[1,.2],[.2,1],[.52,.52]].map(([w,h])=>new THREE.BoxGeometry(w,h,.12)));
+const DEEP=5,blocks={},tapRay=new THREE.Ray(),tapInto=new THREE.Matrix4(),tapAt=new THREE.Vector3();
+function letter(c,make,slim,loss){ // one letter, shaped and coloured once, then shared. slim leaves out the chamfer and the back
+  const key=c+make+slim+loss;if(blocks[key])return blocks[key];
+  const rings=GLYPHS[c][1].split('/').map(k=>k.split(',').map(q=>new THREE.Vector2(...q.split(' ').map(Number)))).sort((a,b)=>Math.abs(THREE.ShapeUtils.area(b))-Math.abs(THREE.ShapeUtils.area(a)));
+  // the biggest outline is the letter; one inside it is a hole, and one beside it is a part of its own
+  const big=new THREE.Box2().setFromPoints(rings[0]),shape=new THREE.Shape(rings[0]),shapes=[shape];
+  for(const k of rings.slice(1))if(big.containsPoint(k[0]))shape.holes.push(new THREE.Path(k));else shapes.push(new THREE.Shape(k));
+  let g=new THREE.ExtrudeGeometry(shapes,slim?{depth:DEEP,bevelEnabled:false,curveSegments:1}:{depth:DEEP,bevelEnabled:true,bevelThickness:0.45,bevelSize:0.3,bevelOffset:-0.3,bevelSegments:1,curveSegments:1});
+  if(g.index)g=g.toNonIndexed();g.computeVertexNormals();
+  const at=g.attributes.position,nor=g.attributes.normal,look=loss?{front:['#ff8f7a','#e02f22'],rim:'#ffc0b4',side:'#6b120c'}:SOLID[make],c3=new THREE.Color(),pos=[],col=[],face=[];
+  const [high,low,rim,side]=[...look.front,look.rim,look.side].map(k=>new THREE.Color(k));
+  for(let n=0;n<at.count;n+=3){
+    const nz=nor.getZ(n);if(slim&&nz<-0.9)continue;
+    for(let k=n;k<n+3;k++){
+      if(nz>0.9)c3.copy(low).lerp(high,Math.min(1,Math.max(0,at.getY(k)/17)));else c3.copy(nz>0.2?rim:side); // an even fade down the front
+      pos.push(at.getX(k),at.getY(k),at.getZ(k)-DEEP/2);col.push(c3.r,c3.g,c3.b);face.push(nor.getX(k),nor.getY(k),nz);
+    }
+  }
+  const b=new THREE.BufferGeometry();b.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));b.setAttribute('normal',new THREE.Float32BufferAttribute(face,3));b.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+  return blocks[key]=b;
+}
+// a name, one word above the other, with its gold underneath. The origin is the bottom middle
+function solidSign(text,make,{gold='',unit=0.135,fit=0,far=42,least=0.6,slim=false}={}){
+  const words=text.toUpperCase().split(' ').map(w=>[...w].filter(c=>GLYPHS[c]).join('')).filter(Boolean),pieces=[],LINE=20.5,foot=gold?18:0;let widest=0;
+  const row=(txt,y,small,which,loss)=>{
+    const total=[...txt].reduce((t,c)=>t+GLYPHS[c][0],0)*small;let x=-total/2;widest=Math.max(widest,total);
+    for(const c of txt){if(c!==' ')pieces.push(letter(c,which,slim,loss).clone().scale(small,small,1).translate(x+0.6*small,y,0));x+=GLYPHS[c][0]*small;}
+  };
+  words.forEach((w,n)=>row(w,foot+(words.length-1-n)*LINE,1,make,false));
+  if(gold)row(gold.toUpperCase(),0,0.8,0,gold[0]==='-');
+  const m=new THREE.Mesh(mergeGeometries(pieces),signPaint[make]||signPaint[0]),tall=foot+17+(words.length-1)*LINE;
+  if(fit)unit=Math.min(unit,fit/widest);
+  m.geometry.computeBoundingBox();
+  m.raycast=(caster,hits)=>{ // the whole name can be tapped, gaps between the letters included
+    tapRay.copy(caster.ray).applyMatrix4(tapInto.copy(m.matrixWorld).invert());
+    if(tapRay.intersectBox(m.geometry.boundingBox,tapAt)){const point=tapAt.clone().applyMatrix4(m.matrixWorld);hits.push({distance:caster.ray.origin.distanceTo(point),point,object:m});}
+  };
+  m.userData={make,pop:0,unit,far,least,see:()=>1,face:0,base:0};signs.push(m);scene.add(m);
+  if(make===2){ // pixel stars that twinkle around the letters
+    const count=slim?6:11,stars=new THREE.InstancedMesh(starShape,starPaint,count);stars.frustumCulled=false;stars.raycast=()=>{};m.add(stars);
+    m.userData.stars=Array.from({length:count},(_,n)=>({n,wide:widest,tall}));m.userData.twinkle=stars;
+  }
+  return m;
+}
+const starPaint=new THREE.MeshBasicMaterial({color:'#fffbe0'});
+const bitOf=new THREE.Object3D(),dice=(a,b)=>{const v=Math.sin(a*12.99+b*78.23)*437.58;return v-Math.floor(v);};
+function turnSigns(t){ // names turn to face you, but never quite all the way, so you always see their thickness
+  for(const m of signs){
+    const d=m.userData,shows=d.see(),from=camera.position.distanceTo(m.position),k=d.unit*Math.min(1,Math.max(d.least,from/d.far))*shows*(d.crop&&tracking&&tracking.l===m?1.7:1);let sx=1,sy=1,lift=0;
+    m.visible=shows>0.04;if(!m.visible)continue;
+    if(d.pop){
+      const age=(performance.now()-d.pop)/1000,big=d.make===1?1:0.16,spring=Math.exp(-3.2*age)*Math.sin(age*11);
+      if(age>1.6)d.pop=0;else{sy=1+1.5*big*spring;sx=1-0.4*big*spring;lift=0.3*big*Math.sin(Math.min(1,age/1.1)*Math.PI);sx+=lift;sy+=lift;}
+    }
+    let off=d.face-Math.atan2(camera.position.x-m.position.x,camera.position.z-m.position.z);off-=Math.round(off/(Math.PI*2))*Math.PI*2;
+    const most=d.pen?0.42:0.26,min=d.pen?0.24:0.13,see=Math.max(-most,Math.min(most,off)),near=Math.abs(see)<min?(see<0?-min:min):see; // at least a little side-on
+    m.rotation.set(0,d.face-off+near+(still.matches?0:Math.sin(t/1700+d.face)*0.05),0);
+    m.position.y=d.base+(still.matches||d.make!==2?0:Math.sin(t/900+d.face)*0.9*k);
+    m.scale.set(k*sx,k*Math.max(0.3,sy),k);
+    if(d.stars){
+      for(const s of d.stars){
+        const life=glint.value*0.5+s.n*0.37,turn=Math.floor(life)%97,f=life-Math.floor(life),size=Math.sin(f*Math.PI)*(3+dice(s.n,turn+9)*4);
+        bitOf.position.set((dice(s.n,turn)-0.5)*(s.wide+8),dice(s.n+40,turn)*(s.tall+5)-2,3.6);bitOf.rotation.z=f*0.8;bitOf.scale.setScalar(still.matches?0.001:Math.max(0.001,size));bitOf.updateMatrix();d.twinkle.setMatrixAt(s.n,bitOf.matrix);
+      }
+      d.twinkle.instanceMatrix.needsUpdate=true;
+    }
+  }
+}
+const MAKES=home=>/^Deluxe/.test(home)?2:/^Big/.test(home)?1:0; // an animal's name matches the building it needs
+const plants={}; // each crop's name, by season and place
 const names=[]; // a name and income over one animal of each kind
 
 const card=document.getElementById('card');
 let picked=null,cardW=0,cardH=0,foot=76;
+let tracking=null; // the building or animal the camera has gone to: {side, l: its lettering, a: the animal if it is one}
 const anchor=new THREE.Vector3();
 function follow(){
   if(!picked)return;
+  if(tracking){ // up close, the card keeps to one side so it never covers the name
+    const phone=innerWidth<=620;card.style.display='block';card.classList.remove('below');
+    card.style.left=(phone?innerWidth/2:innerWidth-cardW/2-78)+'px';card.style.top=(phone?innerHeight-foot:Math.min(innerHeight-foot,innerHeight/2+cardH/2))+'px';return;
+  }
   if(picked.at)picked.at(anchor);
   else{const {r,i}=picked,[x,z]=spot(r,i),c=pivots[r+'_'+i];anchor.set(x,H(DATA[r][i][1])+3.2+(c?c.g.position.y:0),z);}
   anchor.project(camera);
@@ -913,6 +1037,8 @@ function follow(){
   card.style.top=py+'px';
 }
 function show(r,i){
+  const l=plants[r+'_'+i],tall=H(DATA[r][i][1]),[x,z]=spot(r,i);pop(l);
+  track({l,back:()=>highlight(season-1)},0,PLOTS[r].turn+0.22,0.3,Math.max(9,(tall+4.4)*1.55),new THREE.Vector3(x,(tall+3.4)/2+0.1,z)); // in close, with the whole beam and its name in view
   picked={r,i};
   const [n,v,h]=DATA[r][i],[days,again,seed,price,each]=INFO[n];
   const cost=40*seed*(again?1:h),count=Math.round(40*h*each);
@@ -927,10 +1053,22 @@ function fill(tint,title,rows,note,word,total,loss){
   card.innerHTML=`<header style="background:${tint}"><span>${title}</span><button aria-label="Close">×</button></header>
     <dl>${rows.map(([k,x])=>`<div><dt>${k}</dt><dd>${x}</dd></div>`).join('')}</dl>${note?`<p>${note}</p>`:''}
     <div class="total${loss?' loss':''}"><span>${word}</span><span>${total}</span></div>`;
-  card.querySelector('button').onclick=()=>{picked=null;card.style.display='none';};
+  card.querySelector('button').onclick=dismiss;
   card.style.display='block';cardW=card.offsetWidth;cardH=card.offsetHeight;follow();popIn();
 }
+function dismiss(){ // put the card away and, if the camera had gone in close, step back out
+  picked=null;card.style.display='none';if(tracking)tracking.back();
+}
+function track(to,side,turn,tilt,far,at){
+  Workshop.close();nav('stay');tracking={back:()=>visit(side),...to};visiting=side;mark();
+  const wide=Math.tan(camera.fov*Math.PI/360)*camera.aspect;
+  if(turn!=null)glide.to.turn=turn;
+  Object.assign(glide.to,{tilt:Math.PI/2-tilt,far:far/Math.min(1,wide*1.75)});glide.to.at.copy(at);
+}
+const spotOf=(a,v)=>v.copy(a.g.position).setY(a.g.position.y+(a.k.neck[1]+0.55)*a.k.size); // the point the camera keeps in view
 function showAnimal(a){
+  const name=names.find(n=>n.of===BEASTS[a.kind].name);if(name){name.a=a;name.l.position.copy(a.g.position);pop(name.l);} // the name hops over to the one you tapped
+  track({a,l:name&&name.l},a.pen.side,null,0.36,3.4+(a.k.neck[1]+0.6)*a.k.size*2.6,spotOf(a,new THREE.Vector3()));
   const b=BEASTS[a.kind];
   picked={at:v=>v.copy(a.g.position).setY(a.g.position.y+(a.k.neck[1]+1)*a.k.size+a.lift.position.y+(a.kind==='ostrich'?0.8:0))};
   const rows=[['Lives in',b.home],['Costs',b.cost?money(b.cost):'Not sold'],...(b.grows?[['Grows up',b.grows]]:[]),['Makes',b.makes],...(b.best?[['At its best',b.best]]:[]),['Every',b.every],
@@ -938,6 +1076,7 @@ function showAnimal(a){
   fill('#ffc9a3',b.name,rows,b.note||'','Income / 28 days',money(b.basic));
 }
 function showHome(p){
+  pop(p.l);track({l:p.l},p.side,p.turn-p.side*1.25,0.34,p.side<0?21:18,new THREE.Vector3(p.home[0],G+p.top*0.78,p.home[1]));
   const list=HOMES[p.side],[name,gold,wood,stone,holds,who,inside]=list[p.tier],sum=n=>list.slice(0,p.tier+1).reduce((t,h)=>t+h[n],0),num=n=>n.toLocaleString('en-US');
   picked={at:v=>v.set(p.home[0],G+p.top*0.8,p.home[1])};
   const rows=[['Gold',money(gold)],['Wood',num(wood)],['Stone',num(stone)],[p.tier?'Upgrade of':'Type',p.tier?list[p.tier-1][0]:'New build'],['Takes',p.tier?'2 days':'3 days'],['Holds',holds+' animals'],
@@ -989,15 +1128,16 @@ const ready=gltf=>{
   }
   DATA.forEach((row,r)=>row.forEach(([n,v],i)=>{
     const [x,z]=spot(r,i),h=H(v);
-    label(n,0.96,r,money(v)).position.set(x,h+2,z);
+    const l=solidSign(n,v>=20000?2:v>=10000?1:0,{gold:money(v),unit:0.032,fit:2.7,far:30,least:0.75,slim:true}); // the best earners glitter
+    Object.assign(l.userData,{crop:[r,i],face:PLOTS[r].turn,base:h+1.95,see:()=>visiting===2?0:bright[r]>0.5?(tracking?tracking.l===l?1:0:shown)*(bright[r]*2-1):0});l.position.set(x,h+1.95,z);plants[r+'_'+i]=l;
   }));
   const named={};
   for(const a of animals){
     const b=BEASTS[a.kind];if(named[b.name])continue;named[b.name]=1;
-    const l=label(b.name,1.15,3,money(b.basic));l.userData.pet=true;names.push({a,l,tall:(a.k.neck[1]+0.75)*a.k.size+(a.kind==='ostrich'?0.8:0.2)});
+    const l=solidSign(b.name,MAKES(b.home),{gold:money(b.basic),unit:0.052,least:0.5,slim:true});Object.assign(l.userData,{pet:b.name,see:()=>visiting===2?0:tracking?tracking.l===l?1:0:pets_});names.push({a,l,of:b.name,tall:(a.k.neck[1]+0.75)*a.k.size+(a.kind==='ostrich'?0.8:0.2)});
   }
-  for(const p of pens){const l=label(p.name,1.5,3);l.userData.sign=true;l.position.set(p.home[0],G+p.top+1,p.home[1]);}
-  SEASONS.forEach((s,r)=>{const l=label(s,1.7,r);l.userData.sign=true;const [x,z]=out(PLOTS[r],-12.6,4.4);l.position.set(x,2.4,z);});
+  for(const p of pens){const l=p.l=solidSign(p.name,p.tier);Object.assign(l.userData,{pen:p,face:p.turn-p.side*Math.PI/2,base:G+p.top+0.35});l.position.set(p.home[0],l.userData.base,p.home[1]);}
+  SEASONS.forEach((s,r)=>{const l=solidSign(s,3+r,{unit:0.088,least:0.5}),[x,z]=out(PLOTS[r],-7.4,7.1);Object.assign(l.userData,{season:r,face:PLOTS[r].turn,base:-0.15,see:()=>tracking&&tracking.l?0:bright[r]});l.position.set(x,-0.15,z);});
   const start=performance.now();
   let last=start,grown=false,frames=0,slow=0,before=0;
   // if frames come too slowly, draw fewer pixels; if that doesn't help, put it back and leave it
@@ -1031,13 +1171,13 @@ const ready=gltf=>{
       o.m.rotation.z+=8*step;o.m.scale.setScalar(Math.max(0.01,Math.min(1,(1.1-o.age)*3)));
       if(o.age>1.1){scene.remove(o.m);coins.splice(n,1);}
     }
-    weather(t,dt);roam(t,dt);lids(dt);steer(dt);renderer.render(scene,camera);follow();
+    weather(t,dt);roam(t,dt);turnSigns(t);lids(dt);steer(dt);renderer.render(scene,camera);follow();
   });
 };
 const failed=()=>{card.style.display='block';card.textContent='The 3D farm did not load. Try reloading the page.';};
 
 function highlight(r){ // colour the valley for a season and fly to its field; All flies back out
-  season=r+1;visiting=0;Workshop.close();
+  season=r+1;visiting=0;tracking=null;picked=null;card.style.display='none';Workshop.close();
   if(r<0)nav('home');
   else{
     nav('stay');
@@ -1047,15 +1187,17 @@ function highlight(r){ // colour the valley for a season and fly to its field; A
   mark();
 }
 const mark=()=>[...bar.children].forEach((b,j)=>b.setAttribute('aria-pressed',j<4?j===season&&visiting!==2:visiting===[-1,1,2][j-4]));
-function visit(side){ // glide over to the barns or the coops, far enough back to fit all three pens
+function visit(side){
+  if(tracking){tracking=null;picked=null;card.style.display='none';} // glide over to the barns or the coops, far enough back to fit all three pens
   Workshop.close();nav('stay');visiting=side;mark();
   const wide=Math.tan(camera.fov*Math.PI/360)*camera.aspect;
   Object.assign(glide.to,{turn:-side*1.36,tilt:Math.PI/2-0.6,far:Math.min(84,Math.max(47,31/wide))});glide.to.at.set(side*28.5,1.5,0);
 }
 function shopView(open,chest){ // the panel opened, closed or moved to another chest
+  if(open&&chest>=0&&chest!==chosen&&chests[chest])pop(chests[chest].l);
   chosen=open?chest:-1;
   if(open&&visiting!==2){
-    nav('stay');visiting=2;season=0;mark();picked=null;card.style.display='none';
+    nav('stay');tracking=null;visiting=2;season=0;mark();picked=null;card.style.display='none';
     const wide=Math.tan(camera.fov*Math.PI/360)*camera.aspect*(innerWidth>620?0.62:1);
     Object.assign(glide.to,{turn:SHOP.turn,tilt:Math.PI/2-0.5,far:Math.min(60,Math.max(17,7.5/wide))});const [x,z]=out(SHOP,0,1.6);glide.to.at.set(x,1.5,z);
   }else if(!open&&visiting===2){visiting=0;mark();}
@@ -1067,13 +1209,17 @@ function frame(){
   camera.position.set(CENTRE.x,CENTRE.y+HOME*Math.sin(TILT),CENTRE.z+HOME*Math.cos(TILT));
 }
 // the picture sits a little low, so the mountains and sky fit above the farm
-let aside=0; // 0 to 1: how far the picture has moved over to make room for the Workshop panel
-function lens(){
-  const sheet=innerWidth<=620,x=sheet?0:-200*aside,y=-innerHeight*0.1+(sheet?innerHeight*0.4:innerHeight*0.05)*aside;
-  camera.setViewOffset(innerWidth,innerHeight,x,y,innerWidth,innerHeight);
+// and it slides over to make room for the Workshop panel, or for a card up close
+let slideX=0,slideY=-0.1;
+function lens(){camera.setViewOffset(innerWidth,innerHeight,slideX,slideY*innerHeight,innerWidth,innerHeight);}
+function slide(dt){
+  const phone=innerWidth<=620,shop=Workshop.isOpen(),x=phone?0:shop?-200:tracking?110:0,y=shop?(phone?0.3:-0.05):tracking?(phone?0.2:-0.03):-0.1,k=still.matches?1:1-Math.exp(-dt*7);
+  if(Math.abs(x-slideX)<0.5&&Math.abs(y-slideY)<0.001)return;
+  slideX+=(x-slideX)*k;slideY+=(y-slideY)*k;lens();
 }
 // the buttons glide the view: angle, tilt, distance and centre all ease to where they should be
-let glide=null;
+let glide=null,level=1.5; // level: how high above the ground the view turns about
+const seen=new THREE.Vector3();
 const polar=new THREE.Spherical(),arm=new THREE.Vector3();
 function nav(kind){
   polar.setFromVector3(arm.copy(camera.position).sub(controls.target));
@@ -1082,12 +1228,18 @@ function nav(kind){
   if(kind==='right')to.turn+=Math.PI/4;
   if(kind==='in')to.far=Math.max(controls.minDistance,to.far*0.7);
   if(kind==='out')to.far=Math.min(controls.maxDistance,to.far/0.7);
-  if(kind==='home'){Workshop.close();visiting=0;mark();const now=polar.theta;to.turn=Math.round(now/(Math.PI*2))*Math.PI*2;to.tilt=Math.PI/2-TILT;to.far=HOME;to.at.copy(CENTRE);}
+  if(kind==='home'){Workshop.close();if(tracking){tracking=null;picked=null;card.style.display='none';}visiting=0;mark();const now=polar.theta;to.turn=Math.round(now/(Math.PI*2))*Math.PI*2;to.tilt=Math.PI/2-TILT;to.far=HOME;to.at.copy(CENTRE);}
   glide={to};
 }
 document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.nav)nav(b.dataset.nav);});
 function steer(dt){
+  if(tracking&&tracking.a){ // keep up with the animal, while you stay free to turn and zoom
+    spotOf(tracking.a,seen);
+    if(glide)glide.to.at.copy(seen);else{arm.copy(seen).sub(controls.target).multiplyScalar(still.matches?1:1-Math.exp(-dt*5));controls.target.add(arm);camera.position.add(arm);}
+    level=seen.y;
+  }
   if(glide){
+    level=glide.to.at.y;
     const {to}=glide,k=still.matches?1:1-Math.exp(-dt*7);
     polar.setFromVector3(arm.copy(camera.position).sub(controls.target));
     let turn=to.turn-polar.theta;turn-=Math.round(turn/(Math.PI*2))*Math.PI*2;
@@ -1096,14 +1248,14 @@ function steer(dt){
     controls.target.lerp(to.at,k);camera.position.setFromSpherical(polar).add(controls.target);
     if(left<0.004)glide=null;
   }
-  const over=Workshop.isOpen()?1:0;if(Math.abs(over-aside)>0.001){aside+=(over-aside)*(still.matches?1:1-Math.exp(-dt*7));if(Math.abs(over-aside)<0.004)aside=over;lens();}
+  slide(dt);
   controls.update();
   // never drift away from the farm
-  arm.copy(controls.target);arm.set(Math.max(-40,Math.min(40,arm.x)),1.5,Math.max(-28,Math.min(28,arm.z))).sub(controls.target);
+  arm.copy(controls.target);arm.set(Math.max(-44,Math.min(44,arm.x)),glide||tracking&&tracking.a?arm.y:level,Math.max(-28,Math.min(28,arm.z))).sub(controls.target);
   controls.target.add(arm);camera.position.add(arm);
 }
-controls.addEventListener('start',()=>glide=null);
-canvas.addEventListener('wheel',()=>glide=null,{passive:true});
+const letGo=()=>{if(glide){glide=null;level=controls.target.y;}};
+controls.addEventListener('start',letGo);canvas.addEventListener('wheel',letGo,{passive:true});
 const bar=document.getElementById('bar');
 ['All',...SEASONS].forEach((n,j)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>highlight(j-1);bar.appendChild(b);});
 [['Barns',-1],['Coops',1]].forEach(([n,side])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>visit(side);bar.appendChild(b);});
@@ -1118,8 +1270,15 @@ canvas.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
 canvas.addEventListener('pointerup',e=>{
   if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;
   ray.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),camera);
+
+  const name3d=ray.intersectObjects(signs.filter(m=>m.visible),false)[0]; // the names can be tapped too
   const pet=ray.intersectObjects(pets)[0],crop=ray.intersectObjects(picks)[0];
   if(pet&&(!crop||pet.distance<crop.distance)){const a=pet.object.userData.animal;hop(a);call(a.kind);showAnimal(a);return;}
+  if(name3d&&(!crop||name3d.distance<crop.distance)&&(!pet||name3d.distance<pet.distance)){
+    const d=name3d.object.userData;
+    if(d.pen)showHome(d.pen);else if(d.chest>=0)Workshop.open({chest:d.chest});else if(d.season>=0)highlight(d.season);else if(d.crop){show(...d.crop);jump(...d.crop);}else{const n=names.find(n=>n.of===d.pet);hop(n.a);call(n.a.kind);showAnimal(n.a);}
+    return;
+  }
   const bench=ray.intersectObjects(shopParts)[0];
   if(bench&&(!crop||bench.distance<crop.distance)){const n=bench.object.userData.chest;Workshop.open(n>=0?{chest:n}:undefined);return;}
   if(Workshop.isOpen()&&visiting===2)Workshop.close();
@@ -1128,7 +1287,7 @@ canvas.addEventListener('pointerup',e=>{
   const h=crop||ray.intersectObjects(zones)[0];
   if(h){const {r,i}=h.object.userData;show(r,i);jump(r,i);return;}
   const yard=ray.intersectObjects(yards)[0];
-  if(yard)showHome(yard.object.userData.pen);else{picked=null;card.style.display='none';}
+  if(yard)showHome(yard.object.userData.pen);else dismiss();
 });
 function size(){renderer.setSize(innerWidth,innerHeight,false);canvas.style.width='100%';canvas.style.height='100%';camera.aspect=innerWidth/innerHeight;
   camera.fov=Math.max(46,Math.min(74,2*Math.atan(0.32/camera.aspect)*180/Math.PI));lens();foot=(bar.offsetHeight||44)+30;if(!size.done){frame();size.done=1;}}

@@ -95,4 +95,6 @@ Animal income is for one grown, fed animal over 28 days, selling regular-quality
 
 Prices, growth times and building costs come from the Stardew Valley Wiki: [Crops](https://stardewvalleywiki.com/Crops), [Animals](https://stardewvalleywiki.com/Animals), [Barn](https://stardewvalleywiki.com/Barn) and [Coop](https://stardewvalleywiki.com/Coop).
 
+The letter shapes of the 3D names come from the [Pixel Game font](https://www.fontspace.com/pixel-game-font-f121080) by suhadidesign, which is free for personal, non-commercial use only. The font file itself isn't included.
+
 This is an unofficial fan project, not affiliated with the makers of Stardew Valley. All models are original.
