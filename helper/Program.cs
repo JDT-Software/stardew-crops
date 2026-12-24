@@ -23,6 +23,7 @@ app.MapGet("/", () =>
     return Results.Content(html, "text/html");
 });
 app.MapGet("/workshop.js", () => Results.File(Path.Combine(repoRoot, "workshop.js"), "text/javascript"));
+app.MapGet("/today.js", () => Results.File(Path.Combine(repoRoot, "today.js"), "text/javascript"));
 app.MapGet("/farm-data.js", () => Results.File(Path.Combine(repoRoot, "farm-data.js"), "text/javascript"));
 app.MapGet("/fishing.js", () => Results.File(Path.Combine(repoRoot, "fishing.js"), "text/javascript"));
 app.MapGet("/mines.js", () => Results.File(Path.Combine(repoRoot, "mines.js"), "text/javascript"));
