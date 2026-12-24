@@ -153,7 +153,7 @@ button[aria-pressed=true]{background:#ffd54f}
 </script>
 <script src="farm-data.js?v=1"></script>
 <script src="workshop.js?v=3"></script>
-<script src="fish-data.js?v=1"></script>
+<script src="fish-data.js?v=2"></script>
 <script src="fishing.js?v=2"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
@@ -304,7 +304,7 @@ put(new THREE.CircleGeometry(400,40),'ground',0,G-1,0).rotation.x=-Math.PI/2;
 const PEN={w:7,d:5.8},FIELD={w:12,d:5.8};
 const pens=[-1,1].flatMap((side,s)=>YARDS[s].map((o,tier)=>({side,tier,...o})));
 const POND={r:3.1};[POND.x,POND.z]=out(pens[4],2.6,0);
-const LAKE={x:4,z:-35,w:10,d:5.6}; // the way down to the fish
+const LAKE={x:4,z:-42,w:10,d:5.6}; // the way down to the fish
 const within=(o,x,z,w,d)=>{const [a,b]=into(o,x,z);return Math.abs(a)<w&&Math.abs(b)<d;};
 // dirt lanes that wander from the valley to every gate: [half width, points along the way]
 const gate=PLOTS.map(o=>out(o,0,FIELD.d-0.4));
@@ -318,7 +318,7 @@ const LANES=[
   [0.9,[-8.6,-9.8],[0,-11.6],[8.5,-10.2],[16.5,-10.6],[21.4,-15.6]],
   [0.8,[15,-10.5],[19.2,-7.4],[23.2,-3]],
   [0.95,[7,22.4],[11.5,24.6],[18,24.4],[25,20.2]],
-  [0.8,[-17,-11.6],[-21,-17],[-20.5,-24.5],[-15,-28.4],[-6,-28.8],[2.4,-28.2],[4,-29.2]]];
+  [0.8,[-17,-11.6],[-21,-17],[-20.5,-24.5],[-15,-29],[-6,-30.4],[1.6,-32.4],[4,-36.2]]];
 const lanes=LANES.map(([wide,...pts])=>{const c=new THREE.CatmullRomCurve3(pts.map(([x,z])=>new THREE.Vector3(x,0,z)));return{wide,pts:c.getSpacedPoints(Math.ceil(c.getLength()/0.75))};});
 const onLane=(x,z,pad=0)=>lanes.some(l=>l.pts.some(p=>Math.hypot(x-p.x,z-p.z)<l.wide+pad));
 const clear=(x,z,pad)=>PLOTS.some(o=>within(o,x,z,FIELD.w+0.4+pad,FIELD.d+0.4+pad))||onLane(x,z,0.15+pad)||within(SHOP,x,z,5.6+pad,5.4+pad)||pens.some(p=>{const [a,b]=into(p,x,z);return Math.abs(a-p.side*11)<4.6+pad&&Math.abs(b)<4+pad;})||Math.hypot(x-POND.x,z-POND.z)<POND.r+0.6+pad||Math.hypot((x-LAKE.x)/(LAKE.w+1+pad),(z-LAKE.z)/(LAKE.d+1+pad))<1;
@@ -1454,7 +1454,7 @@ function steer(dt){
   slide(dt);
   controls.update();
   // never drift away from the farm
-  arm.copy(controls.target);arm.set(Math.max(-44,Math.min(44,arm.x)),glide||tracking&&tracking.a?arm.y:level,Math.max(-37,Math.min(28,arm.z))).sub(controls.target);
+  arm.copy(controls.target);arm.set(Math.max(-44,Math.min(44,arm.x)),glide||tracking&&tracking.a?arm.y:level,Math.max(-45,Math.min(28,arm.z))).sub(controls.target);
   controls.target.add(arm);camera.position.add(arm);
 }
 const letGo=()=>{if(glide){glide=null;level=controls.target.y;}};
