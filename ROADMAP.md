@@ -65,7 +65,7 @@ A small one, and a good way to try out the steps above. Everything else on the m
   *Check:* a short recording of All → Spring → Fall. With reduced motion on, the change should be instant.
 - [x] **4. Dress the paths.** Add small clumps along `LANES` and the fence corners. Use `clear()` so none land on a path, field or pen. Use fewer on phones.
   *Check:* the triangle count at phone size, and a walk along the main path.
-- [ ] **5. Tidy up.** Add a line to the README. Remove any code the old gems leave behind.
+- [x] **5. Tidy up.** Add a line to the README. Remove any code the old gems leave behind.
 
 ## 2. Today board
 
