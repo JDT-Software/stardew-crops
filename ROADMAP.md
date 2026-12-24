@@ -40,7 +40,7 @@ A small one, and a good way to try out the steps above. Everything else on the m
 
 **Where:** `MONSTERS` at the top of `mines.js`. Drops are the tenth field, written `Item 75%, Item 10%`.
 
-- [ ] **1. Fill in the four that are missing or vague.**
+- [x] **1. Fill in the four that are missing or vague.**
 
   | Monster | Drops |
   |---|---|
