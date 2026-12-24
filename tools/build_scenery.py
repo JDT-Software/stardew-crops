@@ -1,4 +1,4 @@
-"""Sculpts the fences, gates, lampposts, signposts and path bricks with Sculta, then packs them into scenery-data.js.
+"""Sculpts the fences, gates, lampposts, signposts, path bricks and flowers with Sculta, then packs them into scenery-data.js.
 
     python3 tools/build_scenery.py
 
@@ -98,10 +98,42 @@ def ivy(seed): # a trail of leaves winding up a post; the page tints it with the
         p.append((P(f'extrude2d([(0,-1),(.75,-.35),(.95,.35),(.3,.5),(0,1),(-.3,.5),(-.95,.35),(-.75,-.35)],-.12,.12) | scale({s:.3f},{s:.3f},{s:.3f})',(r*math.cos(a),r*math.sin(a),z),[(90,0,90),(0,-18,0),(0,0,math.degrees(a))]),tone('ffffff',.62+.38*level(noise(k,seed,5))),{'flat':1}))
     return p
 
+# ---------- flowers: about .7 tall, 60 triangles or fewer. The bloom is apart from the stem and leaves, so it can open and close ----------
+def placed(at,tilt): # put a bloom on top of its stem, tipped towards the viewer, and find the way back for painting it
+    t=math.radians(tilt);c,s=math.cos(t),math.sin(t)
+    return (lambda x,y,z:(x+at[0],y*c-z*s+at[1],y*s+z*c+at[2])),(lambda x,y,z:(x-at[0],(y-at[1])*c+(z-at[2])*s,(z-at[2])*c-(y-at[1])*s))
+def bloom(pts,segs,at,tilt,paint,bend=lambda x,y,z,k:(x,y,z),top=False): # top: leave out the underside, where another ring hides it
+    # bend is told which way round each corner is, so every other one can be a petal's tip
+    to,back=placed(at,tilt);turn=lambda x,y:round(math.atan2(y,x)/(2*math.pi/segs))%segs
+    def petal(x,y,z):a,b,c=back(x,y,z);return paint(math.hypot(a,b),c,int(math.atan2(b,a)/(2*math.pi/segs)%segs))
+    return (turned(pts,segs),petal,{'warp':lambda x,y,z:to(*bend(x,y,z,turn(x,y))),**({'sunk':1} if top else {})})
+def stalk(h,at,c='4f8f3a'): # thin, with a bend in it, ending in the back of the bloom
+    def bend(x,y,z):k=max(0,min(1,z/h));return(x+at[0]*k*k+.03*math.sin(k*3),y+at[1]*k*k,z)
+    return (turned([(0,-.03),(.026,-.03),(.02,h*.6),(0,h)],3),lambda x,y,z:tone(c,.86+.2*level(z/h)),{'warp':bend,'sunk':1})
+def frond(l,w,turn,lean,c='5fa348',jag=0): # one leaf: narrow at the foot, widest in the middle, arching over to its tip
+    t=math.radians(turn)
+    def bend(x,y,z):k=z/l;out=lean*k*k+.03+y*.25;across=x*(1-jag*(x>0));return(math.cos(t)*out-math.sin(t)*across,math.sin(t)*out+math.cos(t)*across,z*(1-.18*k*lean/l))
+    return (turned([(0,0),(w,l*.45),(0,l)],3),lambda x,y,z:tone(c,.8+.3*level(noise(turn,round(x*20),round(y*20)))),{'warp':bend})
+def daffodil(): # six pale petals behind a deeper trumpet
+    at=(.02,-.05,.62);tip=lambda x,y,z,k:(x,y,z) if abs(z)<.001 and math.hypot(x,y)<.01 else (x*(1 if k%2 else .64),y*(1 if k%2 else .64),z+(.05 if k%2 else -.01)) if math.hypot(x,y)>.01 else (x,y,z)
+    return [bloom([(0,-.02),(.255,.0),(0,.03)],12,at,62,lambda r,z,k:tone('ffe25a' if k//2%2 else 'fff08c',.97+.06*noise(k)),tip),
+            bloom([(0,.02),(.115,.2),(0,.08)],6,at,62,lambda r,z,k:'ff9a1f' if r<.05 else tone('ffb824',.95+.12*(k%2)),lambda x,y,z,k:(x,y,z+(.02 if k%2 and math.hypot(x,y)>.05 else 0)))]
+def daffodilstem():return [stalk(.62,(.02,-.03)),frond(.6,.045,150,.14),frond(.5,.045,20,.16,'6fb255')]
+def dandelion(): # two rings of thin rays, the upper one smaller and brighter
+    at=(-.02,-.03,.46);ray=lambda f:lambda x,y,z,k:(x*(1 if k%2 else f),y*(1 if k%2 else f),z) if math.hypot(x,y)>.01 else (x,y,z)
+    return [bloom([(0,-.03),(.22,.03),(0,.07)],12,at,34,lambda r,z,k:tone('fbbf1a',.94+.12*(k%2)),ray(.8)),
+            bloom([(0,.03),(.15,.09),(0,.125)],14,at,34,lambda r,z,k:tone('ffdf45',.95+.1*(k%2)),ray(.74),top=True)]
+def dandelionstem():return [stalk(.46,(-.02,-.02),'7fa04e'),frond(.3,.09,200,.3,'4f9440',.45),frond(.27,.085,-25,.28,'5da34a',.45)]
+def tulip(): # a cup of three petals, each with its tip up
+    at=(.01,-.02,.5);cup=lambda x,y,z,k:(x*(1.0 if k%2 else .84),y*(1.0 if k%2 else .84),z+(.07 if k%2 else -.045)) if z>.2 and math.hypot(x,y)>.01 else (x,y,z)
+    return [bloom([(0,-.01),(.15,.1),(.145,.27),(0,.12)],6,at,10,lambda r,z,k:tone('b81f58',.95) if r<.09 and z>.1 else tone('f0467f' if k//2%2 else 'e63570',(1.06 if z<.07 else 1.0)+.08*(k%2)),cup)]
+def tulipstem():return [stalk(.52,(.01,-.02)),frond(.52,.085,165,.17,'5a9c4c'),frond(.44,.08,-10,.2,'69ad58')]
+
 G={**{f'post{k}':post(11+k*7,1.36+.1*noise(k,3)) for k in range(4)},'gatepost':post(5,1.62,.21,True),
    **{f'rail{k}':split(20+k*3) for k in range(5)},
    'gateleft':leaf(0,0,1,40),'gateright':leaf(0,0,-1,60),
    'lamp1':lamp(3,[1]),'glow1':glow(.78,2.62),'lamp2':lamp(8,[-1,1]),'glow2':glow(-.78,2.62)+glow(.78,2.62),
    'sign1':sign(4,[(12,1.72,.95),(160,1.4,.85),(75,1.08,.8)]),'sign2':sign(9,[(-20,1.7,.9),(120,1.36,.85)]),
-   'brick0':brick(3,'c0745a'),'brick1':brick(8,'b3644e'),'brick2':brick(14,'cd8a6c'),'brick3':brick(21,'b06a54',.5),'ivy0':ivy(1),'ivy1':ivy(6)}
+   'brick0':brick(3,'c0745a'),'brick1':brick(8,'b3644e'),'brick2':brick(14,'cd8a6c'),'brick3':brick(21,'b06a54',.5),'ivy0':ivy(1),'ivy1':ivy(6),
+   'daffodil':daffodil(),'daffodilstem':daffodilstem(),'dandelion':dandelion(),'dandelionstem':dandelionstem(),'tulip':tulip(),'tulipstem':tulipstem()}
 if __name__=='__main__':pack(G,'scenery-data.js','SCENERY','pieces of scenery')
