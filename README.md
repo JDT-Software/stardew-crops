@@ -9,7 +9,7 @@ A small 3D wiki for Stardew Valley. Fly around a low-poly farm and tap things to
 - **Crops:** each beam of light is a crop, and its height is the profit from 40 tiles over one 28-day season. Crops in red pits lose money.
 - **Animals:** what each one costs, makes and earns.
 - **Barns and coops:** what they take to build, and who can live there.
-- **Fishing:** dive into the lake and swim with all 56 fish. Set the water, season, hour and weather to see what bites. With your save plugged in, fish you haven't caught show as shadows, and bundle fish are marked.
+- **Fishing:** visit the lake, tap the fish that jumps out and follow it down to swim with all 56 fish. Set the water, season, hour and weather to see what bites. With your save plugged in, fish you haven't caught show as shadows, and bundle fish are marked.
 - **Crafting:** what you can make right now, what is one ingredient short, and which chest everything is in.
 
 The light bulb in the corner explains the page and how the numbers are worked out.

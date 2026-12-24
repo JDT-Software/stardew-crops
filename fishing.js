@@ -242,24 +242,20 @@ API.start=kit=>{
   }
   const press=(on,data,text)=>`<button ${data} aria-pressed="${!!on}">${text}</button>`;
   function panel(){
-    const all=FISH.filter(f=>f.waters[state.water]&&f.waters[state.water].includes(YEAR[state.season])),now=all.filter(f=>bites(f,state)),save=kit.save()&&kit.save().caught,left=now.filter(f=>caught(f)===false),keep=dive.querySelector('.fish'),slid=keep?keep.scrollLeft:0;
-    const chip=(f,on)=>`<button class="${on?'':'away'}${caught(f)===false?' new':''}${needed(f)?' need':''}" data-fish="${f.id}">${f.name}${on?'':`<small>${f.sky&&f.sky!==(state.rain?'r':'s')?MISS[f.sky]:span(f)}</small>`}</button>`;
+    const all=FISH.filter(f=>f.waters[state.water]&&f.waters[state.water].includes(YEAR[state.season])),now=all.filter(f=>bites(f,state)),keep=dive.querySelector('.fish'),slid=keep?keep.scrollLeft:0;
+    const chip=(f,on)=>`<button class="${on?'':'away'}${caught(f)===false?' new':''}${needed(f)?' need':''}" data-fish="${f.id}">${f.name}${on?needed(f)?'<small>For a bundle</small>':caught(f)===false?'<small>Not caught</small>':'':`<small>${f.sky&&f.sky!==(state.rain?'r':'s')?MISS[f.sky]:span(f)}</small>`}</button>`;
     if(!dive.firstElementChild){ // built once, so the slider keeps hold of your finger
-      dive.innerHTML='<div class="rows"></div><div class="mid"><button data-sky="on">Rain</button><label class="hour"><span></span><input type="range" min="6" max="25" step="1" aria-label="Time of day"></label></div><div class="mid"><p></p><select aria-label="Find a fish"></select></div><div class="fish"></div>';
+      dive.innerHTML='<div class="rows"></div><div class="mid"><button data-sky="on">Rain</button><label class="hour"><span></span><input type="range" min="6" max="25" step="1" aria-label="Time of day"></label></div><div class="fish"></div>';
       dive.querySelector('input').oninput=e=>set({hour:+e.target.value});
-      dive.querySelector('select').onchange=e=>{const f=FISH.find(f=>f.id===e.target.value);if(f)go(f);e.target.value='';};
       dive.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.water)set({water:d.water});else if(d.season)set({season:+d.season});else if(d.sky)set({rain:!state.rain});else if(d.fish)go(FISH.find(f=>f.id===d.fish));});
     }
     const held=document.activeElement&&dive.contains(document.activeElement)?document.activeElement.getAttribute('data-water')||document.activeElement.getAttribute('data-season'):null;
     dive.querySelector('.rows').innerHTML=`<div class="four">${WATERS.map(([k,n])=>press(k===state.water,`data-water="${k}"`,n)).join('')}</div><div class="four">${SEASON.map((n,k)=>press(k===state.season,`data-season="${k}"`,n)).join('')}</div>`;dive.querySelector('[data-sky]').setAttribute('aria-pressed',state.rain);
     if(held){const b=dive.querySelector(`[data-water="${held}"],[data-season="${held}"]`);if(b)b.focus();}
     dive.querySelector('.hour span').textContent=clock(state.hour);dive.querySelector('input').value=state.hour;
-    dive.querySelector('p').innerHTML=`<b>${now.length} biting now</b>${save?left.length?` <i class="new">${left.length} not caught yet</i>`:now.length?' All caught':'':''}${now.some(needed)?` <i class="need">Bundle fish</i>`:''}`;
     const list=dive.querySelector('.fish');list.innerHTML=now.map(f=>chip(f,true)).join('')+all.filter(f=>!now.includes(f)).map(f=>chip(f,false)).join('');list.scrollLeft=slid;
-    const opt=l=>l.slice().sort((a,b)=>a.name<b.name?-1:1).map(f=>`<option value="${f.id}">${f.name}</option>`).join('');
-    dive.querySelector('select').innerHTML='<option value="">Find a fish…</option>'+(save?`<optgroup label="Not caught yet">${opt(FISH.filter(f=>!caught(f)))}</optgroup><optgroup label="Caught">${opt(FISH.filter(f=>caught(f)))}</optgroup>`:opt(FISH));
   }
-  Object.assign(API,{state,set,choose,release,step,shoal,area,root,go,panel,isOpen:()=>open,hooked:()=>hooked,
+  Object.assign(API,{shape,skin,swim,state,set,choose,release,step,shoal,area,root,go,panel,isOpen:()=>open,hooked:()=>hooked,
     fromSave(){const s=kit.save();if(s&&s.season)set({season:Math.max(0,SEASON.findIndex(n=>n.toLowerCase()===s.season)),rain:!!s.rain});},
     show(){open=true;place();panel();dive.hidden=false;dive.classList.remove('hooked');for(const s of shoal){s.near=s.on?0.5:0;s.y=s.homeY;s.z=s.homeZ-9;}mood(1);},
     hide(){open=false;hooked=null;dive.hidden=true;},
