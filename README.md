@@ -10,6 +10,7 @@ A small 3D wiki for Stardew Valley. Fly around a low-poly farm and tap things to
 - **Animals:** what each one costs, makes and earns.
 - **Barns and coops:** what they take to build, and who can live there.
 - **Fishing:** visit the lake, tap the fish that jumps out and follow it down to swim with all 56 fish. Set the water, season, hour and weather to see what bites. With your save plugged in, fish you haven't caught show as shadows, and bundle fish are marked.
+- **Mines:** tap the mine cart by the mountain and ride the lift through all 120 floors. Tap any ore, gem, monster or chest to see where it's found, what it's worth and what it drops. With your save plugged in, the floors you haven't reached stay dark and your next chest is marked.
 - **Crafting:** what you can make right now, what is one ingredient short, and which chest everything is in.
 
 The light bulb in the corner explains the page and how the numbers are worked out.
@@ -160,6 +161,7 @@ Then open <http://localhost:8000>. Three.js loads from a CDN, so you need to be 
 | `workshop.js` | Crafting: the recipes, the save reader and the panel |
 | `farm-data.js` | The crop models, packed as text. Generated, so don't edit it by hand |
 | `fishing.js` | The underwater world: every fish's facts, the scene and its panel |
+| `mines.js` | The mines: every monster, ore and chest by floor, the scene and the lift |
 | `fish-data.js` | The fish models, packed as text. Generated, so don't edit it by hand |
 | `helper/` | The program that watches your saves and serves the page (.NET) |
 | `helper.Tests/` | Tests for the helper. Run them with `dotnet test helper.Tests` |

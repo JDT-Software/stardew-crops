@@ -217,7 +217,9 @@ function readSave(text){
   const caught=[...(kid(player,'fishCaught')||{children:[]}).children].map(e=>say(kid(e,'key'),'string').replace(/^\(O\)/,''));
   const list=kid(player,'craftingRecipes'),jobs=kid(player,'professions'),season=say(root,'currentSeason');
   return{farm:say(player,'farmName'),day:(season[0]||'').toUpperCase()+season.slice(1)+' '+say(root,'dayOfMonth')+', Year '+say(root,'year'),version:say(root,'gameVersion'),
-    chests,bag:itemsOf(kid(player,'items')),known:[...(list?list.children:[])].map(e=>say(kid(e,'key'),'string')),trapper:[...(jobs?jobs.children:[])].some(e=>e.textContent==='7'),placed,season,rain:say(root,'isRaining')==='true',caught,need:needs(root)};
+    chests,bag:itemsOf(kid(player,'items')),known:[...(list?list.children:[])].map(e=>say(kid(e,'key'),'string')),trapper:[...(jobs?jobs.children:[])].some(e=>e.textContent==='7'),placed,season,rain:say(root,'isRaining')==='true',caught,need:needs(root),
+    deepest:Math.max(+say(player,'deepestMineLevel')||0,+say(root,'mine_lowestLevelReached')||0),kills:Object.fromEntries([...(kid(kid(player,'stats'),'specificMonstersKilled')||{children:[]}).children].map(e=>[say(kid(e,'key'),'string'),+say(kid(e,'value'),'int')||0])),
+    museum:[...new Set([...root.getElementsByTagName('museumPieces')].flatMap(m=>[...m.children].map(e=>say(kid(e,'value'),'string').replace(/^\(O\)/,''))).filter(Boolean))]};
 }
 function work(s){ // what is there, where it is, and what it makes
   const stock={},add=(i,spot)=>{const g=stock[i.id]||(stock[i.id]={id:i.id,name:i.name,cat:i.cat,n:0,spots:[]});g.n+=i.n;g.spots.push([spot,i.n]);};
