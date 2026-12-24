@@ -66,7 +66,7 @@ API.start=kit=>{
   const root=new THREE.Scene();root.background=new THREE.Color('#2b1c14');
   const sky=new THREE.HemisphereLight('#fff3e2','#4a3a40',1.5),sun=new THREE.DirectionalLight('#fff0d8',1.35),lamp=new THREE.PointLight('#ffc37a',5,13,1.3);sun.position.set(3,7,10);root.add(sky,sun,sun.target,lamp);
   const X0=-6.7,SX=-4.1,X1=6.7,BACK=-4.6,FRONT=1.35,TALL=5.2;
-  let open=false,stop=0,y=0,time=0,held=null,busy=0;
+  let open=false,late=false,stop=0,y=0,time=0,held=null,busy=0;
   const yOf=n=>-n*PITCH,save=()=>kit.save(),deepest=()=>{const s=save();return s&&s.deepest!=null?s.deepest:null;},seen=f=>deepest()===null||f<=deepest();
   // ---------- shapes ----------
   const wob=(x,y,z=0)=>Math.sin(x*1.7+y*2.3+z)*0.5+Math.sin(x*3.1-y*1.3+z*2)*0.3+Math.sin(y*4.1+x*0.7)*0.2;
@@ -124,10 +124,10 @@ API.start=kit=>{
     star:c=>[[outline(Array.from({length:10},(_,k)=>{const r=k%2?0.17:0.36,a=k*Math.PI/5+Math.PI/2;return[Math.cos(a)*r,Math.sin(a)*r];}),0.16),(x,y)=>vary(y>0.05?tone(c,1.3):c,x*9+y*7,0.06),0,0.38,-0.08,1,1,1],plume('#7fc060',[0,0.68,0],[0.16,0.86,0],0.07,0.03,0.05,5)],
     key:c=>[[new THREE.TorusGeometry(0.14,0.045,6,14),c,0,0.62,0,1,1,1],beam(c,0,0.28,0,0.07,0.5,0.07),beam(c,0.09,0.08,0,0.16,0.07,0.06),beam(c,0.07,0.2,0,0.12,0.06,0.06),[ball(),'#fff6e2',0,0.63,0.02,0.18,0.18,0.14],...both(s=>[nub(),'#2a1e1e',s*0.04,0.65,0.08,0.05,0.06,0.04])]};
   // ---------- one stop of the lift: a room cut out of the mountain ----------
-  const rooms={};
-  function room(n){
-    if(rooms[n])return rooms[n];
-    const F=n*5,T=land(F),g=new THREE.Group(),p=[],glow=[],hot=[],eyes=[],things=[],ice=T.name==='Ice',castle=T.name==='Castle',lava=T.name==='Lava'||T.name==='Crimson',last=F===120;g.position.y=yOf(n);root.add(g);
+  const rooms={},half={}; // half: floors still being built
+  function room(n){if(rooms[n])return rooms[n];const b=half[n]||(half[n]=build(n));while(!rooms[n])b.next();return rooms[n];} // finish it now
+  function* build(n){ // each yield is a place to stop for a moment, so a phone can build a floor over several frames
+    const F=n*5,T=land(F),g=new THREE.Group(),p=[],glow=[],hot=[],eyes=[],things=[],ice=T.name==='Ice',castle=T.name==='Castle',lava=T.name==='Lava'||T.name==='Crimson',last=F===120;g.position.y=yOf(n);
     const mat=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true}),shine=new THREE.MeshBasicMaterial({vertexColors:true}),halo=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
     const pool=POOLS[F],lay=(x,z)=>0.05*wob(x*1.3+n,z*1.7)-(pool&&Math.hypot((x-3.1)/2.45,(z+1.35)/1.55)<1?0.55:0);
     // rock all round: the back wall, the end wall, the roof and the ground
@@ -137,24 +137,24 @@ API.start=kit=>{
     p.push(whole(sheet(5,7,(u,v)=>[SX+0.1+wob(u*4+n,v*5)*0.14*(u?1:0),v*(TALL+0.1)-0.1,BACK-0.3+(2.0)*u],true),(x,y,z)=>shade(T.rock,x,y,z)));
     p.push(whole(sheet(22,7,(u,v)=>{const x=SX+(X1-SX)*u,z=FRONT-(FRONT-BACK)*v;return[x,v?TALL-0.35*Math.abs(wob(x*1.1+n,z*1.3)):TALL+0.04,z];},true),(x,y,z)=>shade(tone(T.rock,0.8),x,y,z)));
     p.push(whole(sheet(phone?20:30,phone?8:12,(u,v)=>{const x=SX+(X1-SX)*u,z=FRONT-(FRONT-BACK)*v;return[x,lay(x,z),z];}),(x,y,z)=>y<-0.2?tone(T.rock,0.7):shade(wob(x*0.8,z*1.1+n)>0.35?tone(T.ground,0.86):T.ground,x,1,z,0.06)));
-    // the cut face in front: layers of earth, with stones, roots and old bones in it
+    yield;// the cut face in front: layers of earth, with stones, roots and old bones in it
     const crust=(x0,x1,y0,y1,nx,ny)=>p.push(whole(sheet(nx,ny,(u,v)=>{const x=x0+(x1-x0)*u,yy=y0+(y1-y0)*v,edge=v>0&&v<1&&u>0&&u<1;return[x,v===1&&x>SX&&x<X1?lay(x,FRONT):yy,FRONT+(edge?0.16*wob(x,yy*2+n):0)];}),(x,yy,z)=>{const s=Math.sin(yy*3.4+Math.sin(x*0.8+n)*0.6);return vary(yy>-0.16&&yy<0.1&&x>SX?tone(T.ground,0.82):s>0.45?T.earth:s<-0.5?T.deep:mixed(T.earth,T.deep),x*2.7+yy*4.1,0.07);}));
     crust(SX,X1,TALL-PITCH,lay(0,FRONT)+0.0,phone?18:26,3);crust(X1-0.5,15,TALL-PITCH,TALL,9,8);crust(-15,X0+0.3,TALL-PITCH,TALL,9,8);
     for(let k=0;k<20;k++){const side=k%3,x=side?(side===1?X1+0.8+speckle(k,n,1)*6:X0-0.8-speckle(k,n,2)*6):SX+0.6+speckle(k,n,3)*9.6,yy=side?TALL-PITCH+0.4+speckle(k,n,4)*6:-0.4-speckle(k,n,5)*1.1,o=FINDS.filter(o=>here(o,F)&&o.shape!=='geode')[k%5];p.push(k%4===0&&o?[curl(),vary(o.color,k,0.1),x,yy,FRONT+0.12,0.24,0.22,0.2,k,k]:boulder(tone(T.rock,0.9+speckle(k,1,n)*0.3),x,yy-0.15,FRONT+0.05,0.3+speckle(k,n,6)*0.5,0.24+speckle(k,n,7)*0.3,0.3,k));}
     if(n%4===2)for(let k=0;k<6;k++)p.push(L('#e9dfc8',[[X1+1.6+k*0.26,-0.4,FRONT+0.12,0.03,0.03],[X1+1.66+k*0.26,-0.05,FRONT+0.18,0.035,0.035],[X1+1.6+k*0.26,0.32-Math.abs(k-2)*0.06,FRONT+0.12,0.015,0.015]],5,2),[ball(),'#e9dfc8',X1+1.6+k*0.26,-0.42,FRONT+0.14,0.14,0.14,0.12]); // the ribs of something very old
-    // the shaft, with its timber frame and guide rails
+    yield;// the shaft, with its timber frame and guide rails
     p.push(whole(sheet(5,9,(u,v)=>[X0+(SX-X0)*u,TALL-PITCH+PITCH*v,-3.0+0.2*wob(u*4+n,v*6)]),(x,y,z)=>vary(tone(T.rock,0.55),x*3+y*4,0.1)),whole(sheet(5,9,(u,v)=>[X0+0.1*wob(u*3,v*5+n),TALL-PITCH+PITCH*v,-3+(FRONT+3)*(1-u)]),(x,y,z)=>vary(tone(T.rock,0.62),z*3+y*4,0.1)),whole(sheet(4,2,(u,v)=>[SX,TALL-PITCH+(PITCH-TALL)*v,FRONT-(FRONT+3)*u],true),(x,y,z)=>vary(tone(T.earth,0.7),z*3+y*4,0.1)));
     const wood=castle?'#8fa3bd':HONEY,pale=castle?'#c3d4e6':PALE;
     for(const x of[X0+0.25,SX-0.2]){p.push(beam(wood,x,TALL-PITCH/2,1.05,0.24,PITCH,0.24),beam('#4c5058',x+(x<-5?0.2:-0.2),TALL-PITCH/2,-0.9,0.08,PITCH,0.1));}
     p.push(beam(pale,(X0+SX)/2,TALL-0.35,1.05,SX-X0,0.3,0.3),beam(pale,(X0+SX)/2,-0.22,1.05,SX-X0-0.2,0.2,0.24),beam(wood,(X0+SX)/2,TALL-0.35,-2.6,SX-X0,0.22,0.22));
     for(let k=0;k<7;k++)p.push(beam(vary(pale,k+n,0.08),SX+0.35,0.07,1.0-k*0.42,0.95,0.09,0.38)); // the landing
-    // pit props holding up the roof, braced like the porches
+    yield;// pit props holding up the roof, braced like the porches
     for(const x of last?[SX+0.55,6.1]:[SX+0.55,1.15,6.1]){for(const z of[0.95,-3.4])p.push(beam(vary(wood,x+z,0.08),x,2.38,z,0.3,4.8,0.3),beam(pale,x,0.16,z,0.44,0.3,0.44));p.push(beam(pale,x,4.72,-1.2,0.34,0.3,4.9));for(const z of[0.55,-3.0])p.push(beam(wood,x,4.3,z,0.16,0.9,0.16,z>0?0.8:-0.8));}
     for(const z of[0.95,-3.4])p.push(beam(pale,(SX+6.6)/2,4.55,z,6.6-SX,0.28,0.28));for(const [x,s] of[[SX+0.95,1],[0.75,-1],[1.55,1],[5.7,-1]])if(!last||x<0||x>5)p.push(beam(wood,x,4.18,0.95,0.16,0.95,0.16,0,0,-s*0.8));
     const lights=last?[[-1.6,3.7,0.9],[4.2,3.7,0.9]]:[[-1.35,3.55,0.9],[3.6,3.55,0.9]];
     for(const [x,yy,z] of lights){lantern(p,glow,x,yy,z);p.push(beam('#3a2c28',x,yy+0.6,z,0.03,0.6,0.03));halos(x,yy,z+0.05,1.1,T.light,0.2);halos(x,2.6,BACK+1.25,2.2,T.light,0.07);}
     function halos(x,yy,z,r,c,power){const q=new THREE.CircleGeometry(r,18),m=q.attributes.position.count,col=new Float32Array(m*3),k=new THREE.Color(c).multiplyScalar(power*(ice||castle?0.4:1));for(let j=0;j<1;j++)col.set([k.r,k.g,k.b],0);q.setAttribute('color',new THREE.BufferAttribute(col,3));const mesh=new THREE.Mesh(q,halo);mesh.position.set(x,yy,z);mesh.raycast=()=>{};g.add(mesh);}
-    // stalactites, rubble and the character of each depth
+    yield;// stalactites, rubble and the character of each depth
     if(!castle)for(let k=0;k<22;k++){const x=SX+0.9+speckle(k,n,8)*9.6,z=-0.2-speckle(k,n,9)*3.6,h=0.35+speckle(k,n,10)*(ice?1.3:0.8);p.push([cone(ice?6:5),(a,b)=>vary(ice?b<0?'#eaf8ff':'#b5dcf0':tone(T.rock,1.05),a*8+k,0.08),x,TALL-0.3-h/2,z,0.18+h*0.18,h,0.18+h*0.18,3.14159]);}
     for(let k=0;k<13;k++){const x=SX+1.3+speckle(k,n,11)*9,z=-3.7+speckle(k,n,12)*0.8,s=0.4+speckle(k,n,13)*0.8;p.push(boulder(T.rock,x,lay(x,z)-0.05,z,s*1.2,s,s,k+n));}
     if(T.name==='Earth'){for(let k=0;k<5;k++){const x=-2.6+k*1.9+speckle(k,n,3)*0.7,z=-3.2+speckle(k,n,4)*0.4;for(let j=0;j<5;j++)p.push(plume(vary('#7fa858',k*5+j,0.16),[x,lay(x,z),z],[x+Math.cos(j*1.3)*0.36,0.36+(j%2)*0.14,z+Math.sin(j*1.3)*0.3],0.07,0.02,0.14,5));}for(let k=0;k<4;k++)p.push(L('#6d4a30',[[-2.2+k*2.5,TALL-0.2,-1.6-k%2,0.06,0.06],[-2.1+k*2.5,TALL-0.9,-1.5-k%2,0.04,0.04],[-2.3+k*2.5,TALL-1.5-k%2*0.4,-1.4-k%2,0.012,0.012]],5,2));}
@@ -171,33 +171,43 @@ API.start=kit=>{
       if(T.name==='Crimson')for(let k=0;k<9;k++)p.push([cone(5),vary('#3a1418',k,0.15),-3+k*1.15,0.55,-3.55+speckle(k,n,2)*0.5,0.5,1.3+speckle(k,n,3)*0.9,0.5,0,k,(speckle(k,n,4)-0.5)*0.5]);}
     function mushroom(x,z,k,c,lit){p.push(L('#f0e2cf',[[x,0,z,0.09*k,0.09*k],[x+0.04*k,0.4*k,z,0.065*k,0.065*k],[x,0.72*k,z,0.08*k,0.08*k]],7,2),L((a,b)=>vary(c,a*7+b*5,0.1),[[x,0.62*k,z,0.34*k,0.34*k],[x,0.72*k,z,0.4*k,0.4*k],[x,0.92*k,z,0.27*k,0.27*k],[x,1.02*k,z,0.05*k,0.05*k]],10,2));for(let j=0;j<6;j++)glow.push([nub(),lit,x+Math.cos(j*1.05)*0.27*k,(0.84+(j%2)*0.06)*k,z+Math.sin(j*1.05)*0.27*k,0.11*k,0.06*k,0.11*k]);}
     function flame(x,yy,z,k,[a,b,c]){hot.push([cone(6),a,x,yy+0.3*k,z,0.34*k,0.72*k,0.34*k],[cone(6),b,x+0.02,yy+0.23*k,z+0.05,0.23*k,0.5*k,0.23*k],[cone(5),c,x,yy+0.15*k,z+0.1,0.12*k,0.28*k,0.12*k]);}
-    // rails, a cart, a ladder, crates and tools: the miners' things
+    yield;// rails, a cart, a ladder, crates and tools: the miners' things
     if(!pool&&!last){for(const z of[0.62,0.2])p.push(beam('#7d858f',1.3,0.13,z,10.2,0.07,0.07));for(let k=0;k<17;k++)p.push(beam(vary('#6f4a34',k,0.12),-3.5+k*0.61,0.05,0.41,0.2,0.09,0.86));
       if(n%2===0){const x=-2.75;p.push(...cart(x,0.41,FINDS.filter(o=>o.shape==='ore'&&here(o,F))[0]));}}
     if(n%3===1&&!last)for(const x of[5.35,5.85])p.push(beam(pale,x,2.5,-2.75,0.1,5,0.1,-0.09)),x>5.5&&Array.from({length:11},(_,k)=>p.push(beam(wood,5.6,0.4+k*0.42,-2.55-k*0.038,0.5,0.07,0.08)));
     if(n%3===0&&!last){crate(p,-3.05,0,-2.5,0.75,0.2);crate(p,-2.3,0,-2.75,0.62,-0.2);crate(p,-2.75,0.75,-2.6,0.5,0.5);}else if(n%3===2)p.push(...barrel(-3.0,0,-2.4,1),...barrel(-2.35,0,-2.7,0.9));
     if(n%5===2){p.push(beam('#8a6a48',-2.6,0.62,-0.9,0.07,1.25,0.07,0,0,0.35),L('#9aa3b0',[[-3.2,1.05,-0.9,0.02,0.02],[-2.86,1.2,-0.9,0.06,0.05],[-2.5,1.16,-0.9,0.05,0.05],[-2.2,0.98,-0.9,0.015,0.015]],6,2));}
-    // water to fish in
+    yield;// water to fish in
     if(pool){const c=F===20?'#4aa3c4':F===60?'#a5e0f5':'#ff7a2a',list=F===100?hot:p;list.push([new THREE.CylinderGeometry(0.5,0.5,1,20),c,3.1,-0.14,-1.35,4.8,0.05,3.0],[new THREE.CylinderGeometry(0.5,0.5,1,18),tone(c,1.2),3.2,-0.125,-1.45,3.4,0.05,2.0]);for(let k=0;k<20;k++){const a=k*0.314;p.push(boulder(T.rock,3.1+Math.cos(a)*2.55,-0.04,-1.35+Math.sin(a)*1.62,0.5+speckle(k,n,1)*0.3,0.34,0.44,k));}
       for(let k=0;k<5;k++)p.push(beam(vary(PALE,k,0.08),0.95+k*0.34,0.24,-0.95,0.31,0.08,1.0));for(const x of[1.05,2.2])for(const z of[-1.35,-0.55])p.push([tube(6),'#7d5038',x,0.12,z,0.14,0.6,0.14]);p.push(L('#7d5238',[[2.0,0.3,-0.9,0.035,0.035],[2.5,1.2,-1.0,0.028,0.028],[3.1,1.95,-1.1,0.015,0.015]],5,2),beam('#f4f4f4',3.1,0.9,-1.1,0.012,2.1,0.012),[ball(),'#e2382c',3.1,-0.03,-1.1,0.17,0.17,0.17]);if(F===100)halos(3.1,0.6,-1.6,2.4,'#ff7a2a',0.14);
       things.push({o:{kind:'pool',name:'Go fishing',floor:F,fish:pool[0]},at:[3.1,0.7,-1.1],r:1.7,tall:0.9,gold:''});}
-    // the last chamber: a carved skull over the chest
+    yield;// the last chamber: a carved skull over the chest
     if(last){p.push([rough(new THREE.IcosahedronGeometry(0.5,2),0.05),(a,b)=>vary('#b9a8c4',a*6+b*7,0.08),1.4,3.2,-3.7,3.3,2.9,1.5],[chunk(3,2),'#a894b5',1.4,1.75,-3.45,2.0,1.0,1.2],...both(s=>[[ball(),'#1c0f26',1.4+s*0.72,3.2,-3.0,0.95,1.0,0.5]]),[cone(4),'#1c0f26',1.4,2.45,-3.0,0.45,0.6,0.3],...[-2,-1,0,1,2].map(k=>beam('#e6dcea',1.4+k*0.36,1.78,-2.86,0.28,0.46,0.16)));for(const s of[-1,1])eyes.push([curl(),'#ffb03a',1.4+s*0.72,3.2,-2.8,0.36,0.36,0.2]);
       for(let k=0;k<3;k++)p.push([tube(14),vary('#8f7a9c',k,0.05),1.4,0.09+k*0.17,-0.95,4.4-k*0.8,0.18,2.9-k*0.5]);for(const x of[-1.5,4.3]){p.push([tube(8),'#5a4a66',x,0.7,-1.4,0.4,1.4,0.4],[new THREE.CylinderGeometry(0.5,0.3,1,8),'#4c5058',x,1.5,-1.4,0.8,0.3,0.8]);flame(x,1.6,-1.4,1.3,['#ff6a22','#ffb03a','#ffe9a0']);halos(x,2,-1.2,1.5,'#ff8a3a',0.22);}halos(1.4,3.2,-2.7,2.0,'#ff9a3a',0.1);}
     // the finds, set out where you can reach them
     const spots=pool?[[-2.9,0.0],[-1.5,-2.5],[0.1,-2.9],[6.0,0.3]]:last?[[-2.9,-0.2]]:[[-1.95,-2.3],[2.55,-2.6],[4.45,-2.2],[0.05,-2.7]];
-    finds(F).forEach((o,k)=>{const [x,z]=spots[k],m=node(o,k%2?T.rock:tone(T.rock,1.15)),base=new THREE.Group(),mesh=clump(m.p);mesh.material=mat;base.add(mesh);base.position.set(x,lay(x,z)-0.03,z);base.rotation.y=(speckle(k,n,1)-0.5)*0.8;g.add(base);things.push({o,g:base,at:[x,m.tall*0.5,z],r:0.72,tall:m.tall,gold:money(o.price)});});
-    const prize=TREASURE.find(t=>t.floor===F);
+    for(const [k,o] of finds(F).entries()){yield;const [x,z]=spots[k],m=node(o,k%2?T.rock:tone(T.rock,1.15)),base=new THREE.Group(),mesh=clump(m.p);mesh.material=mat;base.add(mesh);base.position.set(x,lay(x,z)-0.03,z);base.rotation.y=(speckle(k,n,1)-0.5)*0.8;g.add(base);things.push({o,g:base,at:[x,m.tall*0.5,z],r:0.72,tall:m.tall,gold:money(o.price)});}
+    yield;const prize=TREASURE.find(t=>t.floor===F);
     if(prize){const [low,top]=chestShape(F===120?'#8a5ad0':'#b9793c',true),c=new THREE.Group(),x=last?1.4:pool?-0.3:5.55,z=last?-0.95:pool?-0.6:-0.75,yy=last?0.52:0.03;low.material=top.material=mat;top.rotation.x=-1.15;c.add(low,top);const item=clump(PRIZE[prize.shape](prize.color));item.material=shineOf(item);item.scale.setScalar(1.25);item.position.y=1.25;c.add(item);c.position.set(x,yy,z);c.scale.setScalar(0.82);c.rotation.y=last?0:pool?0:-0.35;g.add(c);halos(x,yy+1.35,z-0.35,0.9,'#ffd66a',0.22);things.push({o:prize,g:c,item,at:[x,yy+0.9,z],r:0.95,tall:1.75,gold:''});}
     function shineOf(){return new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true,emissive:'#3a2c18'});}
     const stand=pool?[[-1.9,-1.0],[5.0,0.65],[2.5,0.85]]:last?[]:[[-0.75,-0.6],[3.0,-0.7],[prize?4.25:5.1,0.45]];
-    beasts(F).slice(0,last?0:3).forEach((o,k)=>{const d=MODEL[o.name](),b=new THREE.Group(),lift=new THREE.Group(),m=clump(d.p),e=clump(d.eyes),[x,z]=stand[k];m.material=mat;e.material=room.eyes||(room.eyes=new THREE.MeshBasicMaterial({vertexColors:true}));lift.add(m,e);const wings=(d.wings||[]).map(w=>{const q=clump(w.p);q.material=mat;q.position.set(w.x,w.y,w.z);lift.add(q);return{q,s:w.s};});b.add(lift);const s=d.move==='fly'?1.05:1;b.scale.setScalar(s);b.position.set(x,lay(x,z),z);b.rotation.y=0.35-x*0.07;g.add(b);
+    for(const [k,o] of beasts(F).slice(0,last?0:3).entries()){yield;const d=MODEL[o.name](),b=new THREE.Group(),lift=new THREE.Group(),m=clump(d.p),e=clump(d.eyes),[x,z]=stand[k];m.material=mat;e.material=room.eyes||(room.eyes=new THREE.MeshBasicMaterial({vertexColors:true}));lift.add(m,e);const wings=(d.wings||[]).map(w=>{const q=clump(w.p);q.material=mat;q.position.set(w.x,w.y,w.z);lift.add(q);return{q,s:w.s};});b.add(lift);const s=d.move==='fly'?1.05:1;b.scale.setScalar(s);b.position.set(x,lay(x,z),z);b.rotation.y=0.35-x*0.07;g.add(b);
       const dot=new THREE.Mesh(new THREE.CircleGeometry(0.5,12).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#120a10',transparent:true,opacity:0.3,depthWrite:false}));dot.position.y=0.06;dot.scale.set(1.1,1,0.8);b.add(dot);
-      things.push({o,g:b,lift,wings,d,home:[x,z],p:k*2.1+n,at:[x,(d.high||0)+d.tall*0.5,z],r:0.85,tall:(d.high||0)+d.tall+(d.move==='hop'?0.42:d.move==='fly'||d.move==='float'?0.2:0.06),gold:o.hp+' HP'});});
-    const add=(parts,m)=>{if(!parts.length)return;const q=clump(parts);q.material=m;q.raycast=()=>{};g.add(q);return q;};add(p,mat);add(glow,shine);const flow=new THREE.MeshBasicMaterial({vertexColors:true});add(hot,flow);if(last)add(eyes,room.eyes||(room.eyes=new THREE.MeshBasicMaterial({vertexColors:true})));
-    if(!n)surfaceTop(g,mat);
+      things.push({o,g:b,lift,wings,d,home:[x,z],p:k*2.1+n,at:[x,(d.high||0)+d.tall*0.5,z],r:0.85,tall:(d.high||0)+d.tall+(d.move==='hop'?0.42:d.move==='fly'||d.move==='float'?0.2:0.06),gold:o.hp+' HP'});}
+    const add=(parts,m)=>{if(!parts.length)return;const q=clump(parts);q.material=m;q.raycast=()=>{};g.add(q);return q;};
+    const parts=[];for(let k=0;k<p.length;k+=12){yield;parts.push(weld(p.slice(k,k+12)));}yield;add(parts,mat);yield;add(glow,shine);const flow=new THREE.MeshBasicMaterial({vertexColors:true});add(hot,flow);if(last)add(eyes,room.eyes||(room.eyes=new THREE.MeshBasicMaterial({vertexColors:true})));
+    if(!n)surfaceTop(g,mat);yield;
     const label=kit.solidSign((F?'Floor '+F:'Entrance')+'\n',7,{unit:0.048,fit:3.1,far:60,least:1,to:root});Object.assign(label.userData,{face:0,base:yOf(n)+4.2,see:()=>open?held?0:1:0});label.position.set(1.15,yOf(n)+4.2,FRONT+0.12);
-    return rooms[n]={n,F,T,g,mat,shine,halo,flow,things,label,lit:0};
+    root.add(g);delete half[n];rooms[n]={n,F,T,g,mat,shine,halo,flow,things,label,lit:0};
+  }
+  // phones build floors a little at a time, ahead of the lift, so the ride never waits for one
+  function warm(ms=4,at=null){ // at: the stop you are about to arrive at, if you are not down here yet
+    const goal=at??stop,till=performance.now()+ms,level=at??-y/PITCH,way=Math.sign(goal-level)||1,far=n=>Math.abs(n-level)+((n-level)*way>=-2.5?0:STOPS); // the floors around you, then the way you are going, then the rest
+    do{
+      const left=[];for(let n=0;n<STOPS;n++)if(!rooms[n])left.push(n);left.sort((a,b)=>far(a)-far(b));
+      const next=left.length&&far(left[0])<3?left[0]:rooms[goal]?left[0]:goal,bare=far(next??99)<3?null:[goal,goal+way,goal-way].map(n=>rooms[n]).find(r=>r&&r.things.some(t=>!t.sign));
+      if(bare)name(bare.things.find(t=>!t.sign),bare);else if(next===undefined)return;else(half[next]||(half[next]=build(next))).next();
+    }while(performance.now()<till);
   }
   const mixed=(a,b)=>'#'+new THREE.Color(a).lerp(new THREE.Color(b),0.5).getHexString();
   function cart(x,z,ore){const f=[];for(const s of[-1,1]){f.push(beam('#6b7280',0,0.62,s*0.4,1.24,0.56,0.07),beam('#4c5058',0,0.88,s*0.42,1.34,0.08,0.1),beam('#4c5058',s*0.6,0.88,0,0.1,0.08,0.9),beam('#6b7280',s*0.6,0.62,0,0.07,0.56,0.8));for(const u of[-0.38,0.38])f.push([tube(10),'#3a3d45',u,0.28,s*0.34,0.34,0.08,0.34,1.5708],[nub(),'#8d95a3',u,0.28,s*0.4,0.1,0.1,0.06]);for(let k=0;k<4;k++)f.push([nub(),'#c9ced8',-0.5+k*0.33,0.88,s*0.48,0.06,0.06,0.05]);}f.push(beam('#4c5058',0,0.4,0,1.2,0.1,0.74));
@@ -226,7 +236,7 @@ API.start=kit=>{
   // ---------- riding, looking and tapping ----------
   const target=new THREE.Color(),air=new THREE.Color('#2b1c14');
   function name(t,r){if(t.sign)return;t.sign=kit.solidSign(t.o.name,t.o.kind==='treasure'?2:t.o.kind==='pool'?6:(t.o.price>=200||t.o.hp>=100)&&!/Lava|Crimson/.test(r.T.name)?1:0,{gold:t.gold,unit:0.017,fit:1.5,far:26,least:0.55,slim:true,to:root});Object.assign(t.sign.userData,{face:0,base:r.g.position.y+t.tall+0.14,see:()=>open&&r.n===stop&&Math.abs(y-yOf(stop))<1.2?held?held.t===t?1:0:1:0});t.sign.position.set(t.at[0],r.g.position.y+t.tall+0.14,t.at[2]);}
-  function arrive(){ // lift any name that would sit on top of another
+  function arrive(){late=false; // lift any name that would sit on top of another
     const r=room(stop),D=kit.reach(),set=[]; // compared as they appear on screen, so near and far names count too
     for(const t of r.things)name(t,r);
     for(const t of[...r.things].sort((a,b)=>a.tall-b.tall)){
@@ -235,7 +245,7 @@ API.start=kit=>{
       set.push({x,lo:up(at),high,wide});t.sign.userData.base=t.sign.position.y=r.g.position.y+at;
     }
   }
-  function ride(n,then){n=Math.max(0,Math.min(STOPS-1,Math.round(n)));if(held)release();if(n!==stop){stop=n;arrive();}busy=then?1:0;API.then=then;panel();kit.moved();}
+  function ride(n,then){n=Math.max(0,Math.min(STOPS-1,Math.round(n)));if(held)release();if(n!==stop){stop=n;if(phone)late=true;else arrive();}busy=then?1:0;API.then=then;panel();kit.moved();}
   function pick(r,t){held={r,t};pit.classList.add('hooked');if(t.sign){t.sign.userData.base=t.sign.position.y=r.g.position.y+t.tall+0.1;kit.pop(t.sign);}const big=Math.max(1.5,t.tall*0.62+0.75);kit.closeUp(t.sign,new THREE.Vector3(t.at[0],r.g.position.y+Math.max(0.75,t.tall*0.55),t.at[2]),big*2.6,release);tell(t.o,r);}
   function release(){held=null;arrive();pit.classList.remove('hooked');kit.stepBack();}
   const range=o=>o.from===o.to?''+o.from:o.from+' to '+o.to;
@@ -262,9 +272,10 @@ API.start=kit=>{
   function step(t,dt){
     if(!open)return;if(!still.matches)time+=dt;
     const want=yOf(stop),gap=want-y,k=still.matches?1:1-Math.exp(-dt*3.4),fast=Math.sign(gap)*Math.min(Math.abs(gap)*k,dt*34);y=still.matches?want:Math.abs(gap)<0.004?want:y+fast;
+    if(phone){warm(Math.abs(gap)>1?6:4);const r=rooms[stop];if(late&&(r&&r.things.every(t=>t.sign)||Math.abs(want-y)<2.5))arrive();}
     if(API.then&&Math.abs(want-y)<0.12){const f=API.then;API.then=null;busy=0;f();}
     const level=-y/PITCH,reach=kit.span()/PITCH+0.6;
-    let made=0;for(let d=0;d<=Math.ceil(reach);d++)for(const n of d?[Math.round(level)+d,Math.round(level)-d]:[Math.round(level)])if(n>=0&&n<STOPS&&!rooms[n]&&!made){room(n);made=1;} // one new room a frame, so the ride stays smooth
+    let made=0;for(let d=0;d<=Math.ceil(reach);d++)for(const n of d?[Math.round(level)+d,Math.round(level)-d]:[Math.round(level)])if(n>=0&&n<STOPS&&!rooms[n]&&!made&&(!phone||Math.abs(n-level)<reach+0.5)){room(n);made=1;} // one new room a frame, so the ride stays smooth
     for(const n in rooms){const r=rooms[n];r.g.visible=Math.abs(+n-level)<reach+0.5;if(!r.g.visible)continue;
       const known=seen(r.F),near=+n===stop,to=known?near?1:0.62:near?0.55:0.13;r.lit+=(to-r.lit)*(still.matches?1:1-Math.exp(-dt*4));r.mat.color.setScalar(r.lit);if(!known)r.mat.color.b*=1.25;
       const f=known?1:near?0.6:0.06,flick=still.matches?1:0.9+0.07*Math.sin(time*9+ +n)+0.05*Math.sin(time*23+ +n*3);r.shine.color.setScalar(f);r.halo.color.setScalar(f*flick*(near?1:0.6));r.flow.color.setScalar((known?0.9:0.5)+0.1*Math.sin(time*2.4+ +n));
@@ -284,10 +295,10 @@ API.start=kit=>{
     const L_=land(Math.max(0,Math.min(120,Math.round(level)*5))),c=still.matches?1:1-Math.exp(-dt*2.5);target.set(level<0.35?'#8ec6e8':L_.back);air.lerp(target,c);root.background.copy(air);lamp.color.lerp(target.set(L_.light),c);lamp.position.set(1.2,y+3.3,2.4);lamp.intensity=(seen(stop*5)?5:2.2)*(still.matches?1:0.95+0.05*Math.sin(time*8));sun.position.set(3,y+7,10);sun.target.position.set(0,y,0);
     bits.material.color.lerp(target.set(L_.bits),c);const up=/Lava|Crimson|Last/.test(L_.name),snow=/Ice|Castle/.test(L_.name);motes.forEach((m,k)=>{const v=((m.y+(up?1:snow?-1:0.25)*time*0.07)%1+1)%1;hold.position.set(m.x+Math.sin(time*0.6+m.p)*0.3,y+0.2+v*4.4,m.z);hold.rotation.set(time+m.p,m.p,0);hold.scale.setScalar((snow?0.055:0.04)*(0.5+0.5*Math.sin(v*Math.PI)));hold.updateMatrix();bits.setMatrixAt(k,hold.matrix);});bits.instanceMatrix.needsUpdate=true;
   }
-  Object.assign(API,{root,room,rooms,ride,find,pick,release,step,panel,stops:STOPS,stop:()=>stop,y:()=>y,held:()=>held,PITCH,isOpen:()=>open,
+  Object.assign(API,{root,room,rooms,warm,ride,find,pick,release,step,panel,stops:STOPS,stop:()=>stop,y:()=>y,held:()=>held,PITCH,isOpen:()=>open,
     show(at){open=true;if(at!=null){stop=at;y=yOf(at);}else{stop=0;y=0;}arrive();panel();pit.hidden=false;pit.classList.remove('hooked');air.set(stop?land(stop*5).back:'#8ec6e8');for(const n in rooms)rooms[n].lit=0;},
     hide(){open=false;held=null;API.then=null;pit.hidden=true;},refresh(){API.key='';panel();},
-    tap(ray){let best=null,by=9;const r=rooms[stop],p=new THREE.Vector3();for(const t of r.things){p.set(t.at[0],r.g.position.y+(t.lift?t.at[1]:t.at[1]),t.at[2]);const off=ray.distanceToPoint(p)/t.r;if(off<1&&off<by){by=off;best=t;}}
+    tap(ray){let best=null,by=9;const r=room(stop),p=new THREE.Vector3();for(const t of r.things){p.set(t.at[0],r.g.position.y+(t.lift?t.at[1]:t.at[1]),t.at[2]);const off=ray.distanceToPoint(p)/t.r;if(off<1&&off<by){by=off;best=t;}}
       if(best){pick(r,best);return true;}
       const f=ray.direction.z?(FRONT-ray.origin.z)/ray.direction.z:0,hit=ray.origin.y+ray.direction.y*f,n=Math.round((2.3-hit)/PITCH);if(!held&&n!==stop&&n>=0&&n<STOPS&&Math.abs(n-stop)<=4){ride(n);return true;}return false;}});
   return API;

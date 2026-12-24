@@ -171,7 +171,7 @@ button[aria-pressed=true]{background:#ffd54f}
 <script src="scenery-data.js?v=1"></script>
 <script src="fish-data.js?v=2"></script>
 <script src="fishing.js?v=3"></script>
-<script src="mines.js?v=2"></script>
+<script src="mines.js?v=3"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -1651,6 +1651,7 @@ const ready=gltf=>{
       if(o.age>1.1){scene.remove(o.m);coins.splice(n,1);}
     }
     const under=Fishing.isOpen()?Fishing:Mines.isOpen()?Mines:null;
+    if(phone&&under!==Mines&&(visiting===4||heading!==null))Mines.warm(heading===null?4:8,heading??0); // the floors you will arrive at get ready while the cart waits, or the screen goes dark
     if(under){if(move)glint.value=t/1000%3600;under.step(t,dt);if(under===Mines&&!tracking)keepLevel();}else{weather(t,dt);roam(t,dt);lids(dt);smith(t,dt);leap(dt);roll(dt);}
     turnSigns(t);steer(dt);renderer.render(under?under.root:scene,camera);follow();
   });
@@ -1792,7 +1793,9 @@ function descend(){
   if(still.matches){go();return;}
   trolley.to=0;visiting=0;const [x,z]=out(PIT,0,-0.2);nav('stay');Object.assign(glide.to,{turn:PIT.turn,tilt:Math.PI/2-0.1,far:3.2});glide.to.at.set(x,1.7,z);diving=true;setTimeout(()=>{diving=false;go();},480); // in after it
 }
+let heading=null; // the stop a search is taking you to
 function enterMine(at){
+  heading=null;
   document.body.classList.add('diving');Object.assign(controls,HOLD,{minPolarAngle:1.42,maxPolarAngle:1.6,minAzimuthAngle:-0.5,maxAzimuthAngle:0.5,enableZoom:false});
   camera.far=200;camera.updateProjectionMatrix();visiting=0;trolley.to=0;trolley.out=0;mark();Mines.show(at);measure();jumpTo(shaftAt(),0.3,1.5,shaft.far+4);nav('home');exit_.textContent='Back to the farm';
 }
@@ -1966,7 +1969,7 @@ canvas.addEventListener('pointerup',e=>{
   const leave=()=>{cameFrom=null;if(tracking)dismiss();picked=null;card.style.display='none';Workshop.close();};
   const land=then=>{leave();if(Mines.isOpen())blackout(()=>{Mines.hide();backToFarm(PIT.x,PIT.z+4,1.05,14);then();});else if(Fishing.isOpen())plunge(false,()=>{Fishing.hide();backToFarm(LAKE.x,LAKE.z+1,0.95,14);then();});else then();};
   const swim=f=>{if(Fishing.isOpen()){Fishing.go(f);return;}leave();plunge(true,()=>{if(Mines.isOpen())Mines.hide();enterWater();Fishing.go(f);});};
-  const dig=o=>{if(Mines.isOpen()){Mines.find(o);return;}leave();const stop=(o.kind==='treasure'?o.floor:o.best)/5;blackout(()=>{if(Fishing.isOpen())Fishing.hide();enterMine(Math.max(0,stop-2));Mines.find(o);});}; // in two stops above, so you still ride down to it
+  const dig=o=>{if(Mines.isOpen()){Mines.find(o);return;}leave();const from=Math.max(0,(o.kind==='treasure'?o.floor:o.best)/5-2);heading=from;blackout(()=>{if(Fishing.isOpen())Fishing.hide();enterMine(from);Mines.find(o);});}; // in two stops above, so you still ride down to it
   function gather(){ // everything there is to find: {name, what it is, colour, other words that lead to it, go}
     const out=[],add=(name,what,color,also,go)=>out.push({name,key:plain(name),what,color,also:also.filter(a=>a[0]).map(([w,why])=>[plain(w),why]),go});
     DATA.forEach((list,r)=>list.forEach(([n],i)=>{const m=MORE[n];add(n,SEASONS[r]+' crop',TINT[r],[...m.love.split(', ').map(w=>[w,'Loved by '+w]),...m.bundles.replace(/\*|( \([^)]*\))/g,'').split(', ').map(w=>[w,w+' bundle'])],()=>land(()=>{show(r,i);jump(r,i);}));}));
