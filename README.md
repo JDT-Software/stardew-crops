@@ -122,13 +122,15 @@ docker compose up -d --build
 
 ## Controls
 
-| | Mouse | Touch |
-|---|---|---|
-| Spin | Drag | One finger |
-| Zoom | Scroll | Pinch |
-| Move | Right-drag | Two fingers |
+| | Mouse | Keyboard | Touch |
+|---|---|---|---|
+| Spin | Drag | Q and E | One finger |
+| Zoom | Scroll | + and - | Pinch |
+| Move | Right-drag | W A S D or the arrows | Two fingers |
 
-Tap a crop, animal, building or name to zoom in on it. The buttons at the top right zoom, turn and reset the view, and turn the animal sounds on or off.
+Hold Shift to move faster. In the mines, W and S ride the lift and A and D look around. Underwater, W and S move closer and further back.
+
+Tap a crop, animal, building or name to zoom in on it. The house button resets the view.
 
 ## How the profit is worked out
 
@@ -173,7 +175,6 @@ Good places to start tinkering in `index.html`:
 - `LOOK`: every colour in the valley, in the order All, Spring, Summer, Fall
 - `PLOTS`, `YARDS`, `SHOP` and `LANES`: where the fields, pens, crafting shed and paths sit
 - `KINDS`: the shape, coat, size and speed of each animal, sculpted in code with `loft()`
-- `VOICES`: the sound each animal makes, built in code with no audio files
 - `LIVE`: which animals live in which pen
 - `barnShape` and `coopShape`: the buildings, put together from shared boards, logs, roofs and windows
 - `BEASTS` and `HOMES`: the animal and building facts shown on the cards

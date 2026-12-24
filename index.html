@@ -15,7 +15,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#9bd4f5;font-family:'V
 #nav{position:fixed;right:14px;top:14px;display:grid;gap:6px;z-index:2}
 #nav button{width:44px;padding:0;display:grid;place-items:center}
 #nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-#mute[aria-pressed=true]{background:#ffe9b8}#mute[aria-pressed=true] .off,#mute[aria-pressed=false] .on{display:none}
 button:focus-visible{outline:3px solid #2f8fe0;outline-offset:2px}
 #bar{z-index:2;position:fixed;left:0;right:0;bottom:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 @media(max-width:620px){#bar button{padding:4px 12px}}
@@ -48,6 +47,7 @@ button[aria-pressed=true]{background:#ffd54f}
 #find:focus-visible{outline:3px solid #ffd54f}
 #shop .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
 #shop .tabs button{padding:3px 2px;line-height:1}#shop .tabs b{display:block;font-size:23px;font-weight:400}
+.touch{display:none}@media not all and (any-pointer:fine){#hello .keys{display:none}#hello .touch{display:block}}
 #shop .sheet{flex:1;min-height:0;position:relative;overflow-y:auto;overscroll-behavior:contain}#shop .head{position:sticky;top:0;z-index:1;background:#4a2a14}#shop .body{padding:8px 10px 14px}
 #shop h2{margin:8px 0;font-size:27px;font-weight:400;line-height:1}#shop h3{margin:12px 0 6px;font-size:21px;font-weight:400;color:#ffd54f}#shop h3:first-child{margin-top:0}
 #shop ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
@@ -84,7 +84,7 @@ button[aria-pressed=true]{background:#ffd54f}
 .tray .fish .away{background:#63391c;color:#f0c987;border-style:dashed}.tray small{display:block;font-size:16px}
 .tray :focus-visible{outline:3px solid #2f8fe0;outline-offset:1px}
 #surface{display:none;position:fixed;left:14px;top:14px;z-index:2;background:#ffd54f}
-.diving #surface{display:block}.diving #bar,.diving #about,.diving #mute{display:none}
+.diving #surface{display:block}.diving #bar,.diving #about{display:none}
 @media(min-width:621px){.tray{grid-template-columns:1fr 1fr}.tray>div{grid-column:1/-1}}
 @media(max-width:620px){.tray.hooked{display:none}.tray{padding:8px;gap:6px}.tray .four{flex-basis:100%}}
 @media(max-height:560px){.diving #nav,.tray.hooked{display:none}}
@@ -94,14 +94,13 @@ button[aria-pressed=true]{background:#ffd54f}
 #hello[open]{display:flex;flex-direction:column}
 #hello::backdrop{background:rgba(30,18,6,.45)}
 #hello h2{margin:0;padding:8px 16px;background:#ffb627;color:#2a1608;font-size:32px;font-weight:400;line-height:1.05;border-bottom:3px solid #3b2212}
-#hello .in{overflow-y:auto;padding:14px 16px;display:grid;gap:12px}
+#hello .in{overflow-y:auto;padding:12px 16px;display:grid;gap:10px}
 #hello p{margin:0}#hello .lead{font-size:23px}
 #hello dl{margin:0;display:grid;gap:7px}#hello dl div{display:grid;grid-template-columns:132px 1fr;gap:10px}
 #hello dt{color:#8a3a12}#hello dd{margin:0}
 #hello section{background:#4a2a14;color:#fff4d6;padding:10px 14px 12px}#hello h3{margin:0 0 5px;font-size:24px;font-weight:400;color:#ffd54f}
-#hello .fine{font-size:17px;color:#6b4526}
-#hello form{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;border-top:3px solid #3b2212}
-#hello label{display:flex;align-items:center;gap:8px;min-height:44px;font-size:18px;cursor:pointer}#hello input{width:20px;height:20px;margin:0;accent-color:#8a4b1f}
+#hello .fine{font-size:17px;color:#6b4526}#hello a{color:#8a3a12}
+#hello form{display:flex;justify-content:flex-end;padding:10px 16px;border-top:3px solid #3b2212}
 #hello form button{background:#ffd54f;font-size:23px}
 @media(max-width:480px){#hello dl div{grid-template-columns:1fr;gap:0}#hello form button{width:100%}}
 @media(prefers-reduced-motion:no-preference){#hello[open]{animation:hello .32s ease-out}@keyframes hello{0%{scale:.6;opacity:0}70%{scale:1.03;opacity:1}100%{scale:1}}}
@@ -113,12 +112,7 @@ button[aria-pressed=true]{background:#ffd54f}
 <div class="box" id="card" aria-live="polite"></div>
 <section class="box" id="shop" aria-label="Crafting" hidden></section>
 <div id="nav">
-<button data-nav="in" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-<button data-nav="out" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
-<button data-nav="left" aria-label="Turn left" title="Turn left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5M4.6 10A8 8 0 1 1 5 16"/></svg></button>
-<button data-nav="right" aria-label="Turn right" title="Turn right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v5h-5M19.4 10A8 8 0 1 0 19 16"/></svg></button>
 <button data-nav="home" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 10v9h12v-9"/></svg></button>
-<button id="mute" aria-label="Animal sounds" aria-pressed="true" title="Animal sounds"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
 </div>
 <button id="surface">Back to the farm</button>
 <div id="bar"></div>
@@ -129,32 +123,31 @@ button[aria-pressed=true]{background:#ffd54f}
 <dialog id="hello" aria-labelledby="hello-title">
 <h2 id="hello-title">Stardew 3D Wiki</h2>
 <div class="in">
-<p class="lead">Stardew Valley as a little farm you can fly around. Tap things to see what they cost, need and earn.</p>
-<section><h3>Crop numbers are for 40 tiles</h3>
-<p>Every crop is an estimate for 40 tiles over one 28-day season, sold at the average of regular, silver and gold prices. Seeds are the only cost. Fertiliser and profession bonuses aren’t counted.</p></section>
+<p class="lead">A 3D guide to Stardew Valley. Tap anything to see its details.</p>
 <dl>
-<div><dt>Crops</dt><dd>Taller beams of light earn more. Red pits lose money.</dd></div>
-<div><dt>Animals</dt><dd>What each one costs, makes and earns.</dd></div>
-<div><dt>Barns and coops</dt><dd>What you need to build them, and who can live there.</dd></div>
-<div><dt>Fishing</dt><dd>Dive in and see which fish bite at any season, hour and weather.</dd></div>
-<div><dt>Mines</dt><dd>Ride the lift down all 120 floors to find ores, gems, monsters and chests.</dd></div>
-<div><dt>Crafting</dt><dd>Load your save to see what you can craft.</dd></div>
+<div><dt>Crops</dt><dd>Taller earns more. Red loses money.</dd></div>
+<div><dt>Animals</dt><dd>What they cost, make and earn.</dd></div>
+<div><dt>Buildings</dt><dd>Their cost and who lives there.</dd></div>
+<div><dt>Fishing</dt><dd>What bites, where and when.</dd></div>
+<div><dt>Mines</dt><dd>What’s on all 120 floors.</dd></div>
+<div><dt>Crafting</dt><dd>See what your save can make.</dd></div>
 </dl>
-<p class="fine">Drag to spin, scroll or pinch to zoom. The light bulb brings this back. Figures come from the Stardew Valley Wiki. This is an unofficial fan project.</p>
+<section><h3>Crop profits</h3>
+<p>40 tiles, one 28-day season, after seed costs. Average of regular, silver and gold prices. No fertiliser or professions.</p></section>
+<p class="keys">Drag to turn, scroll to zoom, W A S D to move.</p>
+<p class="touch">Drag to turn, pinch to zoom, two fingers to move.</p>
+<p class="fine">Made by a fan, for fans, to make things easier. Not official. Facts from the <a href="https://stardewvalleywiki.com" target="_blank" rel="noopener">Stardew Valley Wiki</a>.<br>By <a href="https://github.com/JDT-Software" target="_blank" rel="noopener">JDT-Software</a> on GitHub. <a href="https://github.com/JDT-Software/stardew-crops" target="_blank" rel="noopener">See the code</a>.</p>
 </div>
-<form method="dialog"><label><input type="checkbox" id="hush"> Don’t show this again</label><button autofocus>Explore the farm</button></form>
+<form method="dialog"><button autofocus>Explore the farm</button></form>
 </dialog>
 <script>
-// the welcome window: opens with the page until someone asks it not to, and again from the light bulb
+// the welcome window: opens with the page, and again from the light bulb
 (()=>{
-  const hello=document.getElementById('hello'),hush=document.getElementById('hush');
-  let quiet=false;try{quiet=localStorage.getItem('farm-hello')==='off';}catch{}
-  hush.checked=quiet;
+  const hello=document.getElementById('hello');
   const open=()=>{if(!hello.open)hello.showModal();hello.querySelector('.in').scrollTop=0;};
-  hello.addEventListener('close',()=>{try{localStorage.setItem('farm-hello',hush.checked?'off':'on');}catch{}});
   hello.addEventListener('click',e=>{if(e.target===hello)hello.close();}); // a tap outside the window
   document.getElementById('about').addEventListener('click',open);
-  if(!quiet)open();
+  open();
 })();
 </script>
 <script src="farm-data.js?v=1"></script>
@@ -825,7 +818,7 @@ const BEASTS={
   duck:{name:'Duck',home:'Big Coop',cost:1200,grows:'5 nights',makes:'Egg 95g',best:'Feather 250g',every:'2 days',basic:1330,happy:2240,pays:26,into:'Mayo 375g',sells:1560,note:'Happy uses the best odds of a feather, 42%.'},
   voidhen:{name:'Void Chicken',home:'Big Coop',makes:'Egg 65g',every:'1 day',basic:1820,sells:1040,note:'Can’t be bought. Hatch a Void Egg, sold in the Sewers for 5,000g.'},
   goldhen:{name:'Golden Chicken',home:'Big Coop',makes:'Egg 500g',every:'1 day',basic:14000,sells:1040,note:'Needs Perfection. Hatch a Golden Egg, 100,000g.'},
-  dino:{name:'Dinosaur',home:'Big Coop',grows:'Born grown',makes:'Egg 350g',every:'7 days',basic:1400,into:'Mayo 800g',sells:1300,note:'Can’t be bought. Hatch a Dinosaur Egg. It makes no sound.'},
+  dino:{name:'Dinosaur',home:'Big Coop',grows:'Born grown',makes:'Egg 350g',every:'7 days',basic:1400,into:'Mayo 800g',sells:1300,note:'Can’t be bought. Hatch a Dinosaur Egg.'},
   rabbit:{name:'Rabbit',home:'Deluxe Coop',cost:8000,grows:'6 nights',makes:'Wool 340g',best:'Foot 565g',every:'4 days',basic:2380,happy:3010,pays:96,into:'Cloth 470g',sells:10400,note:'Happy uses the best odds of a Rabbit’s Foot, 40%.'}
 };
 BEASTS.browncow=BEASTS.cow;
@@ -1164,60 +1157,6 @@ function settle(a){a.g.position.y=a.kind==='duck'?G+0.13:G;}
 const LIVE=[['cow',0],['browncow',0],['cow',0],['ostrich',0],['goat',1],['goat',1],['goat',1],['sheep',2],['sheep',2],['sheep',2],['pig',2],['pig',2],
   ['hen',3],['hen',3],['hen',3],['hen',3],['duck',4],['duck',4],['dino',4],['voidhen',4],['goldhen',4],['rabbit',5],['rabbit',5],['rabbit',5]];
 for(const [kind,pen] of LIVE)addAnimal(kind,pens[pen]);
-// ---------- animal sounds, made from scratch: a buzzing "throat" shaped by a few moving "mouth" tones ----------
-// each call is a list of syllables. Curves are [time 0-1, value] points; mouth is [pitch curve, width, loudness]
-const VOICES={
-  cow:[{at:0,len:1.35,pitch:[[0,128],[.25,165],[.7,158],[1,112]],loud:[[0,0],[.1,.35],[.3,1],[.75,.9],[1,0]],mouth:[[[[0,260],[.3,520],[.7,480],[1,300]],110,1],[[[0,700],[.3,980],[1,760]],160,.55],[[[0,2300],[1,2300]],300,.12]],wobble:[5,.012],air:.03}],
-  goat:[{at:0,len:.85,pitch:[[0,370],[.15,440],[.7,410],[1,340]],loud:[[0,0],[.08,1],[.7,.85],[1,0]],mouth:[[[[0,520],[.2,820],[1,700]],150,1],[[[0,1500],[.2,1900],[1,1700]],220,.7],[[[0,2900],[1,2800]],350,.35]],wobble:[10,.045],shake:[10,.65],air:.06}],
-  sheep:[{at:0,len:1,pitch:[[0,215],[.12,265],[.7,245],[1,200]],loud:[[0,0],[.06,1],[.7,.8],[1,0]],mouth:[[[[0,350],[.15,680],[1,600]],130,1],[[[0,1200],[.15,1620],[1,1500]],200,.75],[[[0,2500],[1,2450]],320,.3]],wobble:[7,.035],shake:[7,.6],air:.06}],
-  pig:[{at:0,len:.2,pitch:[[0,120],[1,165]],loud:[[0,0],[.15,1],[.7,.8],[1,0]],mouth:[[[[0,420],[1,900]],200,1],[[[0,1100],[1,1900]],300,.7]],shake:[38,.7],air:.5},
-    {at:.27,len:.32,pitch:[[0,190],[.45,420],[1,240]],loud:[[0,0],[.15,1],[.6,.9],[1,0]],mouth:[[[[0,600],[.5,1300],[1,700]],220,1],[[[0,1800],[.5,2600],[1,1900]],350,.7]],shake:[32,.5],air:.35}],
-  hen:[...[0,.17,.34].map(at=>({at,len:.085,pitch:[[0,520],[.3,640],[1,360]],loud:[[0,0],[.12,.75],[1,0]],mouth:[[[[0,900],[1,700]],220,1],[[[0,2100],[1,1800]],350,.6]],air:.12})),
-    {at:.52,len:.36,pitch:[[0,480],[.3,820],[.6,760],[1,430]],loud:[[0,0],[.15,1],[.6,.8],[1,0]],mouth:[[[[0,800],[.35,1300],[1,900]],260,1],[[[0,2000],[.35,2900],[1,2200]],400,.7]],shake:[26,.25],air:.12}],
-  duck:[0,.24,.46].map((at,n)=>({at,len:.19-n*.02,pitch:[[0,265-n*12],[.2,290-n*12],[1,205-n*10]],loud:[[0,0],[.08,1-n*.18],[.6,.7-n*.12],[1,0]],mouth:[[[[0,900],[.3,1250],[1,850]],170,1],[[[0,2100],[.3,2600],[1,2100]],280,.8],[[[0,450],[1,450]],160,.35]],shake:[48,.35],air:.12})),
-  ostrich:[[0,.24],[.33,.24],[.68,.75]].map(([at,len])=>({at,len,pitch:[[0,118],[.3,150],[1,104]],loud:[[0,0],[.2,1],[.65,.8],[1,0]],mouth:[[[[0,260],[.4,340],[1,250]],90,1],[[[0,560],[1,520]],140,.35]],air:.02})),
-  rabbit:[0,.13,.26,.46,.59].map(at=>({at,len:.08,pitch:[[0,900],[1,1200]],loud:[[0,0],[.35,.4],[1,0]],mouth:[[[[0,2600],[1,3600]],900,1],[[[0,5200],[1,5600]],1400,.6]],air:4}))
-};
-VOICES.browncow=VOICES.cow;VOICES.voidhen=VOICES.goldhen=VOICES.hen; // the dinosaur has no voice: the wiki says it makes no sound
-const TUNE={browncow:.9,voidhen:.74,goldhen:1.16};
-const curve=(pts,t)=>{for(let n=1;n<pts.length;n++)if(t<=pts[n][0]){const [a,x]=pts[n-1],[b,y]=pts[n];return x+(y-x)*(t-a)/(b-a);}return pts[pts.length-1][1];};
-function speak(parts,rate){
-  const out=new Float32Array(Math.ceil((Math.max(...parts.map(p=>p.at+p.len))+.05)*rate));
-  for(const p of parts){
-    const count=p.len*rate|0,from=p.at*rate|0,mem=p.mouth.map(()=>[0,0]);let phase=0,x1=0,x2=0;
-    for(let n=0;n<count;n++){
-      const t=n/count,s=n/rate;
-      phase+=curve(p.pitch,t)*(1+(p.wobble?Math.sin(s*p.wobble[0]*6.283)*p.wobble[1]:0))/rate;phase%=1;
-      const buzz=1-2*phase+(Math.random()*2-1)*(p.air||0),source=buzz-x2;x2=x1;x1=buzz; // a bright buzz with the rumble taken out
-      let sum=0;
-      p.mouth.forEach(([tone,wide,gain],k)=>{ // one ringing tone
-        const r=Math.exp(-Math.PI*wide/rate),m=mem[k],y=source*(1-r)+2*r*Math.cos(6.283*curve(tone,t)/rate)*m[0]-r*r*m[1];m[1]=m[0];m[0]=y;sum+=y*gain;
-      });
-      const shake=p.shake?1-p.shake[1]*(.5+.5*Math.sin(s*p.shake[0]*6.283)):1;
-      out[from+n]+=sum*curve(p.loud,t)*shake;
-    }
-  }
-  let top=0;for(const v of out)top=Math.max(top,Math.abs(v));
-  for(let n=0;n<out.length;n++)out[n]*=.8/(top||1);
-  return out;
-}
-let audio=null,talking=null,sound=true;const spoken={};
-try{sound=localStorage.getItem('farm-sound')!=='off';}catch{}
-const mute=document.getElementById('mute');
-const setSound=v=>{sound=v;mute.setAttribute('aria-pressed',v);if(!v&&talking)try{talking.stop();}catch{}try{localStorage.setItem('farm-sound',v?'on':'off');}catch{}};
-setSound(sound);mute.addEventListener('click',()=>setSound(!sound));
-function call(kind){
-  const parts=VOICES[kind];if(!sound||!parts)return;
-  try{
-    audio||(audio=new (window.AudioContext||window.webkitAudioContext)());
-    if(audio.state!=='running')audio.resume();
-    if(!spoken[kind]){const wave=speak(parts,audio.sampleRate);spoken[kind]=audio.createBuffer(1,wave.length,audio.sampleRate);spoken[kind].getChannelData(0).set(wave);}
-    if(talking)try{talking.stop();}catch{}
-    const play=audio.createBufferSource(),volume=audio.createGain();play.buffer=spoken[kind];
-    play.playbackRate.value=(TUNE[kind]||1)*(.94+Math.random()*.12); // no two calls quite alike
-    volume.gain.value=kind==='rabbit'?.3:.55;play.connect(volume).connect(audio.destination);play.start();talking=play;
-  }catch{} // no sound on this device: the farm still works
-}
 function hop(a){if(!still.matches&&!a.hop)a.hop=0.001;}
 function shuffle(dt){
   for(const a of animals)for(const b of animals){
@@ -1796,17 +1735,43 @@ const polar=new THREE.Spherical(),arm=new THREE.Vector3();
 function nav(kind){
   polar.setFromVector3(arm.copy(camera.position).sub(controls.target));
   const to=glide?glide.to:{turn:polar.theta,tilt:polar.phi,far:polar.radius,at:controls.target.clone()};
-  const deep=Fishing.isOpen()||Mines.isOpen(),by=deep?0.3:Math.PI/4;
-  if(kind==='left')to.turn-=by;
-  if(kind==='right')to.turn+=by;
+  const deep=Fishing.isOpen()||Mines.isOpen();
   if(deep)to.turn=Math.max(-0.58,Math.min(0.58,to.turn));
-  if(kind==='in')to.far=Math.max(controls.minDistance,to.far*0.7);
-  if(kind==='out')to.far=Math.min(controls.maxDistance,to.far/0.7);
   if(kind==='home'&&deep){if(tracking){dismiss();return;}Object.assign(to,Mines.isOpen()?shaft:overview);to.at.copy(Mines.isOpen()?shaftAt():deepAt());}
   else if(kind==='home'){Workshop.close();if(tracking){tracking=null;picked=null;card.style.display='none';}visiting=0;mark();const now=polar.theta;to.turn=Math.round(now/(Math.PI*2))*Math.PI*2;to.tilt=Math.PI/2-TILT;to.far=HOME;to.at.copy(CENTRE);}
   glide={to};
 }
 document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.nav)nav(b.dataset.nav);});
+// keyboard: W A S D slide over the farm the way you are facing, Q and E turn, + and - zoom, Shift hurries. Nothing is drawn on screen for it
+const held=new Set(),go={x:0,z:0,turn:0,zoom:0,rode:0},KEYS=/^(Key[WASDQE]|Arrow(Up|Down|Left|Right)|Shift(Left|Right)|Equal|Minus|NumpadAdd|NumpadSubtract)$/;
+const typing=e=>/^(TEXTAREA|SELECT)$/.test(e.target.tagName)||e.target.tagName==='INPUT'&&(!/^(range|checkbox)$/.test(e.target.type)||/^Arrow/.test(e.code));
+addEventListener('keydown',e=>{if(!KEYS.test(e.code)||e.ctrlKey||e.metaKey||e.altKey||typing(e)||document.querySelector('dialog[open]')||Workshop.isOpen())return;if(/^Arrow/.test(e.code)){if(Mines.isOpen())return;e.preventDefault();}held.add(e.code);});
+addEventListener('keyup',e=>held.delete(e.code));addEventListener('blur',()=>held.clear());
+function walk(dt){
+  if(held.size&&(Workshop.isOpen()||document.querySelector('dialog[open]')))held.clear();
+  const on=(...k)=>k.some(c=>held.has(c))?1:0,hurry=on('ShiftLeft','ShiftRight')?2:1,busy=diving,deep=Fishing.isOpen()||Mines.isOpen();
+  let x=busy?0:on('KeyD','ArrowRight')-on('KeyA','ArrowLeft'),z=busy?0:on('KeyS','ArrowDown')-on('KeyW','ArrowUp'),turn=busy?0:on('KeyE')-on('KeyQ'),zoom=busy||Mines.isOpen()?0:on('Minus','NumpadSubtract')-on('Equal','NumpadAdd');
+  if((x||z||turn)&&tracking){ // stepping away from a close-up
+    if(deep){dismiss();held.clear();return;}
+    if(x||z||!tracking.a){tracking=null;picked=null;card.style.display='none';}
+  }
+  if((x||z||turn)&&!deep){if((x||z)&&visiting){visiting=0;mark();}letGo();}
+  if(zoom)letGo();
+  if(deep){
+    turn=turn||x;x=0;if(turn&&glide)letGo();
+    if(Mines.isOpen()){const now=performance.now();if(z&&now-go.rode>240){go.rode=now;Mines.ride(Mines.stop()+z);}z=0;}
+    else{if(z&&glide)letGo();zoom=zoom||z;}
+  }
+  const soft=still.matches?1:1-Math.exp(-dt*9),long=Math.hypot(x,z)||1; // eases in and out
+  go.turn+=(turn-go.turn)*soft;go.zoom+=(zoom-go.zoom)*soft;go.x+=((deep?0:x/long*hurry)-go.x)*soft;go.z+=((deep?0:z/long*hurry)-go.z)*soft;
+  if(Math.abs(go.x)+Math.abs(go.z)+Math.abs(go.turn)+Math.abs(go.zoom)<0.002){go.x=go.z=go.turn=go.zoom=0;return;}
+  if(glide)return; // a button has taken the camera somewhere
+  polar.setFromVector3(arm.copy(camera.position).sub(controls.target));
+  polar.theta+=go.turn*dt*(deep?1.1:2);polar.radius=Math.max(controls.minDistance,Math.min(controls.maxDistance,polar.radius*(1+go.zoom*dt*1.2)));
+  const pace=dt*Math.max(7,polar.radius*0.75),c=Math.cos(polar.theta),n=Math.sin(polar.theta);
+  if(!deep&&!tracking){controls.target.x+=(go.x*c+go.z*n)*pace;controls.target.z+=(go.z*c-go.x*n)*pace;level+=(1.5-level)*soft*0.3;}
+  camera.position.setFromSpherical(polar).add(controls.target);
+}
 function steer(dt){
   if(tracking&&tracking.a){ // keep up with the animal, while you stay free to turn and zoom
     spotOf(tracking.a,seen);
@@ -1823,7 +1788,7 @@ function steer(dt){
     controls.target.lerp(to.at,k);camera.position.setFromSpherical(polar).add(controls.target);
     if(left<0.004)glide=null;
   }
-  slide(dt);
+  walk(dt);slide(dt);
   controls.update();
   // never drift away from the farm
   arm.copy(controls.target);arm.set(Math.max(-44,Math.min(44,arm.x)),glide||tracking&&tracking.a?arm.y:level,Math.max(-45,Math.min(28,arm.z))).sub(controls.target);
@@ -1855,10 +1820,10 @@ canvas.addEventListener('pointerup',e=>{
   if(visiting===3&&leaper.m.visible&&ray.ray.distanceToPoint(leaper.m.position)<1.5){fish();return;}
   const name3d=ray.intersectObjects(signs.filter(m=>m.visible&&m.parent===scene),false)[0]; // the names can be tapped too
   const pet=ray.intersectObjects(pets)[0],crop=ray.intersectObjects(picks)[0];
-  if(pet&&(!crop||pet.distance<crop.distance)){const a=pet.object.userData.animal;hop(a);call(a.kind);showAnimal(a);return;}
+  if(pet&&(!crop||pet.distance<crop.distance)){const a=pet.object.userData.animal;hop(a);showAnimal(a);return;}
   if(name3d&&(!crop||name3d.distance<crop.distance)&&(!pet||name3d.distance<pet.distance)){
     const d=name3d.object.userData;
-    if(d.title)document.getElementById('about').click();else if(d.craft)Workshop.open();else if(d.pit)mineView();else if(d.descend)descend();else if(d.dive)fish();else if(d.lake)lakeView();else if(d.pen)showHome(d.pen);else if(d.chest>=0)Workshop.open({chest:d.chest});else if(d.season>=0)highlight(d.season);else if(d.crop){show(...d.crop);jump(...d.crop);}else{const n=names.find(n=>n.of===d.pet);hop(n.a);call(n.a.kind);showAnimal(n.a);}
+    if(d.title)document.getElementById('about').click();else if(d.craft)Workshop.open();else if(d.pit)mineView();else if(d.descend)descend();else if(d.dive)fish();else if(d.lake)lakeView();else if(d.pen)showHome(d.pen);else if(d.chest>=0)Workshop.open({chest:d.chest});else if(d.season>=0)highlight(d.season);else if(d.crop){show(...d.crop);jump(...d.crop);}else{const n=names.find(n=>n.of===d.pet);hop(n.a);showAnimal(n.a);}
     return;
   }
   const bench=ray.intersectObjects(shopParts)[0];
