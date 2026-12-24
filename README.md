@@ -173,6 +173,7 @@ Good places to start tinkering in `index.html`:
 - `KINDS`: the shape, coat, size and speed of each animal, sculpted in code with `loft()`
 - `VOICES`: the sound each animal makes, built in code with no audio files
 - `LIVE`: which animals live in which pen
+- `barnShape` and `coopShape`: the buildings, put together from shared boards, logs, roofs and windows
 - `BEASTS` and `HOMES`: the animal and building facts shown on the cards
 
 ## Credits
