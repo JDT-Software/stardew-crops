@@ -2,7 +2,7 @@
 // treasure sits on a floor where the game really puts it. index.html starts this with Mines.start().
 (()=>{
 // name | save name | first floor | last floor | health | damage | defence | speed | xp | drops | what it's like
-const MONSTERS=`Green Slime|Green Slime|1|29|24|5|1|2|3||
+const MONSTERS=`Green Slime|Green Slime|1|29|24|5|1|2|3|Slime 75%, Sap 15%, Green Algae 10%, Amethyst 1.5%|
 Bug|Bug|1|39|1|8|0|2|1|Bug Meat 76%, White Algae 2%, Ancient Seed 0.5%|
 Rock Crab|Rock Crab|1|29|30|5|1|2|4|Cherry Bomb 40%, Crab 15%, Dwarf Scroll I 0.5%|Hides as a rock until you come close or hit it with a pickaxe.
 Duggy|Duggy|6|29|40|6|0|2|10|Cherry Bomb 25%, Geode 25%, Earth Crystal 10%, Yam 3%|Pops up out of soft soil.
@@ -10,12 +10,12 @@ Cave Fly|Fly|11|29|22|6|1|2|10|Bug Meat 90%, White Algae 2%, Ancient Seed 0.5%|
 Grub|Grub|15|29|20|4|0|1|2|Bug Meat 60%, Rice Shoot 10%, White Algae 2%|
 Bat|Bat|31|39|24|6|1|3|3|Bat Wing 94%, Bomb 2%, Dwarf Scroll I 0.5%|
 Stone Golem|Stone Golem|31|39|45|5|5|2|5|Stone 90%, Coal 10%, Iron Ore 10%, Quartz 10%|
-Frost Jelly|Frost Jelly|41|79|106|7|0|2|6||
+Frost Jelly|Frost Jelly|41|79|106|7|0|2|6|Slime 75%, Sap 50%, Winter Root 8%, Jade 2%|
 Frost Bat|Frost Bat|41|79|36|7|1|3|7|Bat Wing 95%, Bomb 2%, Dwarf Scroll II 0.5%|
-Dust Sprite|Dust Spirit|41|79|40|6|2|3|2|Coal often|The best source of coal in the mines.
+Dust Sprite|Dust Spirit|41|79|40|6|2|3|2|Coal 50%, Frozen Tear 2%, Crystal Fruit 2%, Coffee Bean 1%|The best source of coal in the mines.
 Ghost|Ghost|51|79|96|10|3|4|15|Solar Essence 95%, Gold Ore 20%, Ghostfish 8%, Refined Quartz 8%|
 Skeleton|Skeleton|71|79|140|10|1|2|8|Bone Fragment 50%, Bone Sword 4%, Prehistoric Scapula 0.5%|
-Red Sludge|Sludge|81|119|205|16|0|2|10||
+Red Sludge|Sludge|81|119|205|16|0|2|10|Slime 80%, Sap 50%, Coal 10%, White Algae 10%|
 Lava Bat|Lava Bat|81|119|80|15|1|3|15|Bat Wing 97%, Bomb 2%, Dwarf Scroll III 0.5%|
 Lava Crab|Lava Crab|81|119|120|15|3|3|12|Bomb 40%, Crab 25%, Dwarf Scroll III 0.5%|
 Shadow Brute|Shadow Brute|81|119|160|18|2|3|15|Void Essence 75%, Copper Bar 4%, Strange Bun 4%, Iron Bar 2%|
