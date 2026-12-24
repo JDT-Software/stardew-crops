@@ -73,7 +73,7 @@ A small one, and a good way to try out the steps above. Everything else on the m
 
 **Where:** `readSave()` in `workshop.js` already has the season, rain, fish caught, bundles still needed, and the deepest mine floor. The day only exists inside a sentence (`day`), so it needs its own number. `MORE` and `lastDay()` in `index.html` hold crop gifts and planting dates.
 
-- [ ] **1. The day as a number.** Add the day of the month and the year to what `readSave()` returns. Saves remembered by the browser from before won't have them, so the page must still work without.
+- [x] **1. The day as a number.** Add the day of the month and the year to what `readSave()` returns. Saves remembered by the browser from before won't have them, so the page must still work without.
   *Check:* load a save and show both numbers. Then test with an older remembered save.
 - [ ] **2. The calendar.** Add the two tables below as data in a new `today.js`, with a function that takes a save and returns a plain list of lines. No design yet.
   *Check:* print the list for Spring 12, Summer 27, Fall 16 and Winter 16.
