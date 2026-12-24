@@ -88,6 +88,7 @@ API.start=kit=>{
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeVertexNormals();
     return shapes[id]=g;
   }
+  const crest=id=>{const p=shape(id).attributes.position;let top=0;for(let n=0;n<p.count;n++)if(Math.abs(p.getX(n))<0.95)top=Math.max(top,p.getY(n));return Math.max(0.62,top+0.08);}; // how high its name must float to clear the fins
   function skin(n,flat){ // the tail beats in the shader. dark: 1 is a shadow, for a fish you haven't caught
     const m=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true}),own={dark:{value:0},beat:{value:n*1.7},flat_:{value:flat?1:0}};
     m.onBeforeCompile=s=>{
@@ -107,6 +108,7 @@ API.start=kit=>{
   const label=s=>{
     if(s.sign)return s.sign;
     const f=s.f,l=s.sign=kit.solidSign(f.name,f.legend?2:f.price>=200?1:0,{gold:money(f.price),unit:0.03,fit:2.5,far:24,least:0.4,slim:true,to:root});
+    s.crest=crest(f.id);
     Object.assign(l.userData,{face:0,see:()=>open&&s.near>0.5?(hooked?hooked===s?1:0:(s.near-0.5)*2):0});return l;
   };
   // ---------- the water ----------
@@ -196,7 +198,7 @@ API.start=kit=>{
   function set(change){Object.assign(state,change);if(open)place();panel();}
   function choose(s){ // the fish swims up to the hook and the camera follows it in
     hooked=s;dive.classList.add('hooked');if(s.sign)kit.pop(s.sign);
-    const y=(area.low+area.high)/2;kit.closeUp(s.sign,wish.set(0,y+0.35,3.4).clone(),4.1*s.size,release);tell(s.f);
+    const y=(area.low+area.high)/2,more=s.sign?(s.crest-0.62)*s.size:0;kit.closeUp(s.sign,wish.set(0,y+0.35+more/2,3.4).clone(),4.1*s.size+more*1.6,release);tell(s.f);
   }
   function release(){hooked=null;dive.classList.remove('hooked');kit.stepBack();}
   function step(t,dt){
@@ -215,7 +217,7 @@ API.start=kit=>{
         s.y+=(s.homeY+Math.sin(time*0.6+s.f.n*2)*0.3-s.y)*k;s.z+=((s.on?s.homeZ-(hooked?5:0):-30)-s.z)*k*0.8;
       }
       s.m.position.set(s.x,s.y,s.z);s.m.rotation.set(0,s.yaw,Math.sin(time*0.9+s.f.n)*0.05);s.m.scale.setScalar(s.size*(0.35+0.65*s.near));
-      if(s.sign){const l=s.sign;l.position.set(s.x,s.y,s.z);l.userData.base=s.y+s.size*0.62;}
+      if(s.sign){const l=s.sign;l.position.set(s.x,s.y,s.z);l.userData.base=s.y+s.size*s.crest;}
     }
     // the hook drifts, and waits by the mouth of whichever fish you picked
     if(hooked)wish.set(hooked.x+hooked.size*1.18,hooked.y+0.1,hooked.z+0.1);else wish.set(area.x*0.32+Math.sin(time*0.5)*0.4,mid+1.4+Math.sin(time*0.8)*0.2,2);

@@ -170,7 +170,7 @@ Good places to start tinkering in `index.html`:
 
 - `LOOK`: every colour in the valley, in the order All, Spring, Summer, Fall
 - `PLOTS`, `YARDS`, `SHOP` and `LANES`: where the fields, pens, crafting shed and paths sit
-- `KINDS`: the shape, size, speed and voice of each animal
+- `KINDS`: the shape, coat, size and speed of each animal, sculpted in code with `loft()`
 - `VOICES`: the sound each animal makes, built in code with no audio files
 - `LIVE`: which animals live in which pen
 - `BEASTS` and `HOMES`: the animal and building facts shown on the cards
