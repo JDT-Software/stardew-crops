@@ -28,7 +28,7 @@ Finish an item before starting another. If a step turns out bigger than it looks
 - This repo is public. No save files, farm names, server names, addresses or personal paths.
 - Leave the Pixel Game font file out of the repo.
 - Phone screens are small. No new floating buttons. Use the bottom bar, search, or something to tap in the scene.
-- Match the look that's there: low-poly, flat shading, chunky shapes. Sculpt models with Sculta through `tools/pack.py`. No paid 3D services.
+- Match the look that's there: low-poly, flat shading, chunky shapes. For any 3D modelling or remodelling, use [Sculta](https://github.com/wrong-nebula/sculta), through `tools/pack.py`. No paid 3D services.
 - When you change a `.js` file, raise its `?v=` number in `index.html`.
 - A new `.js` file also needs adding to `helper/Program.cs`, `Dockerfile` and the README table.
 - Motion must stop for people who ask for reduced motion (`still.matches`).
