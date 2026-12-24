@@ -1753,6 +1753,12 @@ function surface(){
   if(!Fishing.isOpen())return;
   dismiss();plunge(false,()=>{Fishing.hide();if(cameFrom!==null){const at=cameFrom;cameFrom=null;enterMine(at);}else backToFarm(LAKE.x,LAKE.z+1,0.95,14);});
 }
+function goHome(){ // the house button: from the lake or the mines it brings you all the way back to the whole farm
+  if(diving)return;
+  const mine=Mines.isOpen();if(!mine&&!Fishing.isOpen()){nav('home');return;}
+  const up=()=>{if(mine)Mines.hide();else Fishing.hide();backToFarm(CENTRE.x,CENTRE.z,Math.PI/2-TILT,HOME);nav('home');};
+  cameFrom=null;dismiss();if(mine)blackout(up);else plunge(false,up);
+}
 // ---------- the mines: a cart rolls out to fetch you, then it's down in the lift ----------
 const dark_=document.getElementById('dark');
 function blackout(swap){
@@ -1852,7 +1858,7 @@ function nav(kind){
   else if(kind==='home'){Workshop.close();if(tracking){tracking=null;picked=null;card.style.display='none';}visiting=0;mark();const now=polar.theta;to.turn=Math.round(now/(Math.PI*2))*Math.PI*2;to.tilt=Math.PI/2-TILT;to.far=HOME;to.at.copy(CENTRE);}
   glide={to};
 }
-document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.nav)nav(b.dataset.nav);});
+document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.nav)goHome();});
 // keyboard: W A S D slide over the farm the way you are facing, Q and E turn, + and - zoom, Shift hurries. Nothing is drawn on screen for it
 const held=new Set(),go={x:0,z:0,turn:0,zoom:0,rode:0},KEYS=/^(Key[WASDQE]|Arrow(Up|Down|Left|Right)|Shift(Left|Right)|Equal|Minus|NumpadAdd|NumpadSubtract)$/;
 const typing=e=>/^(TEXTAREA|SELECT)$/.test(e.target.tagName)||e.target.tagName==='INPUT'&&(!/^(range|checkbox)$/.test(e.target.type)||/^Arrow/.test(e.code));

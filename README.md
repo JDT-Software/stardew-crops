@@ -131,7 +131,7 @@ docker compose up -d --build
 
 Hold Shift to move faster. In the mines, W and S ride the lift and A and D look around. Underwater, W and S move closer and further back.
 
-Tap a crop, animal, building or name to zoom in on it. The house button resets the view. Press `/` to search, then the arrows and Enter to choose.
+Tap a crop, animal, building or name to zoom in on it. The house button brings you back to the whole farm, even from the mines or underwater. Press `/` to search, then the arrows and Enter to choose.
 
 ## How the profit is worked out
 
