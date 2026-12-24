@@ -77,7 +77,7 @@ A small one, and a good way to try out the steps above. Everything else on the m
   *Check:* load a save and show both numbers. Then test with an older remembered save.
 - [x] **2. The calendar.** Add the two tables below as data in a new `today.js`, with a function that takes a save and returns a plain list of lines. No design yet.
   *Check:* print the list for Spring 12, Summer 27, Fall 16 and Winter 16.
-- [ ] **3. What goes on the list, in this order.** Skip any that have nothing to say.
+- [x] **3. What goes on the list, in this order.** Skip any that have nothing to say.
   1. Festival today or tomorrow, with its hours, and whether shops are shut
   2. Birthday today or tomorrow, with any crops they love from `MORE`
   3. Last chance to plant: crops whose last day is within three days
