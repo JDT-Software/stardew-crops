@@ -56,6 +56,7 @@ const LAND=[
 const land=f=>LAND.find(l=>f<=l.to),STOPS=25,PITCH=6.9;
 const here=(o,f)=>o.from<=Math.min(120,f+4)&&o.to>=Math.max(1,f);
 const beasts=f=>{const l=MONSTERS.filter(m=>here(m,f)),n=f/5,out=[];for(let k=0;k<l.length&&out.length<3;k++){const m=l[(n*2+k)%l.length];if(!out.includes(m))out.push(m);}return out;};
+for(const m of MONSTERS)for(let n=0;n<STOPS&&m.best==null;n++)if(beasts(n*5).includes(m))m.best=n*5; // the first stop where you meet it
 const finds=f=>{const own=FINDS.filter(o=>o.best===f),rest=FINDS.filter(o=>!own.includes(o)&&here(o,f)),n=f/5,ore=rest.find(o=>o.shape==='ore'&&o.name!=='Coal');return[...own,...(ore?[ore]:[]),...rest.filter(o=>o!==ore).map((o,k)=>[o,(k*7+n*5)%rest.length]).sort((a,b)=>a[1]-b[1]).map(q=>q[0])].slice(0,f===120?1:4);};
 const API=window.Mines={MONSTERS,FINDS,TREASURE,POOLS,beasts,finds,isOpen:()=>false};
 

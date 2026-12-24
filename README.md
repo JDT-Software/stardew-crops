@@ -6,7 +6,8 @@ A small 3D wiki for Stardew Valley. Fly around a low-poly farm and tap things to
 
 ## What you can do
 
-- **Crops:** each beam of light is a crop, and its height is the profit from 40 tiles over one 28-day season. Crops in red pits lose money.
+- **Crops:** each beam of light is a crop, and its height is the profit from 40 tiles over one 28-day season. Crops in red pits lose money. Tap one for its bundles, who loves it as a gift, its keg and jar prices, and the last day you can plant it. With your save plugged in, it also shows which bundles still need it and how many you have.
+- **Search:** press the magnifier, or `/`, and type a name. The camera goes to that crop, animal, building, fish, ore, gem, monster or mine chest. Try a villager too, to see which crops they love. With your save plugged in, it finds your chests, items and recipes.
 - **Animals:** what each one costs, makes and earns.
 - **Barns and coops:** what they take to build, and who can live there.
 - **Fishing:** visit the lake, tap the fish that jumps out and follow it down to swim with all 56 fish. Set the water, season, hour and weather to see what bites. With your save plugged in, fish you haven't caught show as shadows, and bundle fish are marked.
@@ -130,7 +131,7 @@ docker compose up -d --build
 
 Hold Shift to move faster. In the mines, W and S ride the lift and A and D look around. Underwater, W and S move closer and further back.
 
-Tap a crop, animal, building or name to zoom in on it. The house button resets the view.
+Tap a crop, animal, building or name to zoom in on it. The house button resets the view. Press `/` to search, then the arrows and Enter to choose.
 
 ## How the profit is worked out
 
@@ -182,11 +183,12 @@ Good places to start tinkering in `index.html`:
 - `KINDS`: the shape, coat, size and speed of each animal, sculpted in code with `loft()`
 - `LIVE`: which animals live in which pen
 - `barnShape` and `coopShape`: the buildings, put together from shared boards, logs, roofs and windows
+- `MORE`: each crop's gifts, bundles and tips
 - `BEASTS` and `HOMES`: the animal and building facts shown on the cards
 
 ## Credits
 
-- Prices, growth times, building costs and recipes come from the [Stardew Valley Wiki](https://stardewvalleywiki.com): [Crops](https://stardewvalleywiki.com/Crops), [Animals](https://stardewvalleywiki.com/Animals), [Barn](https://stardewvalleywiki.com/Barn), [Coop](https://stardewvalleywiki.com/Coop) and [recipe data](https://stardewvalleywiki.com/Modding:Recipe_data).
+- Prices, growth times, gifts, bundles, building costs and recipes come from the [Stardew Valley Wiki](https://stardewvalleywiki.com): [Crops](https://stardewvalleywiki.com/Crops), [Animals](https://stardewvalleywiki.com/Animals), [Barn](https://stardewvalleywiki.com/Barn), [Coop](https://stardewvalleywiki.com/Coop) and [recipe data](https://stardewvalleywiki.com/Modding:Recipe_data).
 - The letter shapes of the 3D names come from the [Pixel Game font](https://www.fontspace.com/pixel-game-font-f121080) by suhadidesign, which is free for personal, non-commercial use only. The font file itself isn't included.
 
 This is an unofficial fan project, not affiliated with the makers of Stardew Valley.

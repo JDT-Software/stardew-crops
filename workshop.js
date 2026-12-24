@@ -302,7 +302,7 @@ function pin(){const h=box.querySelector('.head'),t=box.querySelector('.tabs'),u
 addEventListener('resize',()=>{if(isOpen)pin();});
 const tell=()=>W.onview&&W.onview(isOpen,isOpen&&view.chest!=null&&view.chest>=0?view.chest:-1);
 function go(v,keep){if(!keep)back.push(view);view=v;words='';draw();tell();}
-W.open=v=>{back=[];words='';problem='';view={tab:view.tab||'now',...v};if(v)back=[{tab:view.tab}];isOpen=true;box.hidden=false;document.body.classList.add('shopping');draw();tell();};
+W.open=v=>{back=[];words=v&&v.find||'';problem='';view={tab:view.tab||'now',...v};delete view.find;if(v)back=[{tab:view.tab}];isOpen=true;box.hidden=false;document.body.classList.add('shopping');draw();tell();};
 W.close=()=>{if(!isOpen)return;isOpen=false;box.hidden=true;document.body.classList.remove('shopping');view={tab:view.tab||'now'};tell();};
 W.isOpen=()=>isOpen;
 function take(s,keep){W.save=s;made=work(s);W.made=made;if(keep)try{localStorage.setItem('farm-save',JSON.stringify({v:1,s}));}catch{}if(W.onsave)W.onsave(s);}

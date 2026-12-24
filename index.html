@@ -15,6 +15,19 @@ html,body{margin:0;height:100%;overflow:hidden;background:#9bd4f5;font-family:'V
 #nav{position:fixed;right:14px;top:14px;display:grid;gap:6px;z-index:2}
 #nav button{width:44px;padding:0;display:grid;place-items:center}
 #nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#card .mid{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffb627 #2a1608}
+#card b{font-weight:400;color:#ffd54f}
+#card dl div:last-child:nth-child(3n+1){grid-column:span 3}#card dl div:last-child:nth-child(3n+2){grid-column:span 2}
+#seek{z-index:5;top:14px;left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 28px));box-sizing:border-box;padding:0;background:#4a2a14;color:#fff4d6;border-color:#ffb627;font-size:21px}
+#seek[hidden]{display:none}
+#seek .line{display:flex}
+#seek input{flex:1;min-width:0;height:48px;box-sizing:border-box;border:0;padding:0 12px;font:24px 'VT323',monospace;color:#3b2212;background:#fff4d6;border-radius:0;appearance:none;outline:0}
+#seek input::-webkit-search-cancel-button{display:none}#seek input::placeholder{color:#8a6a4a;opacity:1}
+#seek .line button{width:48px;padding:0;font-size:26px;border-width:0 0 0 3px;background:#ffb627}
+#seek ul{list-style:none;margin:0;padding:0;max-height:min(384px,var(--room,50vh));overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#ffb627 #2a1608}
+#seek li{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-top:2px solid #2a1608;cursor:pointer;line-height:1}
+#seek li i{flex:none;width:14px;height:14px;border:2px solid #2a1608}#seek li span{flex:1}#seek li em{font-style:normal;font-size:18px;color:#f0c987;text-align:right}
+#seek li[aria-selected=true]{background:#8a5530}#seek .none{display:block;padding:12px;min-height:0;cursor:default;color:#f0c987}
 button:focus-visible{outline:3px solid #2f8fe0;outline-offset:2px}
 #bar{z-index:2;position:fixed;left:0;right:0;bottom:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 @media(max-width:620px){#bar button{padding:4px 12px}}
@@ -113,7 +126,9 @@ button[aria-pressed=true]{background:#ffd54f}
 <section class="box" id="shop" aria-label="Crafting" hidden></section>
 <div id="nav">
 <button data-nav="home" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 10v9h12v-9"/></svg></button>
+<button id="seek-open" aria-label="Search" title="Search ( / )"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg></button>
 </div>
+<section class="box" id="seek" role="search" aria-label="Search the wiki" hidden><div class="line"><input type="search" id="seek-in" role="combobox" aria-expanded="false" aria-controls="seek-list" aria-autocomplete="list" aria-label="Search the wiki" placeholder="Crop, animal, fish, ore, monster…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button aria-label="Close search">×</button></div><ul id="seek-list" role="listbox" aria-label="Results"></ul></section>
 <button id="surface">Back to the farm</button>
 <div id="bar"></div>
 <div class="box tray" id="dive" hidden></div>
@@ -123,7 +138,7 @@ button[aria-pressed=true]{background:#ffd54f}
 <dialog id="hello" aria-labelledby="hello-title">
 <h2 id="hello-title">Stardew 3D Wiki</h2>
 <div class="in">
-<p class="lead">A 3D guide to Stardew Valley. Tap anything to see its details.</p>
+<p class="lead">A 3D guide to Stardew Valley. Tap anything to see its details, or search for it.</p>
 <dl>
 <div><dt>Crops</dt><dd>Taller earns more. Red loses money.</dd></div>
 <div><dt>Animals</dt><dd>What they cost, make and earn.</dd></div>
@@ -134,7 +149,7 @@ button[aria-pressed=true]{background:#ffd54f}
 </dl>
 <section><h3>Crop profits</h3>
 <p>40 tiles, one 28-day season, after seed costs. Average of regular, silver and gold prices. No fertiliser or professions.</p></section>
-<p class="keys">Drag to turn, scroll to zoom, W A S D to move.</p>
+<p class="keys">Drag to turn, scroll to zoom, W A S D to move, / to search.</p>
 <p class="touch">Drag to turn, pinch to zoom, two fingers to move.</p>
 <p class="fine">Made by a fan, for fans, to make things easier. Not official. Facts from the <a href="https://stardewvalleywiki.com" target="_blank" rel="noopener">Stardew Valley Wiki</a>.<br>By <a href="https://github.com/JDT-Software" target="_blank" rel="noopener">JDT-Software</a> on GitHub. <a href="https://github.com/JDT-Software/stardew-crops" target="_blank" rel="noopener">See the code</a>.</p>
 </div>
@@ -152,11 +167,11 @@ button[aria-pressed=true]{background:#ffd54f}
 </script>
 <script src="farm-data.js?v=2"></script>
 <script src="crop-data.js?v=1"></script>
-<script src="workshop.js?v=5"></script>
+<script src="workshop.js?v=6"></script>
 <script src="scenery-data.js?v=1"></script>
 <script src="fish-data.js?v=2"></script>
 <script src="fishing.js?v=3"></script>
-<script src="mines.js?v=1"></script>
+<script src="mines.js?v=2"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -176,6 +191,51 @@ const DATA=[[["Strawberry",26000,5],["Potato",16000,4],["Rhubarb",14000,2],["Cau
 const INFO={'Strawberry':[8,4,100,120,1],'Potato':[6,0,50,100,1.25],'Rhubarb':[13,0,100,220,1],'Cauliflower':[12,0,80,175,1],'Kale':[6,0,70,110,1],'Green Bean':[10,3,60,40,1],'Garlic':[4,0,40,60,1],'Parsnip':[4,0,20,35,1],'Blue Jazz':[7,0,30,50,1],'Tulip':[6,0,20,30,1],'Unmilled Rice':[8,0,40,30,1],
 'Starfruit':[13,0,400,750,1],'Red Cabbage':[9,0,100,260,1],'Blueberry':[13,4,80,50,3],'Hops':[11,1,60,25,1],'Melon':[12,0,80,250,1],'Hot Pepper':[5,3,40,40,1],'Tomato':[11,4,50,60,1],'Radish':[6,0,40,90,1],'Poppy':[7,0,100,140,1],'Summer Spangle':[8,0,50,90,1],'Wheat':[4,0,10,25,1],'Corn':[14,4,150,50,1],'Sunflower':[8,0,200,80,1],
 'Cranberries':[7,5,240,75,2],'Pumpkin':[13,0,100,320,1],'Grape':[10,3,60,80,1],'Artichoke':[8,0,30,160,1],'Beet':[6,0,20,100,1],'Eggplant':[5,5,20,60,1],'Amaranth':[7,0,70,150,1],'Fairy Rose':[12,0,200,290,1],'Bok Choy':[4,0,50,80,1],'Yam':[10,0,60,160,1]};
+// what else to know about a crop, from the Stardew Valley Wiki:
+// name | item id | f fruit, v vegetable, b bloom | loved by | hated by | how the rest feel | bundles, * if only in remixed ones | good to know
+const MORE=Object.fromEntries(`Strawberry|400|f|Demetrius, Maru||||Seeds are sold at the Egg Festival on Spring 13.
+Potato|192|v|||most like it|Spring Crops, Quality Crops* (5 gold)|
+Rhubarb|252|f|||11 people like it||Seeds come from the Oasis in the desert.
+Cauliflower|190|v|Maru|||Spring Crops, Quality Crops* (5 gold)|
+Kale|250|v|||most like it|Spring Crops*|
+Green Bean|188|v|||most like it|Spring Crops, Quality Crops* (5 gold)|
+Garlic|248|v||Pierre, Evelyn|most like it||Seeds are sold from year 2.
+Parsnip|24|v|Pam|||Spring Crops, Quality Crops (5 gold)|
+Blue Jazz|597|b|||most like it|Garden*|
+Tulip|591|b|Evelyn|||Garden*|
+Unmilled Rice|271|v||Leo|the rest just dislike it||Ready in 6 days, and needs no watering, within 3 tiles of water. Shoots are sold from year 2.
+Starfruit|268|f|||11 people like it|Dye*|Seeds come from the Oasis in the desert.
+Red Cabbage|266|v|||most like it|Dye|Seeds are sold from year 2.
+Blueberry|258|f|||12 people like it|Summer Crops, Quality Crops* (5 gold), Dye*|
+Hops|304|v||Penny, Leo|most don’t mind it|Wild Medicine* (5)|
+Melon|254|f|Penny|||Summer Crops, Quality Crops (5 gold)|
+Hot Pepper|260|f|Lewis, Shane|||Summer Crops, Quality Crops* (5 gold)|
+Tomato|256|v|||most like it|Summer Crops|
+Radish|264|v|||most like it||
+Poppy|376|b|Penny|everyone else||Chef’s|
+Summer Spangle|593|b|Caroline|||Garden*|
+Wheat|262|v|||nobody minds it|Fodder (10)|Can keep growing from summer into fall.
+Corn|270|v||Pierre|most like it|Fall Crops, Quality Crops (5 gold), Spirit’s Eve* (10)|Can keep growing from summer into fall.
+Sunflower|421|b|Haley|||Dye, Garden*|Can keep growing from summer into fall.
+Cranberries|282|f|||11 people like it||
+Pumpkin|276|v|Abigail, Willy, Krobus|||Fall Crops, Quality Crops (5 gold)|
+Grape|398|f|Vincent|Penny||Summer Foraging|
+Artichoke|274|v|||most like it||Seeds are sold from year 2.
+Beet|284|v|Evelyn|||Dye*|Seeds come from the Oasis in the desert.
+Eggplant|272|v|||most like it|Fall Crops, Quality Crops* (5 gold)|
+Amaranth|300|v||Elliott|most like it|Dye*|
+Fairy Rose|595|b|Evelyn, Jas|||Garden*|
+Bok Choy|278|v|||most like it||
+Yam|280|v|Linus|||Fall Crops, Quality Crops* (5 gold)|`.split('\n').map(l=>{const [name,id,kind,love,hate,rest,bundles,tip]=l.split('|');return[name,{id,kind,love,hate,rest,bundles,tip}];}));
+// what one regular crop turns into. Wine is 3 times the price, juice 2.25 times, a jar twice the price and 50g more
+function made(n){
+  const {kind}=MORE[n],p=INFO[n][3];
+  if(kind==='b')return[['Honey',100+p*2],...(n==='Sunflower'?[['Oil maker',100]]:[])];
+  const keg=n==='Hops'?['Keg: pale ale',300]:n==='Wheat'?['Keg: beer',200]:kind==='f'?['Keg: wine',p*3]:['Keg: juice',Math.floor(p*2.25)];
+  return[keg,[kind==='f'?'Jar: jelly':'Jar: pickles',p*2+50]];
+}
+const LONG=['Wheat','Corn','Sunflower']; // these grow in summer and fall
+const lastDay=(n,r)=>(LONG.includes(n)?'Fall':SEASONS[r])+' '+(28-INFO[n][0]); // planted then, it is ripe on day 28
 const TINT=['#9be36a','#ffd23f','#ff9a4d'];
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 const canvas=document.getElementById('c');
@@ -1424,16 +1484,22 @@ function show(r,i){
   picked={r,i};
   const [n,v,h]=DATA[r][i],[days,again,seed,price,each]=INFO[n];
   const cost=40*seed*(again?1:h),count=Math.round(40*h*each);
-  const rows=[['Season',SEASONS[r]],['Type',again?'Regrows':'Replant'],['First harvest',days+' days'],
-    ...(again?[['Then every',again+(again>1?' days':' day')]]:[]),
-    ['Harvests',h],['Crops picked',(each%1?'~':'')+count.toLocaleString('en-US')],
+  const rows=[['Season',LONG.includes(n)?'Summer, fall':SEASONS[r]],['Ready in',days+' days'],['After that',again?again>1?'Every '+again+' days':'Every day':'Replant'],
+    ['Harvests',h],['Crops picked',(each%1?'~':'')+count.toLocaleString('en-US')],['Plant by',lastDay(n,r)],
     ['Regular',money(price)],['Silver',money(Math.floor(price*1.25))],['Gold',money(Math.floor(price*1.5))],
-    ['Seed cost',money(cost)],['Revenue',money(v+cost)],['Per tile',money(Math.round(v/40))]];
-  fill(TINT[r],n,rows,'',v<0?'Loss':'Profit',money(v),v<0);
+    ...made(n).map(([k,g])=>[k,money(g)]),['One seed',money(seed)],
+    ['All seeds',money(cost)],['Revenue',money(v+cost)],['Per tile',money(Math.round(v/40))]];
+  fill(TINT[r],n,rows,about(n),v<0?'Loss':'Profit',money(v),v<0);
+}
+function about(n){ // bundles, gifts and anything your own save has to say about it
+  const m=MORE[n],save=Workshop.save,want=save&&save.need?[...new Set(save.need.filter(q=>q.id===m.id).map(q=>q.bundle))]:[],own=save&&Workshop.made&&Workshop.made.stock[m.id];
+  const gifts=[m.love&&`<b>Loved by:</b> ${m.love}.`,m.rest&&!m.love&&`<b>Loved by:</b> no one${/dislike/.test(m.rest)?'':', but '+m.rest}.`,m.hate&&`<b>Hated by:</b> ${m.hate}.`].filter(Boolean).join('<br>');
+  const bundles=(m.bundles||'none').replace(/\*( \([^)]*\))?/g,(_,q)=>q?q.replace(')',', remixed)'):' (remixed)');
+  return[`<b>Bundles:</b> ${want.length?want.join(', ')+'. Still needed':bundles}.`,gifts,m.tip,own&&`You have ${own.n.toLocaleString('en-US')}.`].filter(Boolean).join('<br>');
 }
 function fill(tint,title,rows,note,word,total,loss){
   card.innerHTML=`<header style="background:${tint}"><span>${title}</span><button aria-label="Close">×</button></header>
-    <dl>${rows.map(([k,x])=>`<div><dt>${k}</dt><dd>${x}</dd></div>`).join('')}</dl>${note?`<p>${note}</p>`:''}
+    <div class="mid" style="max-height:${Math.max(90,innerHeight-foot-(innerWidth<=620?200:88))}px"><dl>${rows.map(([k,x])=>`<div><dt>${k}</dt><dd>${x}</dd></div>`).join('')}</dl>${note?`<p>${note}</p>`:''}</div>
     <div class="total${loss?' loss':''}"><span>${word}</span><span>${total}</span></div>`;
   card.querySelector('button').onclick=dismiss;
   card.style.display='block';cardW=card.offsetWidth;cardH=card.offsetHeight;follow();popIn();
@@ -1769,7 +1835,7 @@ function frame(){
 let slideX=0,slideY=-0.1;
 function lens(){camera.setViewOffset(innerWidth,innerHeight,slideX,slideY*innerHeight,innerWidth,innerHeight);}
 function slide(dt){
-  const phone=innerWidth<=620,shop=Workshop.isOpen(),deep=Fishing.isOpen()||Mines.isOpen(),x=phone?0:shop?-200:tracking?110:0,y=shop?(phone?0.3:-0.05):deep?(tracking&&phone?0.24:cover/2):tracking?(phone?0.2:-0.03):-0.1,k=still.matches?1:1-Math.exp(-dt*7);
+  const phone=innerWidth<=620,shop=Workshop.isOpen(),deep=Fishing.isOpen()||Mines.isOpen(),x=phone?0:shop?-200:tracking?110:0,y=shop?(phone?0.3:-0.05):deep?(tracking&&phone?0.24:cover/2):tracking?(phone?picked&&picked.i>=0?Math.max(0.2,0.45-(innerHeight-foot-cardH)/2/innerHeight):0.2:-0.03):-0.1,k=still.matches?1:1-Math.exp(-dt*7);
   if(Math.abs(x-slideX)<0.5&&Math.abs(y-slideY)<0.001)return;
   slideX+=(x-slideX)*k;slideY+=(y-slideY)*k;lens();
 }
@@ -1885,6 +1951,54 @@ canvas.addEventListener('pointerup',e=>{
   const yard=ray.intersectObjects(yards)[0];
   if(yard)showHome(yard.object.userData.pen);else dismiss();
 });
+// ---------- search: type a name, and the camera goes there ----------
+{
+  const box=document.getElementById('seek'),input=document.getElementById('seek-in'),list=document.getElementById('seek-list');
+  let all=[],hits=[],at=0;
+  const plain=t=>t.toLowerCase().replace(/[’']/g,'');
+  // where you are decides how you get there: out of the mines or the lake first, or straight in
+  const leave=()=>{cameFrom=null;if(tracking)dismiss();picked=null;card.style.display='none';Workshop.close();};
+  const land=then=>{leave();if(Mines.isOpen())blackout(()=>{Mines.hide();backToFarm(PIT.x,PIT.z+4,1.05,14);then();});else if(Fishing.isOpen())plunge(false,()=>{Fishing.hide();backToFarm(LAKE.x,LAKE.z+1,0.95,14);then();});else then();};
+  const swim=f=>{if(Fishing.isOpen()){Fishing.go(f);return;}leave();plunge(true,()=>{if(Mines.isOpen())Mines.hide();enterWater();Fishing.go(f);});};
+  const dig=o=>{if(Mines.isOpen()){Mines.find(o);return;}leave();const stop=(o.kind==='treasure'?o.floor:o.best)/5;blackout(()=>{if(Fishing.isOpen())Fishing.hide();enterMine(Math.max(0,stop-2));Mines.find(o);});}; // in two stops above, so you still ride down to it
+  function gather(){ // everything there is to find: {name, what it is, colour, other words that lead to it, go}
+    const out=[],add=(name,what,color,also,go)=>out.push({name,key:plain(name),what,color,also:also.filter(a=>a[0]).map(([w,why])=>[plain(w),why]),go});
+    DATA.forEach((list,r)=>list.forEach(([n],i)=>{const m=MORE[n];add(n,SEASONS[r]+' crop',TINT[r],[...m.love.split(', ').map(w=>[w,'Loved by '+w]),...m.bundles.replace(/\*|( \([^)]*\))/g,'').split(', ').map(w=>[w,w+' bundle'])],()=>land(()=>{show(r,i);jump(r,i);}));}));
+    const met=new Set();for(const a of animals){const b=BEASTS[a.kind];if(met.has(b.name))continue;met.add(b.name);const gives=[b.makes,b.best,b.into].filter(Boolean).map(t=>t.replace(/^\d+ | \d.*$/g,'')).filter(t=>!/^(Large|About)$/.test(t));add(b.name,'Lives in a '+b.home,'#f6c7a0',gives.map(w=>[w,'Gives '+w.toLowerCase()]),()=>land(()=>{const c=animals.find(q=>BEASTS[q.kind]===b)||a;hop(c);showAnimal(c);}));}
+    for(const p of pens)add(HOMES[p.side][p.tier][0],'Building',p.side<0?'#ff9d86':'#ffe08a',[],()=>land(()=>showHome(p)));
+    if(window.FISH)for(const f of Fishing.FISH)add(f.name,f.legend?'Legendary fish':'Fish',f.legend?'#ffd54f':'#8fd8e8',[[f.bundle||'',f.bundle+' bundle']],()=>swim(f));
+    for(const o of Mines.FINDS)add(o.name,o.shape==='ore'?o.name==='Coal'?'Mines':'Mine ore':o.shape==='gem'?'Mine gem':'Geode',o.color==='#26242b'?'#b9b4c4':o.light,[],()=>dig(o));
+    for(const o of Mines.MONSTERS)add(o.name,'Monster','#ffb59a',(o.drops||'').split(', ').map(w=>w.replace(/ (often|sometimes|rarely|always|\d.*)$/,'')).map(w=>[w,'Drops '+w.toLowerCase()]),()=>dig(o));
+    for(const o of Mines.TREASURE)add(o.name,'Mine chest, floor '+o.floor,'#ffd54f',[],()=>dig(o));
+    const save=Workshop.save,made=Workshop.made; // your own chests and recipes, once a save is plugged in
+    if(save&&made){
+      save.chests.forEach((c,n)=>add(c.name+(c.name==='Fridge'?'':' chest'),'Your chest',c.color||'#b9793c',[],()=>land(()=>Workshop.open({chest:n}))));
+      for(const i of Object.values(made.stock))add(i.name,'You have '+i.n.toLocaleString('en-US'),'#fff4d6',[],()=>land(()=>Workshop.open({item:i.id})));
+      for(const r of made.list)add(r.name,r.known?r.times?'Recipe, can make':'Recipe':'Recipe, not learned','#ffb627',[],()=>land(()=>Workshop.open({find:r.name})));
+    }
+    return out;
+  }
+  function seek(){
+    const q=plain(input.value.trim());at=0;
+    hits=!q?[]:all.map((o,n)=>{const k=o.key.indexOf(q);let s=o.key===q?0:k===0?1:k>0&&/[ -]/.test(o.key[k-1])?2:k>0?4:9,why='';
+      if(s>2&&q.length>2){const a=o.also.find(a=>a[0].startsWith(q)||a[0].includes(' '+q));if(a&&s>3){s=3;why=a[1];}}return{o,s,n,why};}).filter(h=>h.s<9).sort((a,b)=>a.s-b.s||a.n-b.n).slice(0,30);
+    list.innerHTML=hits.map((h,n)=>`<li role="option" id="hit${n}" aria-selected="${!n}" data-n="${n}"><i style="background:${h.o.color}"></i><span></span><em></em></li>`).join('')||(q?'<li class="none">Nothing here has that name.</li>':'');
+    hits.forEach((h,n)=>{const li=list.children[n];li.children[1].textContent=h.o.name;li.children[2].textContent=h.why||h.o.what;}); // names from your save go in as plain text
+    list.scrollTop=0;input.setAttribute('aria-expanded',!!hits.length);if(hits.length)input.setAttribute('aria-activedescendant','hit0');else input.removeAttribute('aria-activedescendant');
+  }
+  function choose(n){if(!hits.length)return;at=(n+hits.length)%hits.length;[...list.children].forEach((li,k)=>li.setAttribute('aria-selected',k===at));list.children[at].scrollIntoView({block:'nearest'});input.setAttribute('aria-activedescendant','hit'+at);}
+  function open(){if(diving||document.querySelector('dialog[open]'))return;held.clear();all=gather();box.hidden=false;input.value='';seek();room();input.focus();}
+  function close(){box.hidden=true;input.blur();}
+  function pick(n){const h=hits[n];if(!h||diving)return;close();h.o.go();}
+  const room=()=>box.style.setProperty('--room',Math.max(132,(window.visualViewport?visualViewport.height:innerHeight)-90)+'px'); // a phone's keyboard leaves less of the screen
+  if(window.visualViewport)visualViewport.addEventListener('resize',room);
+  document.getElementById('seek-open').onclick=()=>box.hidden?open():close();box.querySelector('.line button').onclick=close;
+  input.addEventListener('input',seek);
+  list.addEventListener('click',e=>{const li=e.target.closest('[data-n]');if(li)pick(+li.dataset.n);});
+  input.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();choose(at+(e.key==='ArrowDown'?1:-1));}else if(e.key==='Enter'&&!e.isComposing){e.preventDefault();pick(at);}else if(e.key==='Escape'){e.preventDefault();close();}});
+  addEventListener('keydown',e=>{if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey||typing(e)||!box.hidden)return;e.preventDefault();open();});
+  canvas.addEventListener('pointerdown',()=>{if(!box.hidden)close();},true);
+}
 function size(){renderer.setSize(innerWidth,innerHeight,false);canvas.style.width='100%';canvas.style.height='100%';camera.aspect=innerWidth/innerHeight;
   camera.fov=Math.max(46,Math.min(74,2*Math.atan(0.32/camera.aspect)*180/Math.PI));lens();foot=(bar.offsetHeight||44)+30;if(Fishing.isOpen()||Mines.isOpen()){if(Fishing.isOpen())Fishing.refresh();measure();if(!tracking)nav('home');}if(!size.done){frame();size.done=1;}}
 addEventListener('resize',size);size();highlight(-1);
