@@ -57,7 +57,7 @@ A small one, and a good way to try out the steps above. Everything else on the m
 
 **Where it is now:** the flowers are single gems on stems. They're placed in two spots in `index.html`: the `blooms` and `stems` lists in the big grass loop, and the `drift` and `stalk` lists near the tree stumps. Their colours change with the season through `bloomA`, `bloomB` and `bloomC` in `LOOK`, but their shape never does.
 
-- [ ] **1. Three flower models.** Add a daffodil, a dandelion and a tulip to `tools/build_scenery.py`. Each needs petals, a stem and a leaf, at 60 triangles or fewer. Rebuild `scenery-data.js`. Don't place them yet.
+- [x] **1. Three flower models.** Add a daffodil, a dandelion and a tulip to `tools/build_scenery.py`. Each needs petals, a stem and a leaf, at 60 triangles or fewer. Rebuild `scenery-data.js`. Don't place them yet.
   *Check:* a close-up picture of all three side by side.
 - [ ] **2. Swap them in.** Use the new models where the gems are now. Keep the same order of `rnd()` calls, or every tree and tuft of grass will move.
   *Check:* a before and after from the same camera position. Only the flowers should differ.
