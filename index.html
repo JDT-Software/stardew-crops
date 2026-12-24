@@ -1111,6 +1111,14 @@ function raise([parts,glow,top]){const m=clump(parts),g=clump(glow);g.material=s
   const m=clump(p);m.castShadow=!phone;m.receiveShadow=true;scene.add(m);
   const drift=noFlowers();
   for(let n=0;n<(phone?16:30);n++){const q=find(1.1,104,84);if(!q)continue;const k=FLOWERS[n%3];for(let j=0;j<9;j++){const a=j*2.4,d=0.24*Math.sqrt(j)*1.5,x=q[0]+Math.cos(a)*d,z=q[2]+Math.sin(a)*d,h=0.32+rnd()*0.34;if(clear(x,z,0.05))continue;drift[k].push(flower(x,q[1],z,h,0.92+rnd()*0.16,rnd()*6));}}
+  { // small clumps along the paths and at the corners of the fences. They roll their own dice, so nothing else moves
+    let roll=0;const luck=()=>speckle(++roll,3,7),bushes=Object.values(leaves).flat().filter(([,y,,,h])=>y-h/2<1.2);
+    const clump_=(x,z,n)=>{const k=FLOWERS[luck()*3|0],a=luck()*6.283;for(let j=0;j<n;j++){const b=a+j*2.4,d=j?0.26+luck()*0.14:0,u=x+Math.cos(b)*d,v=z+Math.sin(b)*d,h=0.28+luck()*0.24;
+      if(clear(u,v,0.12)||inPen(u,v,0.3)||facing(u,v)||taken.some(([p,q,r])=>Math.hypot(u-p,v-q)<r*0.8)||bushes.some(([p,,q,w])=>Math.hypot(u-p,v-q)<w*0.5+0.15))continue;
+      drift[k].push(flower(u,landY(u,v)-0.02,v,h,0.94+luck()*0.12,luck()*6));}};
+    lanes.forEach(({wide,pts},k)=>{const every=phone?11:6;for(let n=3+k%3;n<pts.length-2;n+=every){const p=pts[n],a=pts[n-1],b=pts[n+1],l=Math.hypot(b.x-a.x,b.z-a.z)||1,off=(luck()<0.5?-1:1)*(wide+0.6+luck()*0.5);if(p.z<46)clump_(p.x-(b.z-a.z)/l*off,p.z+(b.x-a.x)/l*off,phone?3:4);}});
+    [...PLOTS.map(o=>[o,FIELD]),...pens.map(o=>[o,PEN])].forEach(([o,{w,d}],k)=>{for(const s of[-1,1])for(const e of[-1,1])if(!phone||(s*e>0)===!(k%2))clump_(...out(o,s*(w+0.75),e*(d+0.75)),3);});
+  }
   plant(drift);
   const crags=[];for(let n=0;n<46;n++){const a=rnd()*6.283,d=70+rnd()*20,x=Math.cos(a)*d,z=Math.sin(a)*d,k=1.6+rnd()*3.4;crags.push([x,landY(x,z)+k*0.2,z,k*1.3,k,k,0.85+rnd()*0.3,rnd()*6]);}many(gem(),crags,'rock');
 }
