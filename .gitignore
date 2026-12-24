@@ -6,3 +6,4 @@ helper.Tests/bin/
 helper.Tests/obj/
 docs/superpowers/
 .env
+__pycache__/

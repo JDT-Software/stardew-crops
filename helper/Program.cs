@@ -27,6 +27,8 @@ app.MapGet("/farm-data.js", () => Results.File(Path.Combine(repoRoot, "farm-data
 app.MapGet("/fishing.js", () => Results.File(Path.Combine(repoRoot, "fishing.js"), "text/javascript"));
 app.MapGet("/mines.js", () => Results.File(Path.Combine(repoRoot, "mines.js"), "text/javascript"));
 app.MapGet("/fish-data.js", () => Results.File(Path.Combine(repoRoot, "fish-data.js"), "text/javascript"));
+app.MapGet("/scenery-data.js", () => Results.File(Path.Combine(repoRoot, "scenery-data.js"), "text/javascript"));
+app.MapGet("/crop-data.js", () => Results.File(Path.Combine(repoRoot, "crop-data.js"), "text/javascript"));
 
 app.MapGet("/save/info", (SaveLocator locator) =>
 {
