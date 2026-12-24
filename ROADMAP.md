@@ -61,7 +61,7 @@ A small one, and a good way to try out the steps above. Everything else on the m
   *Check:* a close-up picture of all three side by side.
 - [x] **2. Swap them in.** Use the new models where the gems are now. Keep the same order of `rnd()` calls, or every tree and tuft of grass will move.
   *Check:* a before and after from the same camera position. Only the flowers should differ.
-- [ ] **3. Make them bloom.** Add one value that eases to 1 in spring and to a lower number in other seasons, and scale the petals by it. Do it in the shader so nothing is updated flower by flower. Let the bloom spread outwards from the middle of the farm.
+- [x] **3. Make them bloom.** Add one value that eases to 1 in spring and to a lower number in other seasons, and scale the petals by it. Do it in the shader so nothing is updated flower by flower. Let the bloom spread outwards from the middle of the farm.
   *Check:* a short recording of All → Spring → Fall. With reduced motion on, the change should be instant.
 - [ ] **4. Dress the paths.** Add small clumps along `LANES` and the fence corners. Use `clear()` so none land on a path, field or pen. Use fewer on phones.
   *Check:* the triangle count at phone size, and a walk along the main path.
