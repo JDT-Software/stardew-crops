@@ -396,8 +396,18 @@ const POSTS=['post0','post1','post2','post3'],RAILS=['rail0','rail1','rail2','ra
 // flowers: {name: places}. The real models, in their own colours. Each is petals on a stem, kept apart so the petals can open and close
 const FLOWERS=['tulip','dandelion','daffodil'],noFlowers=()=>Object.fromEntries(FLOWERS.map(n=>[n,[]]));
 const flower=(x,y,z,h,shade,turn)=>[x,y,z,h*1.55,h*1.55,h*1.55,shade,(turn-3)*0.5]; // h: how tall. They all face more or less towards you
+const BLOOM=[0.35,1,0.45,0],opening={value:BLOOM[0]}; // how open the flowers are for All, Spring, Summer and Fall. At 0 they are small buds
+const HEADS={tulip:[0.01,0.5,0.02],dandelion:[-0.02,0.46,0.03],daffodil:[0.02,0.62,0.05]},petalPaint={}; // where the petals join the stem
+function petals(n){ // the petals grow out of the stem in the shader, starting in the middle of the farm and spreading outwards
+  if(petalPaint[n])return petalPaint[n];
+  const m=petalPaint[n]=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true});
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,{opening,head:{value:new THREE.Vector3(...HEADS[n])},middle:{value:new THREE.Vector2(CENTRE.x,CENTRE.z)}});
+    s.vertexShader='uniform float opening;uniform vec3 head;uniform vec2 middle;\n'+s.vertexShader.replace('#include <begin_vertex>',`float away=distance(instanceMatrix[3].xz,middle)/60.0;
+      vec3 transformed=head+(position-head)*mix(0.22,1.0,smoothstep(0.0,1.0,opening*1.8-away*0.8));`);};
+  return m;
+}
 function plant(beds){
-  for(const n in beds){setOut([n+'stem'],beds[n],false);setOut([n],beds[n],false);}
+  for(const n in beds){setOut([n+'stem'],beds[n],false);setOut([n],beds[n],false,petals(n));}
   for(let n=0;n<108;n++)rnd(); // the gems that stood here before used this many, so everything after them stays where it was
 }
 // a run of fence from one corner to another, in steps of about two: [posts], [rails]
@@ -644,6 +654,7 @@ function weather(t,dt){
     const far=camera.position.distanceTo(controls.target),steep=(camera.position.y-controls.target.y)/far;
     titled+=((visiting||tracking||season||far<52||steep>0.78?0:1)-titled)*k;
   }
+  opening.value=still.matches?BLOOM[season]:opening.value+Math.max(-dt*0.4,Math.min(dt*0.4,BLOOM[season]-opening.value)); // about two seconds from bud to flower
   if(!still.matches)glint.value=t/1000%3600;
   if(!still.matches)clouds.rotation.y=t/260000;
   float(t,dt);
