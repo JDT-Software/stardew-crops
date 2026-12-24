@@ -24,6 +24,8 @@ app.MapGet("/", () =>
 });
 app.MapGet("/workshop.js", () => Results.File(Path.Combine(repoRoot, "workshop.js"), "text/javascript"));
 app.MapGet("/farm-data.js", () => Results.File(Path.Combine(repoRoot, "farm-data.js"), "text/javascript"));
+app.MapGet("/fishing.js", () => Results.File(Path.Combine(repoRoot, "fishing.js"), "text/javascript"));
+app.MapGet("/fish-data.js", () => Results.File(Path.Combine(repoRoot, "fish-data.js"), "text/javascript"));
 
 app.MapGet("/save/info", (SaveLocator locator) =>
 {

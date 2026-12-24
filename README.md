@@ -9,6 +9,7 @@ A small 3D wiki for Stardew Valley. Fly around a low-poly farm and tap things to
 - **Crops:** each beam of light is a crop, and its height is the profit from 40 tiles over one 28-day season. Crops in red pits lose money.
 - **Animals:** what each one costs, makes and earns.
 - **Barns and coops:** what they take to build, and who can live there.
+- **Fishing:** dive into the lake and swim with all 56 fish. Set the water, season, hour and weather to see what bites. With your save plugged in, fish you haven't caught show as shadows, and bundle fish are marked.
 - **Crafting:** what you can make right now, what is one ingredient short, and which chest everything is in.
 
 The light bulb in the corner explains the page and how the numbers are worked out.
@@ -151,16 +152,19 @@ python3 -m http.server 8000
 
 Then open <http://localhost:8000>. Three.js loads from a CDN, so you need to be online. To put your own copy online, use any static host. On GitHub, that is **Settings → Pages → Deploy from a branch**, then `main` and `/ (root)`.
 
-`index.html` loads `workshop.js` and `farm-data.js` with a `?v=` number on the end, so browsers don't keep an old cached copy of one file alongside a new one of the other. Raise that file's number whenever you change it.
+`index.html` loads the other `.js` files with a `?v=` number on the end, so browsers don't keep an old cached copy of one file alongside a new one of the other. Raise that file's number whenever you change it.
 
 | File | What it does |
 |---|---|
 | `index.html` | The page: scene, animals, seasons, controls and crop numbers |
 | `workshop.js` | Crafting: the recipes, the save reader and the panel |
 | `farm-data.js` | The crop models, packed as text. Generated, so don't edit it by hand |
+| `fishing.js` | The underwater world: every fish's facts, the scene and its panel |
+| `fish-data.js` | The fish models, packed as text. Generated, so don't edit it by hand |
 | `helper/` | The program that watches your saves and serves the page (.NET) |
 | `helper.Tests/` | Tests for the helper. Run them with `dotnet test helper.Tests` |
 | `tools/build_model.py` | Sculpts the crops with [Sculta](https://github.com/wrong-nebula/sculta) and writes `farm-data.js` |
+| `tools/build_fish.py` | Sculpts the fish with Sculta and writes `fish-data.js` |
 
 Good places to start tinkering in `index.html`:
 
