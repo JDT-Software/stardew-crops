@@ -262,9 +262,6 @@ const LOOK={
   ground:  ['#72ab45','#7fbf55','#7fb83a','#c2a046'],
   tuftA:   ['#639a3b','#6cab45','#6fa531','#a98238'],
   tuftB:   ['#83bd52','#98d468','#a3cf4e','#d9b355'],
-  bloomA:  ['#f06292','#f783b4','#ff7043','#a8552b'],
-  bloomB:  ['#fff176','#fff59d','#ffd23f','#c98a2e'],
-  bloomC:  ['#ffffff','#ffffff','#ffe9a8','#d9a55a'],
   leafA:   ['#2f7d32','#f4a6c6','#2f8a2c','#d9621e'],
   leafB:   ['#3f9142','#7cc25a','#4f9e30','#e79a1f'],
   leafC:   ['#357f3a','#ffc9de','#3d9333','#b8391f'],
@@ -481,7 +478,7 @@ for(let n=0;n<760;n++){
   const x=(rnd()-0.5)*120,z=(rnd()-0.5)*120;if(clear(x,z,0))continue;
   const y=landY(x,z)-0.03,k=rnd()<0.5?'tuftA':'tuftB';
   for(let j=0;j<3;j++)tufts[k].push([x+(rnd()-0.5)*0.4,y,z+(rnd()-0.5)*0.4,0.16,0.35+rnd()*0.5,0.16,0.9+rnd()*0.25,rnd()*6,(rnd()-0.5)*0.7]);
-  if(n%5===0){const h=0.45+rnd()*0.3;blooms[FLOWERS[rnd()*3|0]].push(flower(x+0.4,y,z,h,1,rnd()*6));}
+  if(n%5===0){const h=0.45+rnd()*0.3,bed=blooms[FLOWERS[rnd()*3|0]],f=flower(x+0.4,y,z,h,1,rnd()*6);if(!clear(x+0.4,z,0))bed.push(f);}
   if(n%16===0)stones.push([x-0.6,y+0.12,z,0.6+rnd()*0.9,0.5+rnd()*0.4,0.6+rnd()*0.8,0.9+rnd()*0.2,rnd()*6]);
 }
 for(const k in tufts){const m=many(coneUp(3),tufts[k],k);if(phone)m.count=m.count*0.6|0;}

@@ -8,6 +8,7 @@ A small 3D wiki for Stardew Valley. Fly around a low-poly farm and tap things to
 
 - **Crops:** each beam of light is a crop, and its height is the profit from 40 tiles over one 28-day season. Crops in red pits lose money. Tap one for its bundles, who loves it as a gift, its keg and jar prices, and the last day you can plant it. With your save plugged in, it also shows which bundles still need it and how many you have.
 - **Search:** press the magnifier, or `/`, and type a name. The camera goes to that crop, animal, building, fish, ore, gem, monster or mine chest. Try a villager too, to see which crops they love. With your save plugged in, it finds your chests, items and recipes.
+- **Seasons:** pick Spring, Summer or Fall and the whole valley changes with it. In spring, tulips, dandelions and daffodils open across the grass and along the paths.
 - **Animals:** what each one costs, makes and earns.
 - **Barns and coops:** what they take to build, and who can live there.
 - **Fishing:** visit the lake, tap the fish that jumps out and follow it down to swim with all 56 fish. Set the water, season, hour and weather to see what bites. With your save plugged in, fish you haven't caught show as shadows, and bundle fish are marked.
@@ -167,18 +168,19 @@ Then open <http://localhost:8000>. Three.js loads from a CDN, so you need to be 
 | `fishing.js` | The underwater world: every fish's facts, the scene and its panel |
 | `mines.js` | The mines: every monster, ore and chest by floor, the scene and the lift |
 | `fish-data.js` | The fish models, packed as text. Generated, so don't edit it by hand |
-| `scenery-data.js` | The fences, gates, lampposts and path bricks, packed as text. Generated, so don't edit it by hand |
+| `scenery-data.js` | The fences, gates, lampposts, path bricks and flowers, packed as text. Generated, so don't edit it by hand |
 | `helper/` | The program that watches your saves and serves the page (.NET) |
 | `helper.Tests/` | Tests for the helper. Run them with `dotnet test helper.Tests` |
 | `tools/build_crops.py` | Sculpts the crops with [Sculta](https://github.com/wrong-nebula/sculta) and writes `crop-data.js` |
 | `tools/build_model.py` | Sculpts the soil beds and columns and writes `farm-data.js` |
 | `tools/build_fish.py` | Sculpts the fish with Sculta and writes `fish-data.js` |
-| `tools/build_scenery.py` | Sculpts the fences, gates, lampposts and path bricks with Sculta and writes `scenery-data.js` |
+| `tools/build_scenery.py` | Sculpts the fences, gates, lampposts, path bricks and flowers with Sculta and writes `scenery-data.js` |
 | `tools/pack.py` | Shared by the scripts above: runs Sculta and packs the result |
 
 Good places to start tinkering in `index.html`:
 
 - `LOOK`: every colour in the valley, in the order All, Spring, Summer, Fall
+- `FLOWERS` and `BLOOM`: which flowers grow in the grass, and how open they are in each season
 - `PLOTS`, `YARDS`, `SHOP` and `LANES`: where the fields, pens, crafting shed and paths sit
 - `KINDS`: the shape, coat, size and speed of each animal, sculpted in code with `loft()`
 - `LIVE`: which animals live in which pen
