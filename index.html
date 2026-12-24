@@ -48,7 +48,7 @@ button[aria-pressed=true]{background:#ffd54f}
 #find:focus-visible{outline:3px solid #ffd54f}
 #shop .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
 #shop .tabs button{padding:3px 2px;line-height:1}#shop .tabs b{display:block;font-size:23px;font-weight:400}
-#shop .body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px 10px 14px}
+#shop .sheet{flex:1;min-height:0;position:relative;overflow-y:auto;overscroll-behavior:contain}#shop .head{position:sticky;top:0;z-index:1;background:#4a2a14}#shop .body{padding:8px 10px 14px}
 #shop h2{margin:8px 0;font-size:27px;font-weight:400;line-height:1}#shop h3{margin:12px 0 6px;font-size:21px;font-weight:400;color:#ffd54f}#shop h3:first-child{margin-top:0}
 #shop ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 #shop li{background:#63391c}#shop ul li:not(:has(.thing)){padding:7px 9px}
@@ -67,7 +67,7 @@ button[aria-pressed=true]{background:#ffd54f}
 #shop .plug strong{font-size:52px;font-weight:400;line-height:.85;text-wrap:balance;text-shadow:0 2px 0 #fff6c9}
 #shop .plug a{display:grid;place-items:center;min-height:58px;font-size:27px;text-decoration:none;background:#1f7a2e;color:#fff;border:4px solid #2a1608;box-shadow:0 5px 0 #0f4419}#shop .plug a:hover{background:#26913a}#shop .plug a:active{transform:translateY(4px);box-shadow:0 1px 0 #0f4419}#shop .plug a:focus-visible{outline:3px solid #2f8fe0;outline-offset:3px}
 #shop:has(.plug){bottom:auto}
-@media(max-width:620px){#shop .head{max-height:260px;overflow:hidden;transition:max-height .24s ease,padding .24s ease,visibility .24s}#shop.tucked .head{max-height:0;padding-top:0;padding-bottom:0;border-bottom-width:0;visibility:hidden}#shop{left:0;right:0;top:auto;bottom:0;width:100%;max-width:none;height:64%;border-width:4px 0 0}#shop:has(.plug){height:auto;bottom:0}#shop:has(.plug) .body{padding-bottom:max(18px,env(safe-area-inset-bottom))}.shopping #bar{display:none}#bar{gap:6px}}
+@media(max-width:620px){#shop .head{top:var(--up,0px)}#shop{left:0;right:0;top:auto;bottom:0;width:100%;max-width:none;height:64%;border-width:4px 0 0}#shop:has(.plug){height:auto;bottom:0}#shop:has(.plug) .body{padding-bottom:max(18px,env(safe-area-inset-bottom))}.shopping #bar{display:none}#bar{gap:6px}}
 #dive{left:50%;bottom:14px;transform:translateX(-50%);z-index:2;width:min(860px,calc(100% - 28px));box-sizing:border-box;padding:10px;display:grid;gap:8px;background:#4a2a14;color:#fff4d6;border-color:#ffb627;font-size:19px;line-height:1.1}
 #dive[hidden]{display:none}
 #dive button{font-size:20px;min-height:40px;padding:2px 10px;border-width:2px}
@@ -152,7 +152,7 @@ button[aria-pressed=true]{background:#ffd54f}
 })();
 </script>
 <script src="farm-data.js?v=1"></script>
-<script src="workshop.js?v=3"></script>
+<script src="workshop.js?v=4"></script>
 <script src="fish-data.js?v=2"></script>
 <script src="fishing.js?v=3"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>

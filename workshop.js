@@ -239,6 +239,7 @@ function work(s){ // what is there, where it is, and what it makes
 // ---------- the panel ----------
 const W=window.Workshop={save:null,onsave:null,onview:null,readSave,work};
 const box=document.getElementById('shop'),esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),num=v=>v.toLocaleString('en-US');
+const small=matchMedia('(max-width:620px)');
 let made=null,view={tab:'now'},back=[],words='',problem='',isOpen=false,LIVE=null;
 function liveTime(iso){try{return new Date(iso).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});}catch{return'';}}
 const REPO='https://github.com/JDT-Software/stardew-crops#plug-in-your-save';
@@ -286,23 +287,17 @@ function head(){
   <div class="tabs">${[['now','Make now'],['almost','Almost'],['later','Not yet'],['chests','Chests']].map(([k,n])=>`<button data-tab="${k}" aria-pressed="${!words&&!view.item&&view.chest==null&&view.tab===k}">${n}<b>${k==='chests'?s.chests.length:made[k].length}</b></button>`).join('')}</div>`;
 }
 function draw(all=true){
-  if(all)box.innerHTML=`<header><span>Crafting</span><button data-do="close" aria-label="Close Crafting">×</button></header><p class="oops" role="alert"${problem?'':' hidden'}>${esc(problem)}</p><div class="head">${head()}</div><div class="body"></div>`;
+  const was=sheet()&&!words?sheet().scrollTop:0;
+  if(all)box.innerHTML=`<header><span>Crafting</span><button data-do="close" aria-label="Close Crafting">×</button></header><p class="oops" role="alert"${problem?'':' hidden'}>${esc(problem)}</p><div class="sheet"><div class="head">${head()}</div><div class="body"></div></div>`;
   else for(const b of box.querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',!words&&!view.item&&view.chest==null&&view.tab===b.dataset.tab);
-  const b=box.querySelector('.body');b.innerHTML=body();b.scrollTop=0;tuck(false);
+  const b=box.querySelector('.body');b.innerHTML=body();
+  const up=pin();sheet().scrollTop=small.matches?Math.min(was,up):0; // back to the top of the list, with the tabs where they were
 }
-// on a phone, scrolling down tucks away everything under the yellow bar, and scrolling up brings it back
-const small=matchMedia('(max-width:620px)');let lastTop=0,settle=0;
-function tuck(on){if(box.classList.contains('tucked')===on)return;box.classList.toggle('tucked',on);settle=Date.now()+320;}
-box.addEventListener('scroll',e=>{
-  const b=e.target;if(!b.classList||!b.classList.contains('body')||!small.matches)return;
-  const top=b.scrollTop,by=top-lastTop;
-  if(Date.now()<settle){lastTop=top;return;} // the list is changing size, not being scrolled
-  if(top<=4){tuck(false);lastTop=top;return;}
-  if(Math.abs(by)<10)return;
-  lastTop=top;
-  const h=box.querySelector('.head'),typing=document.activeElement&&document.activeElement.id==='find';
-  if(by>0){if(!typing&&(box.classList.contains('tucked')||b.scrollHeight-b.clientHeight>h.offsetHeight+80))tuck(true);}else tuck(false);
-},true);
+// on a phone the farm name and search scroll away with the list, and the tabs stay pinned under the yellow bar.
+// the browser does all of it (position:sticky), so nothing changes size under your finger
+const sheet=()=>box.querySelector('.sheet');
+function pin(){const h=box.querySelector('.head'),t=box.querySelector('.tabs'),up=t?Math.max(0,t.offsetTop-h.offsetTop-6):0;box.style.setProperty('--up',-up+'px');return up;}
+addEventListener('resize',()=>{if(isOpen)pin();});
 const tell=()=>W.onview&&W.onview(isOpen,isOpen&&view.chest!=null&&view.chest>=0?view.chest:-1);
 function go(v,keep){if(!keep)back.push(view);view=v;words='';draw();tell();}
 W.open=v=>{back=[];words='';problem='';view={tab:view.tab||'now',...v};if(v)back=[{tab:view.tab}];isOpen=true;box.hidden=false;document.body.classList.add('shopping');draw();tell();};
@@ -319,7 +314,7 @@ W.load=load;
 const pick=document.createElement('input');pick.type='file';pick.hidden=true;pick.id='savefile';document.body.appendChild(pick);
 pick.addEventListener('change',()=>{load(pick.files[0]);pick.value='';});
 box.addEventListener('click',e=>{
-  if(e.target.closest('header')&&!e.target.closest('button')){tuck(false);return;}
+  if(e.target.closest('header')&&!e.target.closest('button')){sheet().scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return;}
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.item)go({tab:view.tab,item:d.item});
   else if(d.chest)go({tab:view.tab,chest:+d.chest});
@@ -337,10 +332,10 @@ try{const kept=JSON.parse(localStorage.getItem('farm-save'));if(kept&&kept.v===1
 function refreshPreserving(){
   if(!isOpen)return;
   if(view.chest!=null&&view.chest>=0&&(!W.save||!W.save.chests[view.chest]))view={tab:view.tab||'chests'};
-  const b=box.querySelector('.body'),top=b?b.scrollTop:0;
+  const b=sheet(),top=b?b.scrollTop:0;
   const find=box.querySelector('#find'),hadFocus=find===document.activeElement,sel=hadFocus?[find.selectionStart,find.selectionEnd]:null;
   draw();
-  const b2=box.querySelector('.body');if(b2)b2.scrollTop=top;
+  const b2=sheet();if(b2)b2.scrollTop=top;
   if(hadFocus){const f2=box.querySelector('#find');if(f2){f2.focus();f2.setSelectionRange(sel[0],sel[1]);}}
 }
 if(document.querySelector('meta[name="stardew-helper"]')){
