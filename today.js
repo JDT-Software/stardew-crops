@@ -23,6 +23,24 @@ Winter|1 Krobus, 3 Linus, 7 Caroline, 10 Sebastian, 14 Harvey, 17 Wizard, 20 Eve
 const after=({season,day})=>day<LAST?{season,day:day+1}:{season:SEASONS[(SEASONS.indexOf(season)+1)%4],day:1};
 const festival=({season,day})=>FESTIVALS.find(f=>f.season===season&&f.from<=day&&day<=f.to);
 const birthday=({season,day})=>BIRTHDAYS.find(b=>b.season===season&&b.day===day);
+const WATER={r:'river',l:'lake',o:'ocean'};
+function planting({season,day}){ // crops whose last day to plant is within three days, soonest first
+  const by={};for(const c of API.crops){const [when,last]=c.last.split(' ');if(c.season===season&&when===season&&last-day>=0&&last-day<=3)(by[last]=by[last]||[]).push(c.name);}
+  return Object.keys(by).sort((a,b)=>a-b).map(last=>`Last chance to plant: ${by[last].join(', ')}. ${+last===day?'Today is the last day':last-day===1?'Tomorrow is the last day':`${last-day} days left`}.`);
+}
+function fish(save,{season},now){ // not caught yet and biting today: bundle fish first, then the ones with the fewest seasons to catch them in
+  const F=window.Fishing;if(!F||!save.caught)return[];
+  const s=SEASONS.indexOf(season),need=save.need||[],places=f=>Object.keys(f.waters).filter(w=>F.bites({...f,hours:null},{season:s,rain:!!save.rain},w)),bundle=f=>need.find(q=>q.id===f.id);
+  const rank=f=>[bundle(f)?0:1,f.legend?1:0,/Night Market/.test(f.where)?0:new Set(Object.values(f.waters).join('')).size];
+  return F.FISH.filter(f=>!save.caught.includes(f.id)&&places(f).length&&(!/Night Market/.test(f.where)||now&&now.name==='Night Market'))
+    .map(f=>[f,rank(f)]).sort(([,a],[,b])=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]).slice(0,5).map(([f])=>{
+      const at=places(f).filter(w=>WATER[w]),spot=/Night Market/.test(f.where)?'Night Market submarine':f.legend||!at.length?f.where:at.map(w=>WATER[w]).join(' or '),q=bundle(f);
+      return`Not caught yet: ${f.name}, ${F.span(f).replace(/ ([AP])M/g,(_,x)=>x.toLowerCase()+'m').toLowerCase()}. ${spot[0].toUpperCase()+spot.slice(1)}.${q?` Needed for the ${q.bundle} bundle.`:''}`;});
+}
+function chest(save){
+  const next=window.Mines&&save.deepest!=null&&window.Mines.TREASURE.find(t=>t.floor>save.deepest);
+  return next?[`Next mine chest: ${next.name}, floor ${next.floor}. ${next.floor-save.deepest} to go.`]:[];
+}
 function lines(save){ // a plain list of sentences. Empty without a save, or with one remembered from before it had the day as a number
   const season=save&&SEASONS.find(s=>s.toLowerCase()===save.season),out=[];if(!season||!save.date)return out;
   const today={season,day:save.date},next=after(today),now=festival(today);
@@ -31,8 +49,11 @@ function lines(save){ // a plain list of sentences. Empty without a save, or wit
     const days=f.to-f.from+1,part=days<2?'':when==='Today'?`, day ${today.day-f.from+1} of ${days}`:`, for ${days} days`;
     out.push(`${when}: ${f.name}, ${f.hours}${part}. Shops are ${f.shops}.`);
   }
-  for(const [when,b] of[['Today',birthday(today)],['Tomorrow',birthday(next)]])if(b)out.push(`${when}: ${b.name}’s birthday.`);
-  return out;
+  for(const [when,b] of[['Today',birthday(today)],['Tomorrow',birthday(next)]])if(b){
+    const loved=[...new Set(API.crops.filter(c=>c.love.split(', ').includes(b.name)).map(c=>c.name))];
+    out.push(`${when}: ${b.name}’s birthday.${loved.length?` Loves ${loved.join(', ')}.`:''}`);
+  }
+  return[...out,...planting(today),...fish(save,today,now),...chest(save)];
 }
-window.Today={FESTIVALS,BIRTHDAYS,lines};
+const API=window.Today={FESTIVALS,BIRTHDAYS,crops:[],lines}; // index.html fills in crops: [{name, season, last, love}]
 })();

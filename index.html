@@ -168,7 +168,7 @@ button[aria-pressed=true]{background:#ffd54f}
 <script src="farm-data.js?v=2"></script>
 <script src="crop-data.js?v=1"></script>
 <script src="workshop.js?v=7"></script>
-<script src="today.js?v=1"></script>
+<script src="today.js?v=2"></script>
 <script src="scenery-data.js?v=2"></script>
 <script src="fish-data.js?v=2"></script>
 <script src="fishing.js?v=3"></script>
@@ -237,6 +237,7 @@ function made(n){
 }
 const LONG=['Wheat','Corn','Sunflower']; // these grow in summer and fall
 const lastDay=(n,r)=>(LONG.includes(n)?'Fall':SEASONS[r])+' '+(28-INFO[n][0]); // planted then, it is ripe on day 28
+Today.crops=DATA.flatMap((list,r)=>list.map(([name])=>({name,season:SEASONS[r],last:lastDay(name,r),love:MORE[name].love})));
 const TINT=['#9be36a','#ffd23f','#ff9a4d'];
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 const canvas=document.getElementById('c');
