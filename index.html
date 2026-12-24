@@ -150,7 +150,7 @@ button[aria-pressed=true]{background:#ffd54f}
 <section><h3>Crop profits</h3>
 <p>40 tiles, one 28-day season, after seed costs. Average of regular, silver and gold prices. No fertiliser or professions.</p></section>
 <p class="keys">Drag to turn, scroll to zoom, W A S D to move, / to search.</p>
-<p class="touch">Drag to move, or tap the ground to go there. Pinch to zoom, twist to turn.</p>
+<p class="touch">Drag to turn, pinch to zoom, two fingers to move.</p>
 <p class="fine">Made by a fan, for fans, to make things easier. Not official. Facts from the <a href="https://stardewvalleywiki.com" target="_blank" rel="noopener">Stardew Valley Wiki</a>.<br>By <a href="https://github.com/JDT-Software" target="_blank" rel="noopener">JDT-Software</a> on GitHub. <a href="https://github.com/JDT-Software/stardew-crops" target="_blank" rel="noopener">See the code</a>.</p>
 </div>
 <form method="dialog"><button autofocus>Explore the farm</button></form>
@@ -1908,71 +1908,13 @@ function steer(dt){
     controls.target.lerp(to.at,k);camera.position.setFromSpherical(polar).add(controls.target);
     if(left<0.004)glide=null;
   }
-  walk(dt);touching(dt);slide(dt);
+  walk(dt);slide(dt);
   controls.update();
   // never drift away from the farm
   arm.copy(controls.target);arm.set(Math.max(-44,Math.min(44,arm.x)),glide||tracking&&tracking.a?arm.y:level,Math.max(-45,Math.min(28,arm.z))).sub(controls.target);
   controls.target.add(arm);camera.position.add(arm);
 }
 const letGo=()=>{if(glide){glide=null;level=controls.target.y;}};
-// ---------- fingers: one drags the farm along, two pinch, twist or tilt, and a tap on the ground takes you there ----------
-// up close, at the craft shed, underwater and in the mines one finger still looks around
-const fingers=new Map(),fling=new THREE.Vector3(),reach=new THREE.Raycaster(),GROUND=new THREE.Plane(new THREE.Vector3(0,1,0),-G);
-let multi=false,pull=null,pair=null; // multi: more than one finger has been down, so letting go is not a tap
-const looking=()=>Fishing.isOpen()||Mines.isOpen()||!!tracking||Workshop.isOpen();
-const under=(x,y,v)=>{ // the spot on the ground beneath a finger. Near the horizon it stops short, so the farm never shoots away
-  reach.setFromCamera(new THREE.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),camera);const d=reach.ray.direction;d.y=Math.min(d.y,-0.2);d.normalize();
-  return reach.ray.intersectPlane(GROUND,v)||v.copy(controls.target);
-};
-const twoOf=()=>{const [a,b]=[...fingers.values()];return{turn:Math.atan2(b.y-a.y,b.x-a.x),gap:Math.hypot(b.x-a.x,b.y-a.y),mid:(a.y+b.y)/2,across:(a.x+b.x)/2};};
-const spin=controls._rotateLeft.bind(controls),tip=controls._rotateUp.bind(controls);
-controls._rotateLeft=a=>{if(fingers.size<2)spin(a);};controls._rotateUp=a=>{if(fingers.size<2)tip(a);}; // two fingers have their own way, in turnPair
-const grip=()=>{const look=looking(),deep=Fishing.isOpen()||Mines.isOpen();controls.touches.ONE=look?THREE.TOUCH.ROTATE:-1;controls.touches.TWO=deep?THREE.TOUCH.DOLLY_PAN:THREE.TOUCH.DOLLY_ROTATE;};
-canvas.addEventListener('pointerdown',e=>{
-  if(e.pointerType!=='touch')return;
-  if(e.isPrimary)fingers.clear(); // a finger the browser lost track of
-  fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});multi=fingers.size>1;fling.set(0,0,0);
-  pull=fingers.size===1?{x:e.clientX,y:e.clientY,on:false,at:e.timeStamp}:null;pair=fingers.size===2?{...twoOf(),kind:''}:null;
-  letGo();
-},true);
-canvas.addEventListener('pointermove',e=>{
-  const f=fingers.get(e.pointerId);if(!f)return;f.x=e.clientX;f.y=e.clientY;
-  if(pull&&fingers.size===1&&!looking()&&!diving){
-    if(!pull.on){if(Math.hypot(f.x-pull.x,f.y-pull.y)<9)return;pull.on=true;pull.x=f.x;pull.y=f.y;pull.at=e.timeStamp;if(visiting){visiting=0;mark();}return;}
-    const by=under(pull.x,pull.y,new THREE.Vector3()).sub(under(f.x,f.y,new THREE.Vector3())).setY(0),t=Math.max(8,e.timeStamp-pull.at)/1000;
-    controls.target.add(by);camera.position.add(by);camera.updateMatrixWorld();level+=(1.5-level)*0.1; // the ground stays under your finger
-    fling.lerp(by.multiplyScalar(1/t),0.4);Object.assign(pull,{x:f.x,y:f.y,at:e.timeStamp});return;
-  }
-},true);
-for(const k of['pointerup','pointercancel'])canvas.addEventListener(k,e=>{
-  if(!fingers.delete(e.pointerId))return;
-  if(k==='pointercancel')multi=true;
-  if(pull&&(!pull.on||e.timeStamp-pull.at>70||still.matches))fling.set(0,0,0);
-  pair=null;const f=[...fingers.values()][0];pull=fingers.size===1?{x:f.x,y:f.y,on:true,at:e.timeStamp}:null; // down to one finger: carry on dragging from there
-},true);
-const ring=new THREE.Mesh(new THREE.RingGeometry(0.66,1,36).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#ffe45c',transparent:true,depthTest:false,depthWrite:false}));
-ring.visible=false;ring.renderOrder=9;ring.raycast=()=>{};ring.userData.age=1;scene.add(ring);
-function goTo(){ // from the tap already in ray: glide there, facing the same way, and closer if you are far out
-  const v=new THREE.Vector3();if(ray.ray.direction.y>-0.03||!ray.ray.intersectPlane(GROUND,v)||Math.abs(v.x)>56||v.z<-57||v.z>40)return;
-  if(visiting)visiting=0;nav('stay');mark();ring.position.set(v.x,G+0.12,v.z);ring.userData.age=0;
-  const to=glide.to;if(to.far>26)to.far=Math.max(24,to.far*0.5);to.at.set(Math.max(-44,Math.min(44,v.x)),1.5,Math.max(-45,Math.min(28,v.z)));
-}
-function turnPair(){ // once a frame, so both fingers have moved: pinch and twist, or slide both up and down to tilt
-  const now=twoOf();let twist=now.turn-pair.turn;twist-=Math.round(twist/(Math.PI*2))*Math.PI*2;
-  if(!pair.kind){
-    if(Math.abs(twist)>0.1||Math.abs(now.gap-pair.gap)>22)pair.kind='pinch';else if(Math.abs(now.mid-pair.mid)>16)pair.kind='tilt';else return;
-  }else if(pair.kind==='pinch'){ // turn about the ground between your fingers, or about what the card is showing
-    const hub=tracking?controls.target.clone():under(now.across,now.mid,new THREE.Vector3());for(const v of[camera.position,controls.target])v.sub(hub).applyAxisAngle(GROUND.normal,twist).add(hub);
-  }else tip(Math.PI*1.2*(now.mid-pair.mid)/innerHeight);
-  Object.assign(pair,now);
-}
-function touching(dt){
-  grip();if(pair&&!Fishing.isOpen()&&!Mines.isOpen())turnPair();
-  const r=ring.userData;if(r.age<1){r.age=Math.min(1,r.age+dt/0.6);ring.visible=r.age<1;ring.scale.setScalar(camera.position.distanceTo(ring.position)*(still.matches?0.035:0.015+0.03*Math.sqrt(r.age)));ring.material.opacity=1-r.age**4;}
-  if(fingers.size||fling.lengthSq()<0.01)return;
-  if(glide||looking()){fling.set(0,0,0);return;}
-  arm.copy(fling).clampLength(0,polar.setFromVector3(arm.copy(camera.position).sub(controls.target)).radius*1.6).multiplyScalar(dt);controls.target.add(arm);camera.position.add(arm);fling.multiplyScalar(Math.exp(-dt*4.5));
-}
 controls.addEventListener('start',letGo);canvas.addEventListener('wheel',letGo,{passive:true});
 const bar=document.getElementById('bar');
 ['All',...SEASONS].forEach((n,j)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>highlight(j-1);bar.appendChild(b);});
@@ -1988,7 +1930,7 @@ const zones=DATA.flatMap((row,r)=>row.map(([n,v],i)=>{
 const ray=new THREE.Raycaster();let down;
 canvas.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
 canvas.addEventListener('pointerup',e=>{
-  const touch=e.pointerType==='touch';if(!down||touch&&multi||Math.hypot(e.clientX-down[0],e.clientY-down[1])>(touch?9:6))return;
+  if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;
   ray.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),camera);
 
   if(Fishing.isOpen()){if(!Fishing.tap(ray.ray)&&tracking)dismiss();return;}
@@ -2006,7 +1948,7 @@ canvas.addEventListener('pointerup',e=>{
   }
   const bench=ray.intersectObjects(shopParts)[0];
   if(bench&&(!crop||bench.distance<crop.distance)){const n=bench.object.userData.chest;Workshop.open(n>=0?{chest:n}:undefined);return;}
-  const busy=!!tracking||!!picked||Workshop.isOpen();if(Workshop.isOpen()&&visiting===2)Workshop.close();
+  if(Workshop.isOpen()&&visiting===2)Workshop.close();
   const adit=ray.intersectObjects(pitParts)[0];
   if(adit&&(!crop||adit.distance<crop.distance)){mineView();return;}
   const shore_=ray.intersectObjects(lakeParts)[0];
@@ -2015,7 +1957,6 @@ canvas.addEventListener('pointerup',e=>{
   if(home&&(!crop||home.distance<crop.distance)){showHome(home.object.userData.pen);return;}
   const h=crop||ray.intersectObjects(zones)[0];
   if(h){const {r,i}=h.object.userData;show(r,i);jump(r,i);return;}
-  if(touch){if(busy)dismiss();else goTo();return;} // the first tap on open ground only puts the card away
   const yard=ray.intersectObjects(yards)[0];
   if(yard)showHome(yard.object.userData.pen);else dismiss();
 });

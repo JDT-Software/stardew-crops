@@ -125,14 +125,11 @@ docker compose up -d --build
 
 | | Mouse | Keyboard | Touch |
 |---|---|---|---|
-| Spin | Drag | Q and E | Twist two fingers |
+| Spin | Drag | Q and E | One finger |
 | Zoom | Scroll | + and - | Pinch |
-| Move | Right-drag | W A S D or the arrows | One finger, or tap the ground |
-| Tilt | Drag up or down | | Slide two fingers up or down |
+| Move | Right-drag | W A S D or the arrows | Two fingers |
 
 Hold Shift to move faster. In the mines, W and S ride the lift and A and D look around. Underwater, W and S move closer and further back.
-
-On a touch screen, tapping open ground takes you there, and moves in closer if you're far out. While a card is open, one finger spins around what it shows, and a tap on the ground closes it.
 
 Tap a crop, animal, building or name to zoom in on it. The house button brings you back to the whole farm, even from the mines or underwater. Press `/` to search, then the arrows and Enter to choose.
 
