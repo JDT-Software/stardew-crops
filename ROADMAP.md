@@ -144,9 +144,16 @@ Sources: [Calendar](https://stardewvalleywiki.com/Calendar), [Festivals](https:/
 
 **Goal:** a valley with people in it. A few are in a tavern, at the bar, at the pool table and by the fire. The rest are out on the map, doing something that fits the place. Tap someone and they tell you about the villagers they know: birthday, loved gifts and where to find them.
 
-**The look:** `docs/people/tavern.jpg` and `docs/people/outside.jpg` are mock-ups, and `docs/people/mockup.js` is the rough code behind them. Build the real thing properly, but keep that feel. The hearts and the "not talked to yet" on the card are made up.
+**The look:** `docs/people/tavern.jpg` and `docs/people/outside.jpg` are mock-ups, and `docs/people/mockup.js` is the rough code behind them. Match these people, and build the real thing properly. The hearts and the "not talked to yet" on the card are made up.
 
 **The people are our own.** The villagers are the game's own characters, so don't model them or make anyone look close to them, and don't work from pictures of them. Our people never use a villager's name as their own: the smith talks about Clint, but isn't Clint. Don't copy the game's saloon either. Each card links to that villager's page on the wiki, where you can see them.
+
+**Where they come from:** [KayKit Adventurers](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0), a free pack with a CC0 licence, so it can go in this repo. The furniture is from the same maker: [Furniture Bits](https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0) and [Dungeon Remastered](https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0). Check the licence file in each one before using it.
+
+- The five characters share one skeleton, so any head goes on any body, and every animation fits all of them.
+- Take off the helmets, capes and weapons. Add our own hats, goggles and tools on the head and hand bones.
+- The texture is a grid of colour ramps, eight across and four down. New clothes, hair and skin only mean repainting a few squares. `CELL` in `mockup.js` says which.
+- Give each person a mix of head, body, hat and colours that doesn't look like any villager, above all the ones they talk about.
 
 **How it works:** tapping a person shows a speech bubble with one line, plus the names they know. One name opens its card straight away. With two or three, tap the one you want. Write the lines ourselves, and keep them true to the wiki.
 
@@ -175,24 +182,26 @@ Sources: [Calendar](https://stardewvalleywiki.com/Calendar), [Festivals](https:/
   *Check:* approve the card before doing the rest.
 - [ ] **2. The other 33, a season at a time.** Four commits, in the order of the table below.
   *Check:* pick three from each batch and compare them with the wiki.
-- [ ] **3. The smith.** One small body that everyone will share, with its own hat, hair, clothes and pose. The first person is the smith in the crafting shed, holding the hammer that already moves, so the arm follows every strike. Tapping the smith opens Clint's card, and the rest of the shed still opens Crafting.
-  *Check:* this sets the style for everyone, so get it approved. The hand stays on the hammer for the whole swing.
-- [ ] **4. The lake.** The fisher on the jetty with a rod and float, and the shell collector on the bank. This is where the speech bubble with more than one name comes in.
+- [ ] **3. Pack the people.** A script in `tools/` that takes the five characters and only the animations we use, and writes `people-data.js`. Leave out the weapons, capes and the other animations. Load it after the farm is on screen, so the first view isn't slower.
+  *Check:* the file is about 1 MB (store positions and normals as small whole numbers), and a picture of all five standing side by side.
+- [ ] **4. The smith.** The first person, in the crafting shed. Use the `1H_Melee_Attack_Chop` animation, with the hammer in the hand instead of the one that moves by itself now. Stop the swing when it meets the hot bar, and set off the sparks at that moment. Tapping the smith opens Clint's card, and the rest of the shed still opens Crafting.
+  *Check:* this sets the style for everyone, so get it approved. The hammer never goes through the anvil.
+- [ ] **5. The lake.** The fisher on the jetty with a rod and float (sitting legs from `Sit_Chair_Idle`, arms from `2H_Ranged_Aiming`), and the shell collector on the bank. This is where the speech bubble with more than one name comes in.
   *Check:* tapping them never starts the dive, and the jumping fish still works.
-- [ ] **5. Everyone else outside.** Three commits: the mountain and the barns, the Community Center and the crop beds, then the edge of the trees.
+- [ ] **6. Everyone else outside.** Three commits: the mountain and the barns, the Community Center and the crop beds, then the edge of the trees.
   *Check:* nobody stands on a path, in a pen or inside a beam, and they can all be tapped at phone size.
-- [ ] **6. Pick a spot for the tavern.** Put a plain box where it could go, with a path to it. Suggest two places.
-  *Check:* wait for a choice before sculpting anything.
-- [ ] **7. The outside.** Our own small tavern, in the style of the barns and the hall, with a sign and warm windows.
-- [ ] **8. The room and the bar.** Step inside, the way `hall.js` does it. Wooden walls, lamps, shelves of bottles, barrels, the barkeeper, and the regular on a stool.
-  *Check:* get the room approved before step 9.
-- [ ] **9. The fire and the pool table.** A stone fireplace with two armchairs, a rug and a sleeping cat. A pool table with two players.
-- [ ] **10. Make it feel alive.** The fire flickers, one player lines up a shot, someone sips, the barkeeper wipes the bar, heads turn. Outside, the float bobs and the saw moves. Everyone holds still with reduced motion.
-  *Check:* frame rate on a phone. Share the shapes, keep each person to 700 triangles or fewer, and don't move anyone who is off screen.
-- [ ] **11. Hook things up.** Crop cards say who loves a crop, so make those names tappable. Do the same for birthdays on the Today board. Gifts on a villager's card should fly to that crop, fish or gem if we have it. Searching a villager flies to the person who knows them.
-- [ ] **12. Your save.** Show hearts, and whether you've talked to them and given gifts this week. When a villager has a birthday today or tomorrow, the person who knows them has a small cake.
+- [ ] **7. Pick a spot for the tavern.** Put a plain box where it could go, with a path to it. Suggest two places.
+  *Check:* wait for a choice before building anything.
+- [ ] **8. The outside.** Our own small tavern, in the style of the barns and the hall, with a sign and warm windows.
+- [ ] **9. The room and the bar.** Step inside, the way `hall.js` does it. Wooden walls, lamps, shelves of bottles, barrels, the barkeeper, and the regular on a stool.
+  *Check:* get the room approved before step 10.
+- [ ] **10. The fire and the pool table.** A stone fireplace with two armchairs, a rug and a sleeping cat. A pool table with two players.
+- [ ] **11. Make it feel alive.** The fire flickers, one player lines up a shot, someone sips, the barkeeper wipes the bar. The pack's idle animations do most of it. Start each one at a different moment, so nobody moves in step. Outside, the float bobs and the saw moves. Everyone holds still with reduced motion.
+  *Check:* frame rate on a phone. Each person is about 4,000 triangles, so make each one a single mesh, and don't draw or move anyone who is far away or off screen.
+- [ ] **12. Hook things up.** Crop cards say who loves a crop, so make those names tappable. Do the same for birthdays on the Today board. Gifts on a villager's card should fly to that crop, fish or gem if we have it. Searching a villager flies to the person who knows them.
+- [ ] **13. Your save.** Show hearts, and whether you've talked to them and given gifts this week. When a villager has a birthday today or tomorrow, the person who knows them has a small cake.
   *Check:* compare with the game's own social page and the Today board.
-- [ ] **13. Finish.** Add the tavern to search, and to the bottom bar if it fits on a phone. Update the README and the welcome box, and delete `docs/people`.
+- [ ] **14. Finish.** Add the tavern to search, and to the bottom bar if it fits on a phone. Update the README and the welcome box, credit KayKit in the README, and delete `docs/people`.
 
 | Birthday | Villager | Where | Everything they love |
 |---|---|---|---|
