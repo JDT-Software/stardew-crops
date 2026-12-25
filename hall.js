@@ -64,9 +64,9 @@ API.start=kit=>{
     return b.items.filter(q=>!q.given).map(q=>{
       const name=called(q.id),fine=FINE[q.quality]||'',ask=[q.n>1?num(q.n):'',fine].filter(Boolean).join(' '),key=q.id+'/'+q.quality;
       if(q.id==='-1')return`<span class="want"><span class="ask"><span>${num(q.n)}g</span></span>Pay it at the Vault.</span>`;
-      const h=kit.have(q.id,q.quality)||{n:0,all:0,spots:[],sure:true},left=Math.max(0,h.n-(used[key]||0)),ok=left>=q.n&&h.sure;used[key]=(used[key]||0)+q.n; // two slots for the same thing need twice as many
-      const at=kit.place(q.id,name),hint=at&&at.what||kit.hints[q.id]||'',rest=!h.sure&&h.n?`You have ${num(h.n)}. Load your save again to check the quality.`:ok?`You have ${q.n>1?'enough':'it'}:`:left?`You have ${num(left)} of ${num(q.n)}${left<h.n?' left over':''}:`:h.all&&!h.n?`You have ${num(h.all)}, but none are ${fine}.`:used[key]>q.n&&h.n?'You have none to spare.':hint?hint+'.':'You don’t have it yet.';
-      const inside=left?`<span class="in">${h.spots.slice(0,3).map(s=>`<button data-chest="${s.chest}"><i style="background:${esc(s.color)}"></i>${esc(s.name)}${s.n>1?' ×'+num(s.n):''}</button>`).join('')}</span>`:'';
+      const h=kit.have(q.id,q.quality)||{n:0,spots:[],sure:true},left=Math.max(0,h.n-(used[key]||0)),ok=left>=q.n&&h.sure;used[key]=(used[key]||0)+q.n; // two slots for the same thing need twice as many
+      const at=kit.place(q.id,name),hint=at&&at.what||kit.hints[q.id]||'',rest=!h.sure&&h.n?`Load your save again to check for ${fine} ones.`:ok?`You have ${q.n>1?'enough':'it'}:`:left?`You have ${num(left)} of ${num(q.n)}${left<h.n?' left over':''}:`:used[key]>q.n&&h.n?'You have none to spare.':hint?hint+'.':'You don’t have it yet.';
+      const inside=left&&h.sure?`<span class="in">${h.spots.slice(0,3).map(s=>`<button data-chest="${s.chest}"><i style="background:${esc(s.color)}"></i>${esc(s.name)}${s.n>1?' ×'+num(s.n):''}</button>`).join('')}</span>`:'';
       const line=`<span>${esc(name)}</span><em>${ask}${at?' ›':''}</em>`;
       return`<span class="want${ok?' got':''}">${at?`<button class="ask" data-see="${esc(q.id)}">${line}</button>`:`<span class="ask">${line}</span>`}${rest}${inside}</span>`;
     });

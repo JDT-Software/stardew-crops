@@ -322,13 +322,13 @@ const tell=()=>W.onview&&W.onview(isOpen,isOpen&&view.chest!=null&&view.chest>=0
 function go(v,keep){if(!keep)back.push(view);view=v;words='';draw();tell();}
 W.open=v=>{back=[];words=v&&v.find||'';problem='';view={tab:view.tab||'now',...v};delete view.find;if(v)back=[{tab:view.tab}];isOpen=true;box.hidden=false;document.body.classList.add('shopping');draw();tell();};
 W.close=()=>{if(!isOpen)return;isOpen=false;box.hidden=true;document.body.classList.remove('shopping');view={tab:view.tab||'now'};tell();};
-// what you have of an item for a bundle, at that quality or better: {n: enough of it, all: any quality, spots: [{chest, name, color, n}], sure: is the quality known}
+// what you have of an item for a bundle, at that quality or better: {n: how many, spots: [{chest, name, color, n}], sure: is the quality known}
 // -4, -5 and -6 stand for any fish, egg or milk
 W.have=(id,quality=0)=>{
-  if(!made)return null;const list=+id<0?Object.values(made.stock).filter(i=>i.cat===+id&&!i.id.includes(':')):made.stock[id]?[made.stock[id]]:[],sure=!quality||!!W.save.graded,at={};let all=0;
-  for(const i of list)for(const [c,n,q] of i.spots){all+=n;const good=quality&&W.save.graded?Object.entries(q||{}).reduce((t,[k,v])=>t+(+k>=quality?v:0),0):n;if(good)at[c]=(at[c]||0)+good;}
+  if(!made)return null;const list=+id<0?Object.values(made.stock).filter(i=>i.cat===+id&&!i.id.includes(':')):made.stock[id]?[made.stock[id]]:[],sure=!quality||!!W.save.graded,at={};
+  for(const i of list)for(const [c,n,q] of i.spots){const good=quality&&W.save.graded?Object.entries(q||{}).reduce((t,[k,v])=>t+(+k>=quality?v:0),0):n;if(good)at[c]=(at[c]||0)+good;}
   const spots=Object.entries(at).map(([c,n])=>({chest:+c,n,name:c<0?'Backpack':W.save.chests[c].name+(W.save.chests[c].name==='Fridge'?'':' chest'),color:c<0?'#a8703a':W.save.chests[c].color||'#b9793c'})).sort((a,b)=>b.n-a.n);
-  return{n:spots.reduce((t,s)=>t+s.n,0),all,spots,sure};
+  return{n:spots.reduce((t,s)=>t+s.n,0),spots,sure};
 };
 W.ITEM=ITEM;W.HINT=HINT;
 W.isOpen=()=>isOpen;W.isToday=()=>isOpen&&!!view.today; // Workshop.open({today:true}) shows the Today board
