@@ -183,8 +183,8 @@ button[aria-pressed=true]{background:#ffd54f}
 <script src="workshop.js?v=13"></script>
 <script src="today.js?v=4"></script>
 <script src="villagers.js?v=2"></script>
-<script src="people.js?v=4"></script>
-<script src="folk.js?v=2"></script>
+<script src="people.js?v=5"></script>
+<script src="folk.js?v=3"></script>
 <script src="scenery-data.js?v=4"></script>
 <script src="fish-data.js?v=2"></script>
 <script src="fishing.js?v=4"></script>
@@ -1267,6 +1267,7 @@ function standAt(o,person,k,at,floor=0.02){ // a plain box around them is what y
   o.at=v=>person.bones.head.getWorldPosition(v).setY(v.y+(1.2+(o.hat||0))*k);
 }
 const wear=(bone,name)=>{const m=new THREE.Mesh(piece(name,'GEAR'),carvedPaint);bone.add(m);return m;};
+const arrive=()=>People.load().then(()=>{hire();Folk.arrive({THREE,scene,standAt,wear,landY,LAKE,HALL,out,G,shade:()=>{renderer.shadowMap.needsUpdate=true;}});}).catch(()=>{});
 let smithy=null; // the smith, once the people have loaded
 const HIT=17.3,UP=11; // frames of the chop: the hammer flat on the bar, and held high
 function hire(){
@@ -1725,7 +1726,7 @@ const ready=gltf=>{
   if(hall){const l=solidSign('Community\nCenter',1,{unit:0.075}),[x,z]=out(HALL,0,0.2);Object.assign(l.userData,{hall:true,face:HALL.turn,base:G+10.9,see:()=>tracking&&tracking.l||visiting>1&&visiting<5?0:1});l.position.set(x,G+10.9,z);}
   SEASONS.forEach((s,r)=>{const l=solidSign(s,3+r,{unit:0.088,least:0.5}),[x,z]=out(PLOTS[r],-7.4,7.1);Object.assign(l.userData,{season:r,face:PLOTS[r].turn,base:-0.15,see:()=>tracking&&tracking.l?0:bright[r]});l.position.set(x,-0.15,z);});
   const start=performance.now();
-  let last=start,grown=false,called=false,frames=0,slow=0,before=0;
+  let last=start,grown=false,called=phone,frames=0,slow=0,before=0;
   // if frames come too slowly, draw fewer pixels; if that doesn't help, put it back and leave it
   const steps=[renderer.getPixelRatio(),1.25,1,0.8].filter((v,n,a)=>!n||v<a[0]);let step=0,tuning=true;
   renderer.setAnimationLoop(t=>{
@@ -1742,7 +1743,7 @@ const ready=gltf=>{
     const move=!still.matches;
     const k=move?Math.min(1,Math.max(0,(t-start)/1200)):1,e=1-Math.pow(1-k,3);
     if(!grown){for(const b of bars){const s=Math.max(0.001,e);b.g.scale.y=s;b.g.position.y=0.3*(1-s);}renderer.shadowMap.needsUpdate=true;if(k===1)grown=true;}
-    if(!called&&grown&&!tuning&&t-start>3000){called=true;People.load().then(()=>{hire();Folk.arrive({THREE,scene,standAt,wear,landY,LAKE,G,shade:()=>{renderer.shadowMap.needsUpdate=true;}});}).catch(()=>{});} // the people come last, so the farm is never slower to appear. Without them it still works
+    if(!called&&grown&&!tuning&&t-start>3000){called=true;arrive();} // on a computer the people come last, so the farm is never slower to appear. Without them it still works
     beamPaint.forEach((m,r)=>m.opacity=(0.35+0.65*bright[r])*(move?0.9+0.1*Math.sin(t/900+r*2):1)); // a slow, gentle pulse
     for(const c of crops){const h=H(DATA[c.r][c.i][1]);let up=0,turn=0;
       if(c.start){
@@ -2188,7 +2189,7 @@ function size(){renderer.setSize(innerWidth,innerHeight,false);canvas.style.widt
   camera.fov=Math.max(46,Math.min(74,2*Math.atan(0.32/camera.aspect)*180/Math.PI));lens();foot=(bar.offsetHeight||44)+30;if(indoors()){if(Fishing.isOpen())Fishing.refresh();measure();if(!tracking)nav('home');}if(!size.done){frame();size.done=1;}}
 addEventListener('resize',size);size();highlight(-1);
 Workshop.onsave=s=>{stock(s);mend(s);Fishing.fromSave();if(Mines.isOpen())Mines.refresh();if(Hall.isOpen())Hall.refresh();};Workshop.onview=shopView;Workshop.away=indoors;stock(Workshop.save);mend(Workshop.save);
-if(window.FARM)new GLTFLoader().parse(Uint8Array.from(atob(window.FARM),c=>c.charCodeAt(0)).buffer,'',ready,failed);else failed();
+if(window.FARM)new GLTFLoader().parse(Uint8Array.from(atob(window.FARM),c=>c.charCodeAt(0)).buffer,'',g=>{if(phone)Promise.race([arrive(),new Promise(ok=>setTimeout(ok,6000))]).then(()=>ready(g));else ready(g);},failed);else failed(); // a phone shows the map with everyone already on it, but never waits longer than this
 </script>
 </body>
 </html>

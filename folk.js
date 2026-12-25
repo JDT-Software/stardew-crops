@@ -74,8 +74,52 @@ function farmhand(){ // forks hay off a stack
   const step=t=>{const c=t%5,f=Math.min(LONG-0.001,c*0.8);pose(f,'X',f>=LONG-0.01?Math.sin((c-2)*2)*0.03:0);const on=f>0.6?Math.max(0,Math.min(1,(4.9-c)*4)):0;load.visible=on>0;load.scale.setScalar(Math.max(0.01,on));}; // in, and out again with a forkful
   step(3);near(p.g.position,70,step);
 }
+const reach=(p,b=['upperarmr','lowerarmr','wristr','handr'])=>{p.play('2H_Ranged_Aiming');p.mixer.setTime(0.8);const q=b.map(n=>p.bones[n].quaternion.clone());return()=>b.forEach((n,i)=>p.bones[n].quaternion.copy(q[i]));}; // one arm held out in front, to go with another animation
+function level(bone,name,turn){ // something held upright however the hand turns. Tip it forward with the first number, sideways with the second
+  const g=new k.THREE.Group(),q=new k.THREE.Quaternion(),e=new k.THREE.Euler(0,0,0,'YXZ'),r=new k.THREE.Quaternion();bone.add(g);k.wear(g,name);
+  return Object.assign(g,{hold(tip=0,side=0,spin=0){bone.getWorldQuaternion(q).invert();g.quaternion.copy(q).multiply(r.setFromEuler(e.set(tip,turn+spin,side)));}});
+}
+function carrier(){ // reads the address on a letter, then looks up at the door
+  const {scene,HALL}=k,p=People.make({body:'Knight',head:'Mage',skin:'#b67850',hair:'#3a2620',top:'#3f63a3',trim:'#e9d9b8',belt:'#6b4024',pants:'#33415f',pin:'#d9553f'}),B=p.bones,size=1.35;
+  const [x,z]=k.out(HALL,-6.6,4.9),y=k.landY(x,z),turn=0.15;
+  k.standAt({name:'The letter carrier',line:'Letter for Mayor Lewis! Penny teaches at the museum, and Harvey runs the clinic.',knows:['Lewis','Penny','Harvey'],turn:0.02,tilt:0.18,far:6.8,spot:V(x+0.2,y+1.7,z),hat:0.1},p,size,[x,y,z]);
+  p.g.rotation.y=turn;scene.add(p.g);k.wear(B.head,'postcap');k.wear(B.chest,'satchel');
+  const arm=reach(p),post=level(B.handslotr,'letter',turn);p.play('Idle');const pose=extra(p,B.head);
+  const step=t=>{const c=t%9,up=smooth(Math.max(0,Math.min(1,(c-5)*2,(8.6-c)*2)));pose(t*0.8%1.06,'X',0.24*(1-up)-0.08*up);arm();B.upperarmr.rotateX(up*0.25);p.g.updateMatrixWorld(true);post.hold(-0.5+up*0.2,Math.sin(t*2.1)*0.04);};
+  step(0);near(p.g.position,70,step);
+}
+function friend(){ // on the bench by the door with something hot to drink
+  const {scene,HALL}=k,p=People.make({body:'Mage',head:'Knight',skin:'#8a5638',hair:'#cfc8bd',top:'#8c3b5e',trim:'#f3ead6',belt:'#6b4a33',book:'#6b4a33',pants:'#4b5f86',boots:'#5a3a26',tie:'#f3ead6'}),B=p.bones,size=1.35;
+  const [x,z]=k.out(HALL,4.3,5.6),y=k.landY(x,z),turn=HALL.turn+0.1,arm=reach(p);p.play('Sit_Chair_Idle');p.mixer.setTime(0);p.g.updateMatrixWorld(true);
+  const seat=B.hips.getWorldPosition(V()).y-0.2;
+  k.standAt({name:'The friend on the bench',line:'George is mostly at home, watching TV. Jodi and Kent live on Willow Lane.',knows:['George','Jodi','Kent'],turn:turn+0.3,tilt:0.18,far:6.8,spot:V(x+0.1,y+1.6,z),hat:0.15},p,size,[x,y,z]);
+  p.g.rotation.y=turn;scene.add(p.g);k.wear(B.head,'beanie');const b=k.wear(p.g,'bench');b.castShadow=true;b.scale.y=seat/0.4;b.position.set(0.55,0,0.06);
+  const cup=level(B.handslotr,'mug',turn);
+  const step=t=>{const c=t%8,sip=smooth(Math.max(0,Math.min(1,(c-4.5)*1.6,(7.2-c)*1.6)));p.mixer.setTime(t*0.7%3.6);arm();B.lowerarmr.rotateX(-sip*0.5);B.upperarmr.rotateX(-sip*0.22);p.g.updateMatrixWorld(true);cup.hold(-sip*0.45);};
+  step(0);near(p.g.position,70,step);
+}
+function gardener(){ // waters a patch of flowers beside the spring crops
+  const {THREE,scene,G}=k,p=People.make({body:'Barbarian',head:'Rogue',skin:'#e8b592',hair:'#7a3324',top:'#7fae5a',trim:'#f1e6c8',belt:'#8a5a36',pants:'#7a6a9a',boots:'#4f6a4a'}),B=p.bones,size=1.35;
+  const x=9.2,z=-20.6,y=k.landY(x,z),turn=0.5;
+  k.standAt({name:'The gardener',line:'Evelyn tends the flowers in town. Caroline has a sunroom at home.',knows:['Evelyn','Caroline'],turn:0.95,tilt:0.2,far:6.8,spot:V(x+0.5,y+1.6,z+0.6),hat:0.1},p,size,[x,y,z]);
+  p.g.rotation.y=turn;scene.add(p.g);k.wear(B.head,'kerchief');const bed=k.wear(p.g,'patch');bed.castShadow=true;bed.position.set(-0.3,0,1.75);
+  const arm=reach(p),can=level(B.handslotr,'can',turn);p.play('Idle');
+  const drops=new THREE.InstancedMesh(new THREE.BoxGeometry(0.035,0.09,0.035),new THREE.MeshBasicMaterial({color:'#bfe6f7'}),14),d=new THREE.Object3D(),from=V();drops.frustumCulled=false;scene.add(drops);
+  const step=t=>{const c=t%8,pour=smooth(Math.max(0,Math.min(1,(c-0.6)*1.5,(5.8-c)*1.5))),sway=Math.sin(t*1.1)*0.22;p.mixer.setTime(t*0.8%1.06);arm();B.upperarmr.rotateX(-pour*0.12);p.g.updateMatrixWorld(true);can.hold(0.12+pour*0.42,0,sway);can.updateWorldMatrix(false,true);
+    can.localToWorld(from.set(0,-0.08,0.64));for(let n=0;n<14;n++){const a=(t*1.5+n/14)%1,wet=pour>0.95&&a<0.98;d.position.set(from.x+Math.sin(turn+sway)*a*0.45+Math.sin(n*2.4)*0.09*(1+a),Math.max(y+0.12,from.y-a*a*1.5),from.z+Math.cos(turn+sway)*a*0.45+Math.cos(n*2.4)*0.09*(1+a));d.scale.setScalar(wet?1:0.001);d.updateMatrix();drops.setMatrixAt(n,d.matrix);}drops.instanceMatrix.needsUpdate=true;};
+  step(0);near(p.g.position,70,step);
+}
+function seller(){ // stands by the seed cart and calls people over
+  const {scene}=k,p=People.make({body:'Rogue',head:'Barbarian',skin:'#c98f66',hair:'#2c211d',top:'#7a5aa6',collar:'#f2c230',belt:'#4a2f20',straps:'#5a3a26',pants:'#4a4238',boots:'#7a4a2b',gloves:'#c98f66'}),B=p.bones,size=1.35;
+  const x=-14.6,z=8.4,y=k.landY(x,z),turn=1.05;
+  k.standAt({name:'The seed seller',line:'Pierre sells seeds at his store in town. Haley loves a sunflower.',knows:['Pierre','Haley'],turn:1.2,tilt:0.2,far:8,spot:V(x-0.5,y+1.8,z-0.6),hat:0.2},p,size,[x,y,z]);
+  p.g.rotation.y=turn;scene.add(p.g);k.wear(B.head,'sprig');const c=k.wear(scene,'cart');c.castShadow=true;c.receiveShadow=true;const [cx,cz]=[x-1.6,z-1.9];c.position.set(cx,k.landY(cx,cz),cz);c.rotation.y=turn+0.1;c.scale.setScalar(1.25);
+  const wave=p.clip('Cheer'),idle=p.clip('Idle'),LONG=wave.getClip().duration;idle.play();wave.play();
+  const step=t=>{const c=t%10,on=c<LONG?Math.min(1,c*5,(LONG-c)*5):0;idle.time=t%idle.getClip().duration;wave.time=Math.min(c,LONG-0.001);idle.setEffectiveWeight(1-on);wave.setEffectiveWeight(on);p.mixer.update(0);};
+  step(5);near(p.g.position,70,step);
+}
 window.Folk={
-  arrive(kit){k=kit;fisher();collector();miner();carpenter();farmhand();kit.shade();},
+  arrive(kit){k=kit;fisher();collector();miner();carpenter();farmhand();carrier();friend();gardener();seller();kit.shade();},
   step(t,camera,still){if(!still)for(const b of busy)if(camera.position.distanceTo(b.at)<b.far)b.step(t/1000);}
 };
 })();

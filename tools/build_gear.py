@@ -61,5 +61,43 @@ def stack(): return [(P(turned([(0,0),(.8,0),(.86,.2),(.72,.62),(.42,1.0),(0,1.1
 def straw(): # a wide straw hat with a red band
     weave=lambda x,y,z:'e6c878' if round(math.hypot(x,y)*14+z*14)%2 else 'd9b862'
     return [(P(turned([(0,1.07),(.33,1.04),(.52,.93),(.57,.66),(0,.68)],14)),weave),(P(turned([(.572,.66),(.6,.67),(.585,.78),(.565,.78),(.572,.66)],14)),'b5342f'),(P(turned([(.55,.69),(.82,.58),(.86,.63),(.84,.65),(.56,.73),(.55,.69)],14)),weave)]
-G={'helmet':helmet(),'lantern':lantern(),'glow':glow(),'cap':cap(),'saw':saw(),'trestle':trestle(),'fork':fork(),'forkful':forkful(),'stack':stack(),'straw':straw(),'goggles':goggles(),'hammer':hammer(),'rod':rod(),'bobber':bobber(),'sunhat':sunhat(),'pail':pail(),'shell':[conch((0,0,.06),(82,0,0))],'shell2':[conch((0,0,.06),(82,0,60),'f3e2c4','d9b98c')]}
+def postcap(): # a round cap with a shiny peak and a badge
+    return [(P(turned([(0,1.02),(.4,1.02),(.62,.92),(.6,.84),(.545,.78),(.55,.62),(0,.66)],14)),'34507f'),(P(turned([(.552,.62),(.57,.62),(.57,.74),(.55,.74),(.552,.62)],14)),'e0a23a'),
+        (P('box(.66,.36,.045)',(0,-.6,.63),[(18,0,0)]),'22324f'),(P(turned([(0,0),(.08,0),(.08,.04),(0,.05)],6),(0,-.565,.82),[(80,0,0)]),'f0c75a')]
+def satchel(): # hangs at the hip on a strap across the chest. Measured from the chest bone
+    return [(P('box(.2,.5,.42)',(.52,-.02,-.42),[(0,-6,0)]),'8a5230'),(P('box(.225,.54,.2)',(.525,-.02,-.29),[(0,-6,0)]),'a4673c'),(P('box(.03,.08,.08)',(.65,-.02,-.36),[(0,-6,0)]),'e0b24a')]+\
+        [(P('box(.03,.3,.22)',(.46+.04*i,-.04+.07*i,-.12+.02*i),[(8-12*i,0,0)]),c) for i,c in enumerate(('f6efdc','e9d9b8'))]
+def letter(): return [(P('box(.44,.02,.3)',(0,0,.1)),'f8f1de'),(P('box(.4,.012,.012)',(0,-.014,.13),[(0,24,0)]),'cbb98f'),(P('box(.4,.012,.012)',(0,-.014,.13),[(0,-24,0)]),'cbb98f'),(P(turned([(0,0),(.045,0),(.04,.02),(0,.022)],7),(0,-.01,.11),[(90,0,0)]),'c2392f')]
+def beanie(): # a knitted hat with a bobble
+    rib=lambda x,y,z:('d9a02e' if round(math.degrees(math.atan2(y,x))/22.5)%2 else 'e6b445')
+    return [(P(turned([(0,1.22),(.32,1.18),(.54,1.02),(.62,.68),(0,.7)],16)),rib),(P(turned([(.58,.56),(.655,.58),(.655,.74),(.6,.76),(.58,.56)],16)),'f4efe2'),(P('icosphere(.14,subdiv=1)',(0,0,1.31)),'f4efe2')]
+def mug(): return [(P(turned([(0,-.02),(.11,-.02),(.125,.2),(.1,.2),(.09,.15),(0,.15)],9)),'c2553f'),(P(turned([(0,.15),(.095,.15),(0,.156)],9)),'4a2a18'),(P('torus(.07,.02,segs=8,rings=4) | rot(90,0,0)',(.15,0,.09)),'c2553f')]
+def bench(): # the seat is at .4
+    p=[(P('box(2.5,.2,.07)',(0,y,.365),[(0,0,r)]),c) for y,r,c in((-.3,.4,'b67f45'),(-.06,-.3,'a8713a'),(.18,.3,'b67f45'))]+[(P('box(2.5,.06,.18)',(0,.36+.05*i,.66+.24*i),[(-10,0,0)]),c) for i,c in enumerate(('a8713a','b67f45'))]
+    for s in(-1,1):p+=[(P('box(.12,.1,.36)',(s*1.02,-.32,.17)),'6b4024'),(P('box(.12,.1,1.02)',(s*1.02,.36,.5),[(-6,0,0)]),'6b4024'),(P('box(.13,.78,.08)',(s*1.02,-.02,.3)),'6b4024'),(P('box(.14,.72,.06)',(s*1.16,-.04,.62)),'7a4a2b'),(P('box(.09,.09,.3)',(s*1.16,-.32,.47)),'6b4024')]
+    return p
+def kerchief(): # a scarf tied at the back, with spots
+    return [(P(turned([(0,1.05),(.3,1.02),(.49,.88),(.585,.64),(.575,.56),(0,.62)],16)),lambda x,y,z:'fff3d0' if noise(round(x*5),round(y*5),round(z*6))>.84 else 'e8b73a'),(P(turned([(0,0),(.12,.05),(.1,.2),(0,.24)],7),(.03,.6,.5),[(-60,0,24)]),'e8b73a'),(P(turned([(0,0),(.12,.05),(.1,.2),(0,.24)],7),(-.03,.6,.5),[(-60,0,-24)]),'d9a52c')]
+def can(): # held by the handle on top, which is the origin, with the spout to the front
+    return [(P(turned([(0,-.52),(.2,-.52),(.21,-.16),(.17,-.13),(0,-.13)],10)),'6fa3b8'),(P(turned([(.205,-.4),(.222,-.4),(.222,-.34),(.205,-.34),(.205,-.4)],10)),'dfe9ee'),
+        (P(turned([(0,0),(.055,0),(.035,.52),(0,.52)],6),(0,-.17,-.42),[(52,0,0)]),'5d8fa3'),(P(turned([(0,0),(.04,0),(.1,.09),(0,.1)],8),(0,-.56,-.115),[(52,0,0)]),'dfe9ee'),(P('torus(.14,.024,segs=10,rings=4) | rot(0,90,0)',(0,.02,-.1)),'dfe9ee')]
+def patch(): # a few flowers in dug earth
+    p=[(P(turned([(0,0),(.85,0),(.7,.08),(0,.11)],11)),'6b4024')]
+    for i,(x,y,h) in enumerate(((-.4,-.2,.5),(0,-.34,.42),(.38,-.12,.55),(-.16,.2,.6),(.26,.3,.5),(-.52,.22,.4))):
+        c=('e8637a','f2c230','f6f0e0')[i%3];p+=[(P(turned([(0,0),(.022,0),(.018,h),(0,h)],5),(x,y,.06)),'4f8a3a'),(P(turned([(0,0),(.13,.03),(.15,.09),(.05,.07),(0,.07)],7),(x,y,h+.04)),c),(P(turned([(0,0),(.05,.01),(0,.06)],6),(x,y,h+.1)),'e0a02a' if i%3!=1 else '8a5230'),
+            (P(turned([(0,0),(.07,.09),(0,.24)],4),(x+.04,y,.1),[(0,48,i*60)]),'5f9e44')]
+    return p
+def sprig(): # a green felt hat with a seedling growing out of the band
+    return [(P(turned([(0,1.16),(.22,1.12),(.44,.96),(.57,.64),(0,.66)],13)),'4f8a5a'),(P(turned([(.56,.62),(.76,.6),(.8,.67),(.57,.7),(.56,.62)],13)),'437a4e'),(P(turned([(.575,.67),(.595,.68),(.55,.79),(.535,.78),(.575,.67)],13)),'7a4a2b'),
+        (P(turned([(0,0),(.018,0),(.014,.3),(0,.3)],5),(.5,-.2,.76),[(0,16,0)]),'8cc86a'),(P(turned([(0,0),(.07,.08),(0,.22)],4),(.58,-.2,1.02),[(0,60,0)]),'8cc86a'),(P(turned([(0,0),(.07,.08),(0,.22)],4),(.58,-.2,1.02),[(0,-50,0)]),'a4d880')]
+def cart(): # a market cart, open to the front, with an awning, sacks of seed and packets
+    p=[(P('box(2.5,1.1,.1)',(0,0,.72)),'a8713a'),(P('box(2.5,.07,.26)',(0,-.55,.84)),'b67f45'),(P('box(2.5,.07,.36)',(0,.55,.89)),'8a5a2f')]+[(P('box(.07,1.1,.26)',(s*1.24,0,.84)),'8a5a2f') for s in(-1,1)]
+    for s in(-1,1):
+        p+=[(P('torus(.42,.06,segs=14,rings=5) | rot(90,0,0)',(s*.62,-.68,.46)),'5d3a1e'),(P(turned([(0,-.08),(.1,-.08),(.1,.08),(0,.08)],8),(s*.62,-.68,.46),[(90,0,0)]),'c9a24a')]+[(P('box(.05,.05,.78)',(s*.62,-.68,.46),[(0,a,0)]),'8a5230') for a in(0,60,120)]
+        p+=[(P('box(.08,.08,1.7)',(s*1.18,y,1.5)),'6b4024') for y in(-.48,.48)]+[(P('box(.09,.09,.5)',(s*1.1,.45,.34)),'6b4024')]
+    for i in range(6):p.append((P('box(.46,1.5,.05)',(-1.15+.46*i,0,2.42),[(13,0,0)]),'d9553f' if i%2 else 'f6ecd2'));p.append((P('box(.46,.04,.17)',(-1.15+.46*i,-.73,2.17)),'d9553f' if i%2 else 'f6ecd2'))
+    for i,(x,c,t) in enumerate(((-.9,'d9c79a','8cb04a'),(-.32,'cdb584','e0a23a'),(.27,'d9c79a','7a3a2a'))):p+=[(P(turned([(0,0),(.24,0),(.27,.16),(.21,.36),(.25,.42),(0,.38)],9),(x,.18,.78)),c),(P(turned([(0,0),(.2,0),(0,.09)],8),(x,.18,1.15)),t)]
+    for i in range(6):c=('e8637a','f2c230','7ab85a','6d8fd0','e0893a','b05ab0')[i];p+=[(P('box(.2,.035,.29)',(-.95+.27*i,-.36,.92),[(-14,0,0)]),'f8f1de'),(P('box(.13,.02,.13)',(-.95+.27*i,-.388,.93),[(-14,0,0)]),c)]
+    return p+[(P('box(.62,.5,.3)',(.88,.12,.92)),'8a5a2f')]+[(P('icosphere(.12,subdiv=1)',(.72+.17*(i%3),.02+.2*(i//3),1.12)),('d9553f','e08a2e','d9553f')[i%3]) for i in range(6)]
+G={'postcap':postcap(),'satchel':satchel(),'letter':letter(),'beanie':beanie(),'mug':mug(),'bench':bench(),'kerchief':kerchief(),'can':can(),'patch':patch(),'sprig':sprig(),'cart':cart(),'helmet':helmet(),'lantern':lantern(),'glow':glow(),'cap':cap(),'saw':saw(),'trestle':trestle(),'fork':fork(),'forkful':forkful(),'stack':stack(),'straw':straw(),'goggles':goggles(),'hammer':hammer(),'rod':rod(),'bobber':bobber(),'sunhat':sunhat(),'pail':pail(),'shell':[conch((0,0,.06),(82,0,0))],'shell2':[conch((0,0,.06),(82,0,60),'f3e2c4','d9b98c')]}
 if __name__=='__main__':pack(G,'gear-data.js','GEAR','hats and tools')

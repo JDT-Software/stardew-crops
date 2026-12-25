@@ -169,7 +169,7 @@ Then open <http://localhost:8000>. Three.js loads from a CDN, so you need to be 
 | `villagers.js` | The villagers: what each one loves and where to find them |
 | `people.js` | The people: puts heads, bodies, colours and animations together |
 | `folk.js` | Who is out on the map, what they do and what they say |
-| `people-data.js` | The people's models and animations, packed as text and loaded after the farm. Generated, so don't edit it by hand |
+| `people-data.js` | The people's models and animations, packed as text. A computer loads them after the farm, and a phone along with it. Generated, so don't edit it by hand |
 | `gear-data.js` | What the people wear and hold, packed the same way |
 | `crop-data.js` | The crop models, packed as text. Generated, so don't edit it by hand |
 | `farm-data.js` | The soil beds and columns, packed as text. Generated, so don't edit it by hand |

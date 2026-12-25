@@ -1,4 +1,4 @@
-// The people: any head on any body, in clothes of our own colours. The models are in people-data.js, which is only fetched once the farm is on screen.
+// The people: any head on any body, in clothes of our own colours. The models are in people-data.js, which a computer fetches once the farm is on screen, and a phone straight away.
 // People.load().then(()=>People.make({body:'Mage',head:'Knight',skin:'#dba57c',top:'#2f8a8b'})) gives {g, mesh, bones, play(name)}
 (()=>{
 // a texture is eight columns by four rows of colour ramps, so new clothes only mean painting a few squares again: 'column,row'
@@ -50,7 +50,7 @@ const People=window.People={
   ready:()=>!!raw,
   load(){ // the same promise every time, so it is only fetched once
     if(wait)return wait;const fetched=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src+' did not load'));document.head.appendChild(s);});
-    return wait=Promise.all([fetched('people-data.js?v=3'),fetched('gear-data.js?v=3')]).then(unpack);
+    return wait=Promise.all([fetched('people-data.js?v=4'),fetched('gear-data.js?v=4')]).then(unpack);
   },
   make({body,head=body,...look}){
     const {THREE}=kit,all=PEOPLE.bones.map(([name,,at,turn])=>{const b=new THREE.Bone();b.name=name;b.position.fromArray(at);b.quaternion.fromArray(turn);return b;}),g=new THREE.Group();
@@ -62,4 +62,5 @@ const People=window.People={
     return{g,mesh,mixer,bones:Object.fromEntries(all.map(b=>[b.name,b])),clip:name=>mixer.clipAction(clip(name)),play(name){mixer.stopAllAction();return mixer.clipAction(clip(name)).play();}};
   }
 };
+if(matchMedia('(pointer: coarse)').matches)People.load().catch(()=>{}); // on a phone they are there from the first picture
 })();
