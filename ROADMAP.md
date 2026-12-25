@@ -86,7 +86,7 @@ A small one, and a good way to try out the steps above. Everything else on the m
   *Check:* the same four days again, plus a rainy one.
 - [x] **4. The panel.** Show the list in the same style as Crafting. With no save, show "Plug in your save" like Crafting does.
   *Check:* both screen sizes, with and without a save.
-- [ ] **5. The board itself.** Sculpt a wooden notice board with pinned papers and stand it by `SHOP`. Tapping it opens the panel.
+- [x] **5. The board itself.** Sculpt a wooden notice board with pinned papers and stand it by `SHOP`. Tapping it opens the panel.
   *Check:* it doesn't block the shed, the chests or the path.
 - [ ] **6. Make the lines tappable.** A crop, fish or chest should fly you there. The search code already does this (`land`, `swim` and `dig`), so move those out and share them. Add "Today" to search.
   *Check:* tap one of each kind.
