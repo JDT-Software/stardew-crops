@@ -170,13 +170,13 @@ Then open <http://localhost:8000>. Three.js loads from a CDN, so you need to be 
 | `fishing.js` | The underwater world: every fish's facts, the scene and its panel |
 | `mines.js` | The mines: every monster, ore and chest by floor, the scene and the lift |
 | `fish-data.js` | The fish models, packed as text. Generated, so don't edit it by hand |
-| `scenery-data.js` | The fences, gates, lampposts, path bricks, flowers and notice board, packed as text. Generated, so don't edit it by hand |
+| `scenery-data.js` | The fences, gates, lampposts, path bricks, flowers, notice board and Community Center, packed as text. Generated, so don't edit it by hand |
 | `helper/` | The program that watches your saves and serves the page (.NET) |
 | `helper.Tests/` | Tests for the helper. Run them with `dotnet test helper.Tests` |
 | `tools/build_crops.py` | Sculpts the crops with [Sculta](https://github.com/wrong-nebula/sculta) and writes `crop-data.js` |
 | `tools/build_model.py` | Sculpts the soil beds and columns and writes `farm-data.js` |
 | `tools/build_fish.py` | Sculpts the fish with Sculta and writes `fish-data.js` |
-| `tools/build_scenery.py` | Sculpts the fences, gates, lampposts, path bricks, flowers and notice board with Sculta and writes `scenery-data.js` |
+| `tools/build_scenery.py` | Sculpts the fences, gates, lampposts, path bricks, flowers, notice board and Community Center with Sculta and writes `scenery-data.js` |
 | `tools/pack.py` | Shared by the scripts above: runs Sculta and packs the result |
 
 Good places to start tinkering in `index.html`:

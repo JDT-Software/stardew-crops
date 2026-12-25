@@ -172,7 +172,7 @@ button[aria-pressed=true]{background:#ffd54f}
 <script src="crop-data.js?v=1"></script>
 <script src="workshop.js?v=10"></script>
 <script src="today.js?v=4"></script>
-<script src="scenery-data.js?v=3"></script>
+<script src="scenery-data.js?v=4"></script>
 <script src="fish-data.js?v=2"></script>
 <script src="fishing.js?v=4"></script>
 <script src="mines.js?v=4"></script>
@@ -375,6 +375,7 @@ const pens=[-1,1].flatMap((side,s)=>YARDS[s].map((o,tier)=>({side,tier,...o})));
 const POND={r:3.1};[POND.x,POND.z]=out(pens[4],2.6,0);
 const LAKE={x:4,z:-42,w:10,d:5.6}; // the way down to the fish
 const PIT={x:-17,z:-41,turn:0.34}; // the way into the mountain
+const HALL={x:24,z:-38,turn:-0.28}; // the Community Center, right of the lake
 const within=(o,x,z,w,d)=>{const [a,b]=into(o,x,z);return Math.abs(a)<w&&Math.abs(b)<d;};
 // models sculpted with Sculta and packed by tools/pack.py: SCENERY is the fences, gates, lampposts and bricks, CROPS is the crops
 const opened={},cut_={};
@@ -433,6 +434,9 @@ const LANES=[
   [0.8,[-17,-11.6],[-21,-17],[-20.5,-24.5],[-15,-29],[-6,-30.4],[1.6,-32.4],[4,-36.2]],
   [0.8,[-14.6,-29.2],[-16.2,-31.6],[-15.9,-35]]];
 const lanes=LANES.map(([wide,...pts])=>{const c=new THREE.CatmullRomCurve3(pts.map(([x,z])=>new THREE.Vector3(x,0,z)));return{wide,pts:c.getSpacedPoints(Math.ceil(c.getLength()/0.75))};});
+// the path to the hall is kept apart from the others: everything is set out as if it and the hall were not there, then whatever stands in the way is left out
+const hallLane=(()=>{const c=new THREE.CatmullRomCurve3([[2.7,-33.6],[7.5,-32.2],[13.5,-31],[19,-30.4],[22.3,-32.3]].map(([x,z])=>new THREE.Vector3(x,0,z)));return{wide:0.85,pts:c.getSpacedPoints(Math.ceil(c.getLength()/0.75))};})();
+const forHall=(x,z,pad=0)=>within(HALL,x,z,6.4+pad,5.6+pad)||hallLane.pts.some(p=>Math.hypot(x-p.x,z-p.z)<hallLane.wide+0.1+pad);
 const onLane=(x,z,pad=0)=>lanes.some(l=>l.pts.some(p=>Math.hypot(x-p.x,z-p.z)<l.wide+pad));
 const clear=(x,z,pad)=>PLOTS.some(o=>within(o,x,z,FIELD.w+0.4+pad,FIELD.d+0.4+pad))||onLane(x,z,0.15+pad)||within(SHOP,x,z,5.6+pad,5.4+pad)||pens.some(p=>{const [a,b]=into(p,x,z);return Math.abs(a-p.side*11)<4.6+pad&&Math.abs(b)<4+pad;})||Math.hypot(x-POND.x,z-POND.z)<POND.r+0.6+pad||Math.hypot((x-LAKE.x)/(LAKE.w+1+pad),(z-LAKE.z)/(LAKE.d+1+pad))<1||Math.hypot(x-PIT.x,z-PIT.z)<8.2+pad;
 const inPen=(x,z,pad)=>pens.some(p=>within(p,x,z,PEN.w+pad,PEN.d+pad));
@@ -441,7 +445,7 @@ const wooded=(x,z)=>!clear(x,z,2.6)&&!inPen(x,z,3)&&Math.hypot(x/50,z/34)>1;
 { // the lanes themselves: sandy earth, paved with bricks laid end to end, with grass growing in from the sides
   const pos=[],col=[],bricks=[],taken={},fringe={tuftA:[],tuftB:[]},ACROSS=[-1,-0.5,0.5,1],LONG=0.6,WIDE=0.285;
   const side=(pts,n)=>{const a=pts[Math.max(0,n-1)],b=pts[Math.min(pts.length-1,n+1)],l=Math.hypot(b.x-a.x,b.z-a.z)||1;return[-(b.z-a.z)/l,(b.x-a.x)/l];};
-  lanes.forEach(({wide,pts},k)=>{
+  [...lanes,hallLane].forEach(({wide,pts},k)=>{
     const rows=pts.map((p,n)=>{const [ax,az]=side(pts,n);
       return ACROSS.map(e=>{const w=wide*e*(Math.abs(e)===1?0.94+rnd()*0.34:1),x=p.x+ax*w,z=p.z+az*w;return[x,landY(x,z)+0.045+k*0.008+(Math.abs(e)===1?0:0.03),z];});});
     for(let n=1;n<rows.length;n++)for(let e=0;e<ACROSS.length-1;e++){
@@ -467,6 +471,7 @@ const wooded=(x,z)=>!clear(x,z,2.6)&&!inPen(x,z,3)&&Math.hypot(x/50,z/34)>1;
     pts.forEach((p,n)=>{const [ax,az]=side(pts,n);
       for(const s of[-1,1]){
         const out_=wide+0.08+rnd()*0.3,x=p.x+ax*s*out_,z=p.z+az*s*out_;
+        const own=k===lanes.length;if(own&&within(HALL,x,z,2.2,6.6))continue;
         if(onLane(x,z,-0.05)||PLOTS.some(o=>within(o,x,z,FIELD.w+0.3,FIELD.d+0.3)))continue;
         for(let j=0;j<4;j++)fringe[j%2?'tuftA':'tuftB'].push([x+(rnd()-0.5)*0.7,landY(x,z)-0.03,z+(rnd()-0.5)*0.7,0.14,0.2+rnd()*0.34,0.14,0.88+rnd()*0.25,rnd()*6,(rnd()-0.5)*0.8]);
       }
@@ -475,7 +480,7 @@ const wooded=(x,z)=>!clear(x,z,2.6)&&!inPen(x,z,3)&&Math.hypot(x/50,z/34)>1;
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();
   const m=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true});m.color=blend.path;const mesh=new THREE.Mesh(g,m);mesh.receiveShadow=true;scene.add(mesh);
   bricks.sort((a,b)=>dice_(a)-dice_(b));setOut(['brick0','brick1','brick0','brick2','brick1','brick3'],bricks,false);
-  for(const k in fringe){const m=many(coneUp(3),fringe[k],k);if(phone)m.count=m.count*0.6|0;}
+  for(const k in fringe){fringe[k]=fringe[k].filter(([x,,z])=>!hallLane.pts.some(p=>Math.hypot(x-p.x,z-p.z)<hallLane.wide));const m=many(coneUp(3),fringe[k],k);if(phone)m.count=m.count*0.6|0;}
 }
 seed=786185126; // keeps the grass, trees and bushes where they have always been
 const tufts={tuftA:[],tuftB:[]},blooms=noFlowers(),stones=[];
@@ -486,9 +491,11 @@ for(let n=0;n<760;n++){
   if(n%5===0){const h=0.45+rnd()*0.3,bed=blooms[FLOWERS[rnd()*3|0]],f=flower(x+0.4,y,z,h,1,rnd()*6);if(!clear(x+0.4,z,0))bed.push(f);}
   if(n%16===0)stones.push([x-0.6,y+0.12,z,0.6+rnd()*0.9,0.5+rnd()*0.4,0.6+rnd()*0.8,0.9+rnd()*0.2,rnd()*6]);
 }
-for(const k in tufts){const m=many(coneUp(3),tufts[k],k);if(phone)m.count=m.count*0.6|0;}
+const spare=list=>list.filter(q=>!forHall(q[0],q[2]));
+for(const k in tufts){const m=many(coneUp(3),spare(tufts[k]),k);if(phone)m.count=m.count*0.6|0;}
+for(const n in blooms)blooms[n]=spare(blooms[n]);
 plant(blooms);
-many(gem(),stones,'#9aa0a6',true);
+many(gem(),spare(stones),'#9aa0a6',true);
 
 // a fence round each season's field, with a gate standing open in the middle of the front
 {
@@ -509,6 +516,7 @@ seed=1478793669;
 // trees
 const fruit=[],trunks=[],leaves={leafA:[],leafB:[],leafC:[],pine:[]},distant={leafA:[],leafB:[],leafC:[]};
 function tree(x,z,k,y){
+  const had=[trunks,fruit,...Object.values(leaves),...Object.values(distant)].map(l=>[l,l.length]);
   const a=(Math.hypot(x,z)>46?distant:leaves)[['leafA','leafB','leafC'][rnd()*3|0]],s=0.9+rnd()*0.2,r=rnd()*6;
   trunks.push([x,y-0.3,z,0.75*k,2.9*k,0.75*k,1,r]);
   a.push([x,y+3.1*k,z,3.1*k,2.7*k,3.1*k,s,r],[x+Math.cos(r)*0.95*k,y+2.6*k,z+Math.sin(r)*0.95*k,2.1*k,1.8*k,2.1*k,s*0.95,r*2],[x-Math.sin(r)*0.5*k,y+4.2*k,z+Math.cos(r)*0.5*k,1.9*k,1.7*k,1.9*k,s*1.07,r*3]);
@@ -516,6 +524,7 @@ function tree(x,z,k,y){
     a.push([x-Math.cos(r)*1.05*k,y+2.75*k,z-Math.sin(r)*0.95*k,1.8*k,1.5*k,1.8*k,s*0.9,r*5],[x+Math.sin(r)*0.9*k,y+3.75*k,z-Math.cos(r)*0.8*k,1.5*k,1.3*k,1.5*k,s*1.12,r*7]);
     if(rnd()<0.4)for(let n=0;n<8;n++){const u=rnd()*6.28,v=rnd()*1.5-0.6;fruit.push([x+Math.cos(u)*1.52*k,y+(3+v)*k,z+Math.sin(u)*1.52*k,0.24*k,0.24*k,0.24*k,0.85+rnd()*0.3]);}
   }
+  if(forHall(x,z,1.7))for(const [l,n] of had)l.length=n;
 }
 const skirt=(n=phone?5:7)=>{ // one tier of a pine: a ragged hem, closed underneath
   const pos=[],ring=Array.from({length:n*2},(_,j)=>{const a=j/(n*2)*Math.PI*2,w=j%2?0.36:0.5;return[Math.cos(a)*w,j%2?0.13:0,Math.sin(a)*w];});
@@ -523,7 +532,7 @@ const skirt=(n=phone?5:7)=>{ // one tier of a pine: a ragged hem, closed underne
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();return g;
 };
 function pine(x,z,k,y){
-  const s=0.85+rnd()*0.3,r=rnd()*6,near=Math.hypot(x,z)<78;if(near)trunks.push([x,y-0.3,z,0.7*k,1.6*k,0.7*k,0.8,r]);
+  const s=0.85+rnd()*0.3,r=rnd()*6,near=Math.hypot(x,z)<78;if(forHall(x,z,1.7))return;if(near)trunks.push([x,y-0.3,z,0.7*k,1.6*k,0.7*k,0.8,r]);
   for(let j=0;j<4;j++)leaves.pine.push([x,y+(0.6+j*1.05)*k,z,(3.1-j*0.72)*k,(1.75+(j===3?0.5:0))*k,(3.1-j*0.72)*k,s*(1+j*0.07),r+j*0.9]);
 }
 for(let n=0;n<190;n++){
@@ -545,7 +554,7 @@ for(let n=0;n<520;n++){
   const bush={leafA:[],leafB:[],leafC:[]};let count=0;
   for(let n=0;n<900&&count<34;n++){
     const x=(rnd()-0.5)*92,z=(rnd()-0.5)*62;if(clear(x,z,0.7)||inPen(x,z,0.9)||kept.some(k=>Math.hypot(x-k[0],z-k[1])<1.6))continue;
-    count++;const k=0.8+rnd()*0.7,s=0.85+rnd()*0.2,look=['leafA','leafB','leafC'][rnd()*3|0];bush[look].push([x,G+0.3*k,z,1.3*k,0.95*k,1.2*k,s,rnd()*6],[x+0.6*k,G+0.22*k,z+0.2,0.9*k,0.7*k,0.9*k,s*0.94,rnd()*6]);
+    count++;const k=0.8+rnd()*0.7,s=0.85+rnd()*0.2,look=['leafA','leafB','leafC'][rnd()*3|0];bush[look].push([x,G+0.3*k,z,1.3*k,0.95*k,1.2*k,s,rnd()*6],[x+0.6*k,G+0.22*k,z+0.2,0.9*k,0.7*k,0.9*k,s*0.94,rnd()*6]);if(forHall(x,z,0.7))bush[look].length-=2;
   }
   for(const k in bush)inWay.push(many(blob(),bush[k],k,!phone));
 }
@@ -634,7 +643,7 @@ function float(t,dt){
   });
   bits.instanceMatrix.needsUpdate=true;
 }
-let titled=0,shown=0,pets_=0,visiting=0; // visiting: -1 at the barns, 1 at the coops, 2 crafting, 3 at the dock, 4 at the mine
+let titled=0,shown=0,pets_=0,visiting=0; // visiting: -1 at the barns, 1 at the coops, 2 crafting, 3 at the dock, 4 at the mine, 5 at the Community Center
 const faders=[],bright=[1,1,1,1],dull=new THREE.Color('#6b5a4c');
 let calm=0,shown_=-1,tick=0;
 function weather(t,dt){
@@ -1103,13 +1112,14 @@ function coopShape(tier){
 const shine=new THREE.MeshBasicMaterial({vertexColors:true}); // windows and lamps, lit from inside
 function raise([parts,glow,top]){const m=clump(parts),g=clump(glow);g.material=shine;g.raycast=()=>{};m.add(g);m.userData.top=top;return m;}
 { // odds and ends in the grass: stumps, fallen logs, mushrooms, ferns, mossy boulders and drifts of flowers
-  const p=[],taken=[],free=(x,z,pad)=>!clear(x,z,pad)&&!inPen(x,z,pad+0.6)&&!facing(x,z)&&!taken.some(([a,b,r])=>Math.hypot(x-a,z-b)<r+pad),find=(pad,wide=100,deep=78)=>{for(let n=0;n<60;n++){const x=(rnd()-0.5)*wide,z=(rnd()-0.5)*deep;if(free(x,z,pad)){taken.push([x,z,pad]);return[x,landY(x,z),z];}}return null;};
+  const p=[],taken=[],set=[],free=(x,z,pad)=>!clear(x,z,pad)&&!inPen(x,z,pad+0.6)&&!facing(x,z)&&!taken.some(([a,b,r])=>Math.hypot(x-a,z-b)<r+pad),find=(pad,wide=100,deep=78)=>{for(let n=0;n<60;n++){const x=(rnd()-0.5)*wide,z=(rnd()-0.5)*deep;if(free(x,z,pad)){taken.push([x,z,pad]);set.push([p.length,forHall(x,z,1)]);return[x,landY(x,z),z];}}return null;};
   const shroom=(x,y,z,k,c)=>p.push([tube(5),'#f3e6cf',x,y+0.1*k,z,0.09*k,0.22*k,0.09*k],[new THREE.ConeGeometry(0.5,1,7),c,x,y+0.25*k,z,0.32*k,0.18*k,0.32*k],[nub(),'#fff6e6',x+0.06*k,y+0.29*k,z+0.05*k,0.05*k,0.03*k,0.05*k]);
   const fern=(x,y,z,k)=>{for(let n=0;n<7;n++){const a=n*0.9+x;p.push(plume(vary('#5f9a48',n+x,0.16),[x,y,z],[x+Math.cos(a)*0.55*k,y+0.22*k,z+Math.sin(a)*0.55*k],0.09*k,0.02,0.32*k,5));}};
   for(let n=0;n<11;n++){const q=find(1);if(!q)continue;const [x,y,z]=q,k=0.8+rnd()*0.5;p.push([rough(new THREE.CylinderGeometry(0.4,0.56,1,9),0.06),vary('#7a5138',n,0.12),x,y+0.24*k,z,k,0.6*k,k,0,n],[tube(9),'#e2b880',x,y+0.545*k,z,0.76*k,0.02,0.76*k],[tube(9),'#c4915a',x,y+0.555*k,z,0.4*k,0.02,0.4*k]);if(n%2)shroom(x+0.6*k,y,z+0.2,0.9,'#d8553f');fern(x-0.6*k,y,z-0.2,0.9);}
   for(let n=0;n<8;n++){const q=find(1.6);if(!q)continue;const [x,y,z]=q,a=rnd()*3,l=2+rnd()*1.2;p.push([tube(8),vary('#7a5138',n+9,0.12),x,y+0.24,z,0.52,l,0.52,1.5708,0,a],[tube(8),'#e2b880',x,y+0.24,z,0.4,l+0.03,0.4,1.5708,0,a],[ball(),'#7fa850',x-Math.sin(a)*0.3,y+0.46,z+Math.cos(a)*0.3,0.5,0.14,0.8,0,-a]);for(let j=0;j<3;j++)shroom(x+Math.cos(a)*(0.45+j*0.16)+(j-1)*0.3,y,z+Math.sin(a)*0.45+(j-1)*0.25,0.7+j*0.15,j%2?'#e0a05a':'#d8553f');}
   for(let n=0;n<13;n++){const q=find(1.3,112,92);if(!q)continue;const [x,y,z]=q,k=0.8+rnd()*0.9;for(const [a,b,w,h] of[[0,0,1.6,1.15],[0.95,0.35,0.95,0.7],[-0.75,0.55,0.75,0.5]])p.push([rough(new THREE.IcosahedronGeometry(0.5,1),0.14),(u,v,w_)=>v>0.27?vary('#86a85c',u*9+w_*7,0.12):vary('#99979a',u*7+v*5+w_*3,0.1),x+a*k,y+h*k*0.26,z+b*k,w*k,h*k,w*k*0.85,0,n+a*5]);fern(x+0.4*k,y,z+1.0*k,1);}
   for(let n=0;n<16;n++){const q=find(0.6);if(q)fern(...q,0.9+rnd()*0.5);}
+  for(let n=set.length;n--;)if(set[n][1])p.splice(set[n][0],(n+1<set.length?set[n+1][0]:Infinity)-set[n][0]); // whatever landed where the hall stands
   const m=clump(p);m.castShadow=!phone;m.receiveShadow=true;scene.add(m);
   const drift=noFlowers();
   for(let n=0;n<(phone?16:30);n++){const q=find(1.1,104,84);if(!q)continue;const k=FLOWERS[n%3];for(let j=0;j<9;j++){const a=j*2.4,d=0.24*Math.sqrt(j)*1.5,x=q[0]+Math.cos(a)*d,z=q[2]+Math.sin(a)*d,h=0.32+rnd()*0.34;if(clear(x,z,0.05))continue;drift[k].push(flower(x,q[1],z,h,0.92+rnd()*0.16,rnd()*6));}}
@@ -1121,7 +1131,7 @@ function raise([parts,glow,top]){const m=clump(parts),g=clump(glow);g.material=s
     lanes.forEach(({wide,pts},k)=>{const every=phone?11:6;for(let n=3+k%3;n<pts.length-2;n+=every){const p=pts[n],a=pts[n-1],b=pts[n+1],l=Math.hypot(b.x-a.x,b.z-a.z)||1,off=(luck()<0.5?-1:1)*(wide+0.6+luck()*0.5);if(p.z<46)clump_(p.x-(b.z-a.z)/l*off,p.z+(b.x-a.x)/l*off,phone?3:4);}});
     [...PLOTS.map(o=>[o,FIELD]),...pens.map(o=>[o,PEN])].forEach(([o,{w,d}],k)=>{for(const s of[-1,1])for(const e of[-1,1])if(!phone||(s*e>0)===!(k%2))clump_(...out(o,s*(w+0.75),e*(d+0.75)),3);});
   }
-  plant(drift);
+  for(const n in drift)drift[n]=spare(drift[n]);plant(drift);
   const crags=[];for(let n=0;n<46;n++){const a=rnd()*6.283,d=70+rnd()*20,x=Math.cos(a)*d,z=Math.sin(a)*d,k=1.6+rnd()*3.4;crags.push([x,landY(x,z)+k*0.2,z,k*1.3,k,k,0.85+rnd()*0.3,rnd()*6]);}many(gem(),crags,'rock');
 }
 const pitParts=[];
@@ -1139,6 +1149,17 @@ const pitParts=[];
   for(let k=0;k<13;k++)p.push([curl(),vary(['#d9793a','#c9c3c4','#8f8a88','#f2b92e'][k%4],k,0.1),3.1+Math.cos(k*2.4)*0.16*Math.sqrt(k),0.14+(k<5?0.2:0),4.6+Math.sin(k*2.4)*0.16*Math.sqrt(k),0.36,0.32,0.34,k,k]);
   p.push(beam('#8a6a48',2.15,0.75,2.0,0.07,1.5,0.07,-0.16,0,-0.2),L('#9aa3b0',[[1.75,1.3,1.86,0.02,0.02],[2.05,1.47,1.86,0.05,0.045],[2.45,1.5,1.86,0.05,0.045],[2.8,1.32,1.86,0.015,0.015]],6,2));pot(p,-2.3,0,2.0,'#ffd86b');vine(p,[[-1.75,0.4],[-1.62,1.3],[-1.8,2.2],[-1.6,3.1],[-1.1,3.5]],1.72);
   const m=raise([p,glow,0]);m.position.set(PIT.x,G,PIT.z);m.rotation.y=PIT.turn;m.castShadow=m.receiveShadow=true;scene.add(m);pitParts.push(m);
+}
+// the Community Center: each room you finish mends its own part of the outside. Without a save it is still run down
+const MENDS={'Crafts Room':'halldoor',Pantry:'hallgarden','Fish Tank':'hallpanes','Boiler Room':'hallchimney','Bulletin Board':'hallwalls',Vault:'hallroof'};
+const hall=window.SCENERY?new THREE.Mesh(piece('hall'),carvedPaint):null,hallLight=hall&&new THREE.Mesh(piece('halllight'),new THREE.MeshBasicMaterial({vertexColors:true}));let hallLook='';
+if(hall){hall.position.set(HALL.x,landY(HALL.x,HALL.z),HALL.z);hall.rotation.y=HALL.turn;hall.castShadow=hall.receiveShadow=true;hall.add(hallLight);scene.add(hall);mend(null);}
+function mend(save){
+  if(!hall)return;
+  const rooms=save&&save.rooms||{},parts=Object.entries(MENDS).map(([room,part])=>part+(rooms[room]&&rooms[room].done>=rooms[room].total?1:0));
+  if(parts.join()===hallLook)return;
+  if(hallLook)hall.geometry.dispose();
+  hallLook=parts.join();hall.geometry=mergeGeometries(['hall',...parts].map(n=>piece(n)));hallLight.visible=parts.includes('hallpanes1');
 }
 const ROOM={cow:1.2,browncow:1.2,ostrich:0.8,goat:0.8,sheep:0.8,pig:0.95,hen:0.35,voidhen:0.35,goldhen:0.35,duck:0.45,dino:0.8,rabbit:0.45}; // personal space
 const buildings=[],yards=[];
@@ -1648,6 +1669,7 @@ const ready=gltf=>{
   {const l=solidSign('Stardew\n3D Wiki',7,{unit:1,fit:27});Object.assign(l.userData,{title:true,base:23.4,see:()=>titled});l.position.set(CENTRE.x,23.4,CENTRE.z);}
   {const l=solidSign('Mines',1,{unit:0.1}),[x,z]=out(PIT,0,1.2);Object.assign(l.userData,{pit:true,face:PIT.turn,base:G+5.2,see:()=>tracking&&tracking.l||visiting===2||visiting===3?0:1});l.position.set(x,G+5.2,z);}
   {const l=solidSign('Fishing',1,{unit:0.1}),z=LAKE.z-LAKE.d-0.4;Object.assign(l.userData,{lake:true,face:0,base:G+0.9,see:()=>tracking&&tracking.l||visiting>1?0:1});l.position.set(LAKE.x,G+0.9,z);}
+  if(hall){const l=solidSign('Community\nCenter',1,{unit:0.075}),[x,z]=out(HALL,0,0.2);Object.assign(l.userData,{hall:true,face:HALL.turn,base:G+10.9,see:()=>tracking&&tracking.l||visiting>1&&visiting<5?0:1});l.position.set(x,G+10.9,z);}
   SEASONS.forEach((s,r)=>{const l=solidSign(s,3+r,{unit:0.088,least:0.5}),[x,z]=out(PLOTS[r],-7.4,7.1);Object.assign(l.userData,{season:r,face:PLOTS[r].turn,base:-0.15,see:()=>tracking&&tracking.l?0:bright[r]});l.position.set(x,-0.15,z);});
   const start=performance.now();
   let last=start,grown=false,frames=0,slow=0,before=0;
@@ -1731,6 +1753,12 @@ leaper.m.visible=false;leaper.m.castShadow=true;scene.add(leaper.m);
 const spray=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.5,0),new THREE.MeshLambertMaterial({color:'#d8f3ff',emissive:'#3f8fc0',flatShading:true}),44),drop=new THREE.Object3D();spray.frustumCulled=false;spray.visible=false;spray.raycast=()=>{};scene.add(spray);
 const sprays=Array.from({length:44},(_,n)=>{const a=n*2.4,out=0.4+((n*7)%11)/11*1.5;return{x:Math.cos(a)*out,z:Math.sin(a)*out,up:3.4+((n*5)%13)/13*4.6,s:0.1+((n*3)%7)/7*0.2};});
 const ripples=[0,1,2].map(()=>{const m=new THREE.Mesh(new THREE.RingGeometry(0.86,1,28).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#e6f8ff',transparent:true,opacity:0,depthWrite:false}));m.visible=false;m.raycast=()=>{};scene.add(m);return m;});
+function hallView(){ // up to the front of the Community Center
+  if(Fishing.isOpen()||Mines.isOpen()||diving)return;
+  Workshop.close();nav('stay');tracking=null;picked=null;card.style.display='none';visiting=5;mark();
+  const wide=Math.tan(camera.fov*Math.PI/360)*camera.aspect,[x,z]=out(HALL,0,2);
+  Object.assign(glide.to,{turn:HALL.turn+0.22,tilt:Math.PI/2-0.22,far:Math.min(36,Math.max(21,8/wide))});glide.to.at.set(x,4.2,z);
+}
 function lakeView(){ // down to the water's edge, looking along the dock
   if(Fishing.isOpen()||Mines.isOpen()||diving)return;
   if(visiting===3){if(leaper.age>=RISE)fish();return;} // the button again goes under too
@@ -1978,7 +2006,7 @@ canvas.addEventListener('pointerup',e=>{
   if(pet&&(!crop||pet.distance<crop.distance)){const a=pet.object.userData.animal;hop(a);showAnimal(a);return;}
   if(name3d&&(!crop||name3d.distance<crop.distance)&&(!pet||name3d.distance<pet.distance)){
     const d=name3d.object.userData;
-    if(d.title)document.getElementById('about').click();else if(d.craft)Workshop.open();else if(d.today)Workshop.open({today:true});else if(d.pit)mineView();else if(d.descend)descend();else if(d.dive)fish();else if(d.lake)lakeView();else if(d.pen)showHome(d.pen);else if(d.chest>=0)Workshop.open({chest:d.chest});else if(d.season>=0)highlight(d.season);else if(d.crop){show(...d.crop);jump(...d.crop);}else{const n=names.find(n=>n.of===d.pet);hop(n.a);showAnimal(n.a);}
+    if(d.title)document.getElementById('about').click();else if(d.craft)Workshop.open();else if(d.today)Workshop.open({today:true});else if(d.pit)mineView();else if(d.descend)descend();else if(d.dive)fish();else if(d.lake)lakeView();else if(d.hall)hallView();else if(d.pen)showHome(d.pen);else if(d.chest>=0)Workshop.open({chest:d.chest});else if(d.season>=0)highlight(d.season);else if(d.crop){show(...d.crop);jump(...d.crop);}else{const n=names.find(n=>n.of===d.pet);hop(n.a);showAnimal(n.a);}
     return;
   }
   const bench=ray.intersectObjects(shopParts)[0],pinned=notice&&ray.intersectObject(notice)[0];
@@ -1989,6 +2017,8 @@ canvas.addEventListener('pointerup',e=>{
   if(adit&&(!crop||adit.distance<crop.distance)){mineView();return;}
   const shore_=ray.intersectObjects(lakeParts)[0];
   if(shore_&&(!crop||shore_.distance<crop.distance)){lakeView();return;}
+  const old=hall&&ray.intersectObject(hall)[0];
+  if(old&&(!crop||old.distance<crop.distance)){hallView();return;}
   const home=ray.intersectObjects(buildings)[0];
   if(home&&(!crop||home.distance<crop.distance)){showHome(home.object.userData.pen);return;}
   const h=crop||ray.intersectObjects(zones)[0];
@@ -2054,7 +2084,7 @@ Workshop.onvisit=(kind,name)=>{if(!diving)flyTo[kind](name);};
 function size(){renderer.setSize(innerWidth,innerHeight,false);canvas.style.width='100%';canvas.style.height='100%';camera.aspect=innerWidth/innerHeight;
   camera.fov=Math.max(46,Math.min(74,2*Math.atan(0.32/camera.aspect)*180/Math.PI));lens();foot=(bar.offsetHeight||44)+30;if(Fishing.isOpen()||Mines.isOpen()){if(Fishing.isOpen())Fishing.refresh();measure();if(!tracking)nav('home');}if(!size.done){frame();size.done=1;}}
 addEventListener('resize',size);size();highlight(-1);
-Workshop.onsave=s=>{stock(s);Fishing.fromSave();if(Mines.isOpen())Mines.refresh();};Workshop.onview=shopView;stock(Workshop.save);
+Workshop.onsave=s=>{stock(s);mend(s);Fishing.fromSave();if(Mines.isOpen())Mines.refresh();};Workshop.onview=shopView;stock(Workshop.save);mend(Workshop.save);
 if(window.FARM)new GLTFLoader().parse(Uint8Array.from(atob(window.FARM),c=>c.charCodeAt(0)).buffer,'',ready,failed);else failed();
 </script>
 </body>

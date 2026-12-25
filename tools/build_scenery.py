@@ -1,4 +1,4 @@
-"""Sculpts the fences, gates, lampposts, signposts, path bricks, flowers and the notice board with Sculta, then packs them into scenery-data.js.
+"""Sculpts the fences, gates, lampposts, signposts, path bricks, flowers, the notice board and the Community Center with Sculta, then packs them into scenery-data.js.
 
     python3 tools/build_scenery.py
 
@@ -114,6 +114,112 @@ def notice(seed=31):
     p+=paper(4,-.1,1.16,.42,.42,-7,'cfe6f5','d8402f',0,'ffb627')+paper(5,-.62,1.06,.44,.3,4,'f8cfc4','f2c14e',2)+paper(6,.5,1.04,.5,.28,-3,'fff4d6','2f8fe0',2)
     return p
 
+# ---------- the Community Center: an old plastered hall with a bell tower. The front faces -y ----------
+# 'hall' is always there. Each room of the bundles mends one part of it, so every part comes twice: worn (0) and mended (1)
+PLASTER,BEAM,SLATE='efe0bd','6b4630','7b5a78'
+def slab(w,d,h,m,c,seed,r=None,by=.05): # a plain plank, stone or shingle: 12 triangles
+    return (P(f'box({w:.3f},{d:.3f},{h:.3f})',m,r),lambda x,y,z:tone(c,.84+.3*level(noise(round(m[0]*7)+seed,round(m[1]*7+m[2]*5)))),knock(seed,by))
+def gable(half,low,high,y,c,thick=.12): return (P(f'extrude2d([({-half},{low}),({half},{low}),(0,{high})],{-thick/2},{thick/2})',(0,y,0),[(90,0,0)]),c)
+COLS,ROWS,TILE=7,6,11.8/7
+def shingle(side,row,col,seed,slip=0,lift=0): # one of the big slates on the main roof
+    t=(row+.45)/ROWS;x=-5.9+TILE*(col+.5)+(.12 if row%2 else -.12)
+    return slab(TILE*.97,.98,.1,(x,side*4.05*(1-t),3.78+2.72*t+.1+lift),SLATE,seed+row*3+col,[(0,slip,0),(-side*33.9,0,0)],.07)
+HOLES={(-1,1,1),(-1,2,1),(-1,2,0),(-1,4,5),(-1,3,5),(-1,1,6),(1,2,3),(1,3,3),(1,1,5)}
+WINDOWS=[(-4.35,0),(-2.75,0),(2.75,0),(4.35,0)]
+def hall():
+    p=[slab(11.5,7.1,.6,(0,0,.1),'8f8a86',1),(P('box(10.7,6.3,3.6)',(0,0,2.1)),PLASTER),(P('box(3.5,1.7,3.6)',(0,-3.75,2.1)),PLASTER)]
+    for k in range(15):x=-5.4+k*.77;p+=[slab(.72,.3,.34+.14*noise(k),(x,-3.5,.28),'9a958f',k,by=.09)] if abs(x)>1.9 else []
+    for s in(-1,1):
+        for k in range(7):p.append(slab(.3,.8,.36+.14*noise(k,s),(s*5.65,-2.7+k*.9,.28),'9a958f',k+s,by=.09))
+        for y in(-3.2,3.2):p.append(slab(.34,.34,3.7,(s*5.32,y,2.1),BEAM,3+s,by=.03))
+        for x in(3.55,1.95):p.append(slab(.2,.14,3.5,(s*x,-3.2,2.1),BEAM,5+s,by=.03))
+        p.append(slab(.3,.3,3.7,(s*1.72,-4.6,2.1),BEAM,7+s,by=.03))
+        p.append(slab(3.5,.12,.17,(s*3.55,-3.19,1.3),BEAM,8+s,by=.02));p.append(slab(3.9,.16,.24,(s*3.5,-3.22,3.72),BEAM,9+s,by=.03))
+        p.append(slab(.16,6.2,.24,(s*5.38,0,3.72),BEAM,10+s,by=.03));p.append(slab(.12,6.2,.17,(s*5.37,0,1.3),BEAM,11+s,by=.02))
+        for y in(-1.1,1.1):p.append(slab(.12,.2,3.5,(s*5.37,y,2.1),BEAM,12+y,by=.03))
+        p.append((P('extrude2d([(-3.3,3.8),(3.3,3.8),(0,6.1)],-.06,.06)',(s*5.3,0,0),[(90,0,0),(0,0,90)]),tone(PLASTER,.95)))
+        p.append(slab(.14,.2,2.2,(s*5.4,0,4.9),BEAM,13+s,by=.02))
+        # the main roof: dark boards underneath, slates on top, and a trim board up each end
+        p.append((P('box(11.5,4.95,.1)',(0,s*2.02,5.12),[(-s*33.9,0,0)]),'3b2d38'))
+        for e in(-1,1):p.append(slab(.22,4.95,.24,(e*5.92,s*2.05,5.2),'d8b06a',14+e+s,[(-s*33.9,0,0)],.03))
+        for row in range(ROWS):
+            for col in range(COLS):
+                hid=s<0 and col==3 and row<3 # under the roof over the door
+                if (s,row,col) not in HOLES and not hid:p.append(shingle(s,row,col,20))
+        for k in range(4):p.append(slab(4.3,.86,.1,(s*(2.12-k*.56),-3.1,3.86+k*.5),SLATE,50+k+s,[(0,0,90),(0,s*41.5,0)],.05))
+        p.append(slab(.2,.2,2.75,(s*1.12,-5.2,4.78),'d8b06a',60+s,[(0,-s*48.5,0)],.03))
+    p+=[slab(11.9,.3,.2,(0,0,6.62),'5a3f58',70,by=.04),slab(.28,4.4,.18,(0,-3.1,5.82),'5a3f58',71,by=.04),gable(1.85,3.8,5.6,-4.58,PLASTER),
+        slab(3.5,.18,.24,(0,-4.63,3.78),BEAM,72,by=.03),slab(.18,.14,1.6,(0,-4.66,4.6),BEAM,73,by=.02),
+        slab(2.3,.12,2.75,(0,-4.6,1.75),'2a1c18',74,by=0)]
+    for s in(-1,1):p.append(slab(.24,.24,2.8,(s*1.12,-4.66,1.75),'8a5a3a',75+s,by=.03))
+    p.append(slab(2.6,.26,.26,(0,-4.68,3.2),'8a5a3a',77,by=.03))
+    for k in range(5):p.append(slab(.2,.14,3.5,(-4+k*2,3.2,2.1),BEAM,16+k,by=.03)) # the back
+    for z in(1.3,3.72):p.append(slab(10.6,.14,.2,(0,3.2,z),BEAM,78,by=.03))
+    # the bell tower
+    p+=[slab(1.9,1.9,1.1,(0,.2,6.75),PLASTER,80,by=.03),slab(2.1,2.1,.16,(0,.2,7.3),BEAM,81,by=.03),slab(2.1,2.1,.16,(0,.2,8.75),BEAM,82,by=.03),
+        (P(turned([(0,0),(1.62,0),(1.5,.12),(0,1.5)],4),(0,.2,8.8),[(0,0,45)]),lambda x,y,z:tone(SLATE,.8+.3*level(noise(round(x*2),round(y*2)))),knock(83,.05)),
+        (P(turned([(0,0),(.07,0),(.05,.7),(0,.75)],5),(0,.2,10.2)),'d8b06a')]
+    for a in(-1,1):
+        for b in(-1,1):p.append(slab(.2,.2,1.4,(a*.82,.2+b*.82,8.02),BEAM,84+a+b,by=.02))
+    return p
+def halldoor(ok): # Crafts Room: the door and the steps up to it
+    if ok:
+        p=[slab(3-.5*k,.5,.24,(0,-5.75+k*.46,.02+k*.2),'b9803f',90+k,by=.03) for k in range(3)]
+        for s in(-1,1):p+=[slab(.98,.1,2.6,(s*.51,-4.7,1.78),'3f8a7a',93+s,by=.02),slab(.7,.08,.12,(s*.51,-4.77,2.5),'2f6b60',94,by=.01),slab(.7,.08,.12,(s*.51,-4.77,1.1),'2f6b60',95,by=.01),(P('icosphere(.08,subdiv=0)',(s*.14,-4.82,1.75)),'f2c14e')]
+        return p
+    return [slab(2.7,.5,.2,(.1,-5.55,.0),'7a6450',90,[(0,4,6)],.06),slab(1.2,.5,.2,(-.7,-5.1,.22),'7a6450',91,[(0,-7,-5)],.06),
+        slab(2.7,.1,.34,(0,-4.76,2.45),'9a7a55',92,[(0,14,0)],.04),slab(2.7,.1,.34,(0,-4.8,1.7),'86694a',93,[(0,-10,0)],.04),slab(2.6,.1,.3,(.05,-4.78,1.0),'9a7a55',94,[(0,7,0)],.04)]
+def hallgarden(ok): # Pantry: flower boxes, or weeds along the wall
+    p=[]
+    for k,(x,_) in enumerate(WINDOWS):
+        if ok:
+            p.append(slab(1.25,.34,.28,(x,-3.45,1.5),'a9713a',100+k,by=.03))
+            for j in range(5):a=x-.48+j*.24;p.append((P(f'icosphere({.15+.05*noise(j,k):.3f},subdiv=0)',(a,-3.5+.06*(j%2),1.74+.07*noise(j,k,2))),('f0467f','5fa348','ffd23f','5fa348','ff8a5c')[(j+k)%5]))
+    for k in range(9 if not ok else 4):
+        x=(-5.2,-4.5,-3.7,-2.6,2.2,3.0,3.9,4.7,5.3)[k] if not ok else (-5.2,-2.0,2.0,5.2)[k];h=(.7+.9*noise(k,4)) if not ok else .55
+        p.append((P(f'icosphere({.42 if ok else .34+.16*noise(k):.3f},subdiv=0) | scale(1.1,.8,{h*1.6:.2f})',(x,-3.85,.35)),lambda a,b,c,k=k:tone('5fa348' if ok else '7f8a45',.8+.35*level(noise(round(a*4),round(c*4),k)))))
+    if not ok: # ivy creeping up the corner
+        for k in range(13):
+            z=.6+k*.25;p.append((P(f'icosphere({.2+.12*noise(k,8):.3f},subdiv=0) | scale(1,.4,1)',(-4.95+.8*noise(k,9)*(1-k/16),-3.36,z)),lambda a,b,c,k=k:tone('6f8a3f',.75+.4*noise(k,5))))
+    return p
+def panes(ok): # Fish Tank: the windows
+    p=[]
+    for k,(x,_) in enumerate(WINDOWS):
+        p.append(slab(1.12,.1,1.42,(x,-3.2,2.42),'2a2430',110,by=0))
+        if ok:
+            for a in(-1,1):p+=[slab(.12,.14,1.6,(x+a*.54,-3.26,2.42),'d8b06a',111+a,by=.02),slab(1.2,.14,.12,(x,-3.26,2.42+a*.74),'d8b06a',113+a,by=.02)]
+            p+=[slab(.07,.1,1.4,(x,-3.28,2.42),'d8b06a',115,by=.01),slab(1.05,.1,.07,(x,-3.28,2.5),'d8b06a',116,by=.01)]
+        else:p+=[slab(1.5,.1,.26,(x,-3.3,2.75-.1*(k%2)),'8a7050',111+k,[(0,16-26*(k%2),0)],.04),slab(1.45,.1,.24,(x,-3.33,2.12),'9a7a55',115+k,[(0,-11+20*(k%2),0)],.04)]
+    return p
+def light():return [slab(.98,.05,1.32,(x,-3.26,2.42),'ffdf9a',120,by=0) for x,_ in WINDOWS]
+def chimney(ok): # Boiler Room
+    p=[];n=9 if ok else 3
+    for k in range(n):
+        for a in(-1,1):p.append(slab(.5,.98,.32,(3.9+a*.25,1.5,4.6+k*.32),'a0785f' if (k+a)%3 else '8f8a86',130+k*2+a,by=.06))
+    if ok:p+=[slab(1.25,1.2,.2,(3.9,1.5,7.5),'6f6a68',150,by=.04),(P(turned([(.22,0),(.26,0),(.22,.45),(.15,.45)],6),(3.9,1.5,7.55)),'8a4a36')]
+    else:
+        for k,(x,y,z,t) in enumerate(((3.2,-2.6,4.95,20),(6.5,-2.2,.1,35),(6.9,-1.2,.1,70),(6.3,-3.3,.05,10),(4.5,2.1,5.6,40))):p.append(slab(.5,.42,.3,(x,y,z),'a0785f',140+k,[(0,0,t)],.08))
+    return p
+def plaster(ok): # Bulletin Board: sound walls and a string of flags, or bare brick showing through
+    p=[]
+    if ok:
+        for k in range(9):
+            t=(k+.5)/9*2-1;x=t*1.65;z=3.62-.32*(1-t*t);p.append((P('extrude2d([(-.15,.12),(.15,.12),(0,-.26)],-.02,.02)',(x,-4.92,z),[(90,0,0)]),('d8402f','ffd23f','3f8a7a','f4ead2')[k%4]))
+        return p
+    for k,(x,z,w,h) in enumerate(((-3.55,.95,1.5,.5),(3.2,3.35,1.2,.4),(5.0,.95,.5,.55),(-5.05,3.0,.3,.9),(1.4,2.9,.4,.9),(-1.42,1.2,.4,.7))):
+        y=-4.63 if abs(x)<1.7 else -3.17
+        for r in range(max(2,round(h/.2))):p.append(slab(w*(.7+.3*noise(k,r)),.06,.17,(x+.1*(noise(r,k)-.5),y,z+(r-1)*.2),'b0664e',160+k*5+r,by=.03))
+    return p
+def rooftop(ok): # Vault: the holes in the roof, and the bell
+    p=[]
+    if ok:
+        for s,row,col in sorted(HOLES):p.append(shingle(s,row,col,20))
+        p+=[(P(turned([(0,.0),(.44,0),(.4,.12),(.27,.42),(.2,.62),(0,.7)],8),(0,.2,7.72)),lambda x,y,z:tone('f2c14e',.85+.3*level(noise(round(x*5),round(y*5))))),(P('icosphere(.1,subdiv=0)',(0,.2,7.7)),'a9713a'),slab(1.7,.12,.12,(0,.2,8.46),BEAM,171,by=.02)]
+        return p
+    for s,row,col in sorted(HOLES)[::2]:p.append(shingle(s,row,col,20,slip=17 if col%2 else -15,lift=.03))
+    for k,(x,z) in enumerate(((-4.3,4.6),(-3.6,4.6),(4,5.3))):p.append(slab(.13,1.7,.12,(x,-4.05*(1-(z-3.78)/2.72),z+.14),'8a6a4a',172+k,[(33.9,0,0)],.03))
+    return p
+
 # ---------- the paths: worn clay bricks ----------
 def brick(seed,c,moss=0): # .56 long, with soft shoulders; only the part above the ground is kept
     def paint(x,y,z):
@@ -163,6 +269,8 @@ G={**{f'post{k}':post(11+k*7,1.36+.1*noise(k,3)) for k in range(4)},'gatepost':p
    'gateleft':leaf(0,0,1,40),'gateright':leaf(0,0,-1,60),
    'lamp1':lamp(3,[1]),'glow1':glow(.78,2.62),'lamp2':lamp(8,[-1,1]),'glow2':glow(-.78,2.62)+glow(.78,2.62),
    'sign1':sign(4,[(12,1.72,.95),(160,1.4,.85),(75,1.08,.8)]),'sign2':sign(9,[(-20,1.7,.9),(120,1.36,.85)]),
-   'brick0':brick(3,'c0745a'),'brick1':brick(8,'b3644e'),'brick2':brick(14,'cd8a6c'),'brick3':brick(21,'b06a54',.5),'notice':notice(),'ivy0':ivy(1),'ivy1':ivy(6),
+   'brick0':brick(3,'c0745a'),'brick1':brick(8,'b3644e'),'brick2':brick(14,'cd8a6c'),'brick3':brick(21,'b06a54',.5),'notice':notice(),'hall':hall(),'halllight':light(),
+   **{f'{n}{k}':f(k) for n,f in (('halldoor',halldoor),('hallgarden',hallgarden),('hallpanes',panes),('hallchimney',chimney),('hallwalls',plaster),('hallroof',rooftop)) for k in (0,1)},
+   'ivy0':ivy(1),'ivy1':ivy(6),
    'daffodil':daffodil(),'daffodilstem':daffodilstem(),'dandelion':dandelion(),'dandelionstem':dandelionstem(),'tulip':tulip(),'tulipstem':tulipstem()}
 if __name__=='__main__':pack(G,'scenery-data.js','SCENERY','pieces of scenery')
