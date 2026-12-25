@@ -137,7 +137,7 @@ Sources: [Calendar](https://stardewvalleywiki.com/Calendar), [Festivals](https:/
   *Check:* this sets the style, so get it approved before step 5.
 - [x] **5. The other five rooms.** One commit for each room.
 - [x] **6. The cards.** Tap a room to see its bundles and what's missing. Items the wiki has should be tappable. Show "you have it, in this chest" when you do.
-- [ ] **7. Without a save.** Show the standard bundles from the [Bundles](https://stardewvalleywiki.com/Bundles) page, and say that remixed games differ.
+- [x] **7. Without a save.** Show the standard bundles from the [Bundles](https://stardewvalleywiki.com/Bundles) page, and say that remixed games differ.
 - [ ] **8. Finish.** Add it to search, the bottom bar if it fits on a phone, and the README.
 
 ## 4. Villagers
