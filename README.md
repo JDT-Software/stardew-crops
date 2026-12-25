@@ -13,6 +13,7 @@ A small 3D wiki for Stardew Valley. Fly around a low-poly farm and tap things to
 - **Barns and coops:** what they take to build, and who can live there.
 - **Fishing:** visit the lake, tap the fish that jumps out and follow it down to swim with all 56 fish. Set the water, season, hour and weather to see what bites. With your save plugged in, fish you haven't caught show as shadows, and bundle fish are marked.
 - **Mines:** tap the mine cart by the mountain and ride the lift through all 120 floors. Tap any ore, gem, monster or chest to see where it's found, what it's worth and what it drops. With your save plugged in, the floors you haven't reached stay dark and your next chest is marked.
+- **Today:** tap the notice board by the crafting shed, or search for "today". With your save plugged in, it lists festivals and birthdays for today and tomorrow, crops you have three days or less to plant, fish you haven't caught that bite today, and your next mine chest. Tap a crop, fish or chest to go there. With the helper running, it updates whenever the game saves.
 - **Crafting:** what you can make right now, what is one ingredient short, and which chest everything is in.
 
 The light bulb in the corner explains the page and how the numbers are worked out.
@@ -169,13 +170,13 @@ Then open <http://localhost:8000>. Three.js loads from a CDN, so you need to be 
 | `fishing.js` | The underwater world: every fish's facts, the scene and its panel |
 | `mines.js` | The mines: every monster, ore and chest by floor, the scene and the lift |
 | `fish-data.js` | The fish models, packed as text. Generated, so don't edit it by hand |
-| `scenery-data.js` | The fences, gates, lampposts, path bricks and flowers, packed as text. Generated, so don't edit it by hand |
+| `scenery-data.js` | The fences, gates, lampposts, path bricks, flowers and notice board, packed as text. Generated, so don't edit it by hand |
 | `helper/` | The program that watches your saves and serves the page (.NET) |
 | `helper.Tests/` | Tests for the helper. Run them with `dotnet test helper.Tests` |
 | `tools/build_crops.py` | Sculpts the crops with [Sculta](https://github.com/wrong-nebula/sculta) and writes `crop-data.js` |
 | `tools/build_model.py` | Sculpts the soil beds and columns and writes `farm-data.js` |
 | `tools/build_fish.py` | Sculpts the fish with Sculta and writes `fish-data.js` |
-| `tools/build_scenery.py` | Sculpts the fences, gates, lampposts, path bricks and flowers with Sculta and writes `scenery-data.js` |
+| `tools/build_scenery.py` | Sculpts the fences, gates, lampposts, path bricks, flowers and notice board with Sculta and writes `scenery-data.js` |
 | `tools/pack.py` | Shared by the scripts above: runs Sculta and packs the result |
 
 Good places to start tinkering in `index.html`:
