@@ -182,7 +182,7 @@ Sources: [Calendar](https://stardewvalleywiki.com/Calendar), [Festivals](https:/
   *Check:* approve the card before doing the rest.
 - [x] **2. The other 33, a season at a time.** Four commits, in the order of the table below.
   *Check:* pick three from each batch and compare them with the wiki.
-- [ ] **3. Pack the people.** A script in `tools/` that takes the five characters and only the animations we use, and writes `people-data.js`. Leave out the weapons, capes and the other animations. Load it after the farm is on screen, so the first view isn't slower.
+- [x] **3. Pack the people.** A script in `tools/` that takes the five characters and only the animations we use, and writes `people-data.js`. Leave out the weapons, capes and the other animations. Load it after the farm is on screen, so the first view isn't slower.
   *Check:* the file is about 1 MB (store positions and normals as small whole numbers), and a picture of all five standing side by side.
 - [ ] **4. The smith.** The first person, in the crafting shed. Use the `1H_Melee_Attack_Chop` animation, with the hammer in the hand instead of the one that moves by itself now. Stop the swing when it meets the hot bar, and set off the sparks at that moment. Tapping the smith opens Clint's card, and the rest of the shed still opens Crafting.
   *Check:* this sets the style for everyone, so get it approved. The hammer never goes through the anvil.
