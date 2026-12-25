@@ -31,6 +31,8 @@ Finish an item before starting another. If a step turns out bigger than it looks
 - Match the look that's there: low-poly, flat shading, chunky shapes. For any 3D modelling or remodelling, use [Sculta](https://github.com/wrong-nebula/sculta), through `tools/pack.py`. No paid 3D services.
 - When you change a `.js` file, raise its `?v=` number in `index.html`.
 - A new `.js` file also needs adding to `helper/Program.cs`, `Dockerfile` and the README table.
+- New buildings need room. Leave at least 15 between one thing and the next, and use the places kept free in `LATER` once item 5 has added them.
+- Once the new bar is in, it stays at four buttons. New places go on the map, new seasons under Season, and anything from the save under My farm.
 - Motion must stop for people who ask for reduced motion (`still.matches`).
 - Before and after each 3D step, note `renderer.info.render.triangles` at phone size. If an item adds more than about 10%, say so before going on.
 
@@ -244,7 +246,69 @@ Everyone also loves a Golden Pumpkin, Magic Rock Candy, Pearl, Prismatic Shard, 
 
 Sources: [List of All Gifts](https://stardewvalleywiki.com/List_of_All_Gifts), [Calendar](https://stardewvalleywiki.com/Calendar)
 
-## 5. Winter
+## 5. More room
+
+**Goal:** more space between things, room for what comes next, a small bar at the bottom, and people who are there from the start.
+
+**The look:** `docs/room/map.jpg`, `night.jpg`, `bar.jpg` and `cards.jpg`. Everything in them ran in the real page. `docs/room/mockup.js` is the rough code behind the cards, the bar and the time of day. The two `.patch` files were made from commit `d657c9c`; if one doesn't apply, make the same changes by hand.
+
+**What the survey found**
+
+| | Now | Tested |
+|---|---|---|
+| Space between fields, pens and the shed | 5 to 10 | 17 to 31 |
+| Triangles on a phone, opening view | 377,000 | about 411,000 |
+| When people appear on a computer | 3 seconds after the farm at the earliest, and never while frames are slow | with the farm |
+| How much of a person the card and bubble cover, 412 wide | up to 47% | 0% |
+| The same at 360 × 640 | 70 to 100% | 0% |
+| Buttons on the bottom bar | 11, soon 12 or more | 4 |
+
+- [ ] **1. People from the start.** Apply `docs/room/people-first.patch`. On a computer, `called` waits for `t-start>3000` and `!tuning` before it even fetches them. The patch fetches them straight away, and the map waits for them, 2.5 seconds at most.
+  *Check:* on a computer and at phone size, nobody pops in after the farm is up.
+- [ ] **2. Cards on a phone.** At 620 wide or less, a card sits along the bottom, at most 42% of the height, and scrolls inside. What someone says sits right on top of it. The bottom bar hides while a card is open. The camera aims at the middle of the space that's left, and stands further back when that space is small.
+  Two small ones while you're there: in the tavern on a computer, the pool player's head is in front of the barkeeper when you search for Gus or Emily. In a window about 1024 wide, Shane's bubble covers the "Back to the farm" button.
+  *Check:* at 412 × 839 and 360 × 640, tap every person, one of each animal, a crop and a building. None of them is behind the card or the bubble.
+- [ ] **3. Men talk about men, women about women.** Use the table below. Nine people change, and some villagers move to someone else, so everyone only knows villagers of their own gender. Rewrite the lines to match, and keep them true to `villagers.js`. Update `Tavern.WHERE` and `CAKES`.
+  With only five heads in the pack, sculpt a few beards, moustaches and hairstyles with Sculta to tell people apart. They are still our own people: nobody should look like a villager, above all the ones they talk about.
+  *Check:* a picture of all 18 side by side, approved before you go on. Every villager is known by exactly one person.
+- [ ] **4. The bigger valley.** Apply `docs/room/spread.patch`. It moves the fields, pens, shed, lake, mine, Community Center and tavern apart, bends the paths to match, and pushes the hills, trees, fog, shadows and camera limits out. `KEEP` keeps trees away from people, and `LATER` keeps three places clear: the Museum on the town side, the desert with Skull Cavern in the far northwest, and a kitchen by the shed.
+  *Check:* every button and search still lands in the right place. Note the triangles at phone size.
+- [ ] **5. Dress it.** The new gaps are mostly grass. Add small groves, rocks, flower patches and a few signposts where paths split. Finish the paths, so each one reaches its gate or door. Move the title so the top of the screen never cuts it off and it never hides the tavern. No tree in front of the tavern door.
+  *Check:* get the opening view approved on a computer and a phone.
+- [ ] **6. The bar.** Four buttons in one strip: **Season**, **Map**, **My farm** and **Search**. Season opens the five seasons (Winter once it's built). My farm opens Today, Crafting and Bundles, each with a small count from the save. Search moves down from the top corner, and the Home button stays there. Esc or a tap outside closes a panel, and only one is open at a time.
+  *Check:* everything the old 11 buttons did can still be reached. One row at 360 wide, and every button is at least 44 tall.
+- [ ] **7. The map.** A small drawn map, made from the real positions (`PLOTS`, `pens`, `LAKE` and so on) and the real paths, so it's never out of date. Tap a place to go there. A red dot shows where you are. It works from inside the mines, the lake, the hall and the tavern too.
+  *Check:* every place can be tapped at 360 wide, and reached with the keyboard.
+- [ ] **8. Time of day.** A slider under the seasons, from 6 AM to 2 AM, starting at noon. The sun moves across, dawn and dusk colour the sky, and stars and lit windows come out at night. It gets dark at 8 PM in spring and summer, 7 PM in fall and 6 PM in winter ([Day Cycle](https://stardewvalleywiki.com/Day_Cycle)). The Season button shows both, like "Fall, 7 PM".
+  *Check:* crop names and signs can still be read at midnight. Frame rate on a phone while the slider moves.
+- [ ] **9. The time matters.** Fishing opens at the season and hour you picked. Animals head for their building at 5 PM and are asleep by 7 PM ([Day Cycle](https://stardewvalleywiki.com/Day_Cycle)), but can still be tapped and found. The tavern's windows go dark at nightfall.
+  *Check:* pick 9 PM in summer, open Fishing, and compare three fish with the wiki.
+- [ ] **10. Finish.** README and welcome box, then delete `docs/room`.
+
+| Person | | They know |
+|---|---|---|
+| The barkeeper | **man** | Gus |
+| The regular at the bar | **woman** | Pam, Emily, Haley |
+| The reader by the fire | man | Shane |
+| The straw hat by the fire | woman | Abigail |
+| The pool player taking a shot | **man** | Sam |
+| The pool player waiting | man | Sebastian |
+| The smith | **man** | Clint |
+| The fisher | man | Willy, Elliott |
+| The shell collector | **man** | Alex, Leo |
+| The miner | man | Linus, Dwarf, Demetrius |
+| The carpenter | **woman** | Robin, Maru |
+| The farmhand | woman | Marnie, Jas, Penny |
+| The letter carrier | **man** | Lewis, Harvey |
+| The friend on the bench | man | George, Kent, Vincent |
+| The gardener | woman | Evelyn, Caroline, Jodi |
+| The seed seller | man | Pierre |
+| The mushroom picker | **man** | Wizard, Krobus |
+| The traveller | **woman** | Sandy, Leah |
+
+Bold means they change. In the pack, `Knight`, `Barbarian` and `Rogue_Hooded` are the men's heads, and `Mage` and `Rogue` the women's.
+
+## 6. Winter
 
 **Goal:** a fourth season with snow, ice and what little grows.
 
@@ -252,8 +316,8 @@ Sources: [List of All Gifts](https://stardewvalleywiki.com/List_of_All_Gifts), [
 
 **Facts:** almost nothing grows outside. Powdermelon takes 7 days, gives up to 3 harvests a season and sells for 60g. Its seeds aren't sold in shops. Winter Seeds and Fiber Seeds also take 7 days. Bee houses make no honey, and animals can't go outside. Source: [Winter](https://stardewvalleywiki.com/Winter)
 
-- [ ] **1. The button and the light.** Add a fifth column to `LOOK` and `LIGHT`, and a Winter button. Only colours change.
-  *Check:* the bottom bar still fits on a phone, and the other four looks are unchanged.
+- [ ] **1. The button and the light.** Add a fifth column to `LOOK` and `LIGHT`, and Winter in the Season panel. Only colours change.
+  *Check:* the five seasons still fit in the Season panel on a phone, and the other four looks are unchanged. Try it at noon, 6 PM and midnight.
 - [ ] **2. Snow falling.** Add snowflakes to `DRIFT`.
 - [ ] **3. Snow on things.** White tops on roofs, trees, fences and rocks. Try it in the shader first, using which way each face points, so no new models are needed.
   *Check:* frame rate and triangles at phone size.
@@ -262,11 +326,11 @@ Sources: [List of All Gifts](https://stardewvalleywiki.com/List_of_All_Gifts), [
 - [ ] **6. The fields.** Clear them, and give Powdermelon a small bed and a card. Say on the card that it isn't sold.
 - [ ] **7. Join it up.** Open Fishing in winter when Winter is picked. Open the farm in the save's own season. Update the README.
 
-## 6. The smaller ones
+## 7. The smaller ones
 
 Do these in any order, one at a time.
 
-### 6a. Museum collection
+### 7a. Museum collection
 
 **Where:** the save's donated items are already read into `museum`. The mineral cards use it.
 
@@ -276,7 +340,7 @@ Do these in any order, one at a time.
 - [ ] **3. The rewards.** Show the next reward and how many more items it needs.
 - [ ] **4. Finish.** Make mine finds tappable, then add search and the README.
 
-### 6b. Skull Cavern
+### 7b. Skull Cavern
 
 **Where:** `mines.js`. The cavern has no lift and no last floor, so it needs its own way of moving around.
 
@@ -287,7 +351,7 @@ Do these in any order, one at a time.
 - [ ] **4. The monsters.** Three or four to a commit, in our own style like the ones in the mines.
 - [ ] **5. The rest.** Remaining floors, cards, the way in, search and the README. Check it doesn't slow the farm.
 
-### 6c. Cooking
+### 7c. Cooking
 
 **Where:** `workshop.js` already works out what you can craft from your chests. Cooking is the same sum with other recipes.
 
@@ -299,7 +363,7 @@ Do these in any order, one at a time.
 - [ ] **4. What it's good for.** Energy, health, buffs and price.
 - [ ] **5. Finish.** Search and the README.
 
-### 6d. Artisan machines
+### 7d. Artisan machines
 
 **Where:** crop cards already show keg, jar and honey prices, worked out by `made()` in `index.html`.
 
