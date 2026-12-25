@@ -198,7 +198,7 @@ Sources: [Calendar](https://stardewvalleywiki.com/Calendar), [Festivals](https:/
 - [x] **10. The fire and the pool table.** A stone fireplace with two armchairs, a rug and a sleeping cat. A pool table with two players.
 - [x] **11. Make it feel alive.** The fire flickers, one player lines up a shot, someone sips, the barkeeper wipes the bar. The pack's idle animations do most of it. Start each one at a different moment, so nobody moves in step. Outside, the float bobs and the saw moves. Everyone holds still with reduced motion.
   *Check:* frame rate on a phone. Each person is about 4,000 triangles, so make each one a single mesh, and don't draw or move anyone who is far away or off screen.
-- [ ] **12. Hook things up.** Crop cards say who loves a crop, so make those names tappable. Do the same for birthdays on the Today board. Gifts on a villager's card should fly to that crop, fish or gem if we have it. Searching a villager flies to the person who knows them.
+- [x] **12. Hook things up.** Crop cards say who loves a crop, so make those names tappable. Do the same for birthdays on the Today board. Gifts on a villager's card should fly to that crop, fish or gem if we have it. Searching a villager flies to the person who knows them.
 - [ ] **13. Your save.** Show hearts, and whether you've talked to them and given gifts this week. When a villager has a birthday today or tomorrow, the person who knows them has a small cake.
   *Check:* compare with the game's own social page and the Today board.
 - [ ] **14. Finish.** Add the tavern to search, and to the bottom bar if it fits on a phone. Update the README and the welcome box, credit KayKit in the README, and delete `docs/people`.
