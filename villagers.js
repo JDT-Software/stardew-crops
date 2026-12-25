@@ -22,7 +22,14 @@ Demetrius|24 Mountain Road|no|Bean Hotpot; Ice Cream; Rice Pudding; Strawberry||
 Dwarf|Eastern Cave|no|Amethyst; Aquamarine; Emerald; Jade; Lava Eel; Lemon Stone; Omni Geode; Ruby; Topaz||In the Mines, behind a rock just inside the entrance. A steel pickaxe or a bomb breaks it.
 Willy|Fish Shop|no|Catfish; Diamond; Gold Bar; Iridium Bar; Jewels Of The Sea; Mead; Octopus; Pumpkin; Sea Cucumber; Sturgeon; The Art O’ Crabbing||In the fish shop on the beach from 9am to 5pm, and fishing outside it before and after. Closed on Saturday in good weather.
 Leo|Hut, then a treehouse|no|Duck Feather; Mango; Ostrich Egg; Parrot Egg; Poi||On Ginger Island: by the hut in the morning, at the docks from noon, and west of the volcano from 3pm. At six hearts he moves to a treehouse on the mountain.
-Penny|Trailer|yes|All books; Diamond; Emerald; Melon; Poppy; Poppyseed Muffin; Red Plate; Roots Platter; Sandfish; Tom Kha Soup|Rabbit’s Foot|In town reading, or cleaning up at the trailer. On Tuesday, Wednesday and Friday, teaching Jas and Vincent at the museum. On Saturday, at the playground with them. In the rain, at home or the museum.`.split('\n').map(l=>{
+Penny|Trailer|yes|All books; Diamond; Emerald; Melon; Poppy; Poppyseed Muffin; Red Plate; Roots Platter; Sandfish; Tom Kha Soup|Rabbit’s Foot|In town reading, or cleaning up at the trailer. On Tuesday, Wednesday and Friday, teaching Jas and Vincent at the museum. On Saturday, at the playground with them. In the rain, at home or the museum.
+Elliott|Elliott’s Cabin|yes|Crab Cakes; Duck Feather; Lobster; Pomegranate; Squid Ink; Tom Kha Soup||On the beach by the cabin from noon, then on the bridge just north of the beach from 3pm to 6pm.
+Jodi|1 Willow Lane|no|Chocolate Cake; Crispy Bass; Diamond; Eggplant Parmesan; Fried Eel; Pancakes; Rhubarb Pie; Vegetable Medley||At home in the morning, then in the town square from 1:30pm to 4pm. On Tuesday, at the exercise class at Pierre’s.
+Abigail|Pierre’s General Store|yes|Amethyst; Banana Pudding; Blackberry Cobbler; Chocolate Cake; Monster Compendium; Pufferfish; Pumpkin; Spicy Eel||In Pierre’s store from 10:30am to 1pm, then on the bridge near JojaMart until 4:30pm.
+Sandy|Oasis|no|Crocus; Daffodil; Mango Sticky Rice; Sweet Pea||In the Oasis, the shop in the desert, from 9am to 11:50pm. You need the bus running to get there.
+Marnie|Marnie’s Ranch|no|Diamond; Farmer’s Lunch; Pink Cake; Pumpkin Pie||Behind the counter at the ranch from 9am to 4pm, closed on Monday and Tuesday. In the saloon in the evening.
+Robin|24 Mountain Road|no|Goat Cheese; Peach; Spaghetti; Woody’s Secret||In the carpenter’s shop from 9am to 5pm, then out on the mountain. Closed on Tuesday for the exercise class at Pierre’s, and closes early on Friday.
+George|1 River Road|no|Fried Mushroom; Leek||At home, watching TV or at the kitchen table. At the clinic on the 23rd of every season.`.split('\n').map(l=>{
   const [name,home,marry,loves,hates,where]=l.split('|'),born=Today.BIRTHDAYS.find(b=>b.name===name);
   return{name,home,born,color:COLOR[born.season],marry:marry==='yes',loves:loves.split('; '),hates:hates?hates.split('; '):[],where};
 });
