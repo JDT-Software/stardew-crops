@@ -195,7 +195,7 @@ Sources: [Calendar](https://stardewvalleywiki.com/Calendar), [Festivals](https:/
 - [x] **8. The outside.** Our own small tavern, in the style of the barns and the hall, with a sign and warm windows.
 - [x] **9. The room and the bar.** Step inside, the way `hall.js` does it. Wooden walls, lamps, shelves of bottles, barrels, the barkeeper, and the regular on a stool.
   *Check:* get the room approved before step 10.
-- [ ] **10. The fire and the pool table.** A stone fireplace with two armchairs, a rug and a sleeping cat. A pool table with two players.
+- [x] **10. The fire and the pool table.** A stone fireplace with two armchairs, a rug and a sleeping cat. A pool table with two players.
 - [ ] **11. Make it feel alive.** The fire flickers, one player lines up a shot, someone sips, the barkeeper wipes the bar. The pack's idle animations do most of it. Start each one at a different moment, so nobody moves in step. Outside, the float bobs and the saw moves. Everyone holds still with reduced motion.
   *Check:* frame rate on a phone. Each person is about 4,000 triangles, so make each one a single mesh, and don't draw or move anyone who is far away or off screen.
 - [ ] **12. Hook things up.** Crop cards say who loves a crop, so make those names tappable. Do the same for birthdays on the Today board. Gifts on a villager's card should fly to that crop, fish or gem if we have it. Searching a villager flies to the person who knows them.
