@@ -240,7 +240,7 @@ function work(s){ // what is there, where it is, and what it makes
 }
 
 // ---------- the panel ----------
-const W=window.Workshop={save:null,onsave:null,onview:null,readSave,work};
+const W=window.Workshop={save:null,onsave:null,onview:null,onvisit:null,readSave,work};
 const box=document.getElementById('shop'),esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),num=v=>v.toLocaleString('en-US');
 const small=matchMedia('(max-width:620px)');
 let made=null,view={tab:'now'},back=[],words='',problem='',isOpen=false,LIVE=null;
@@ -261,9 +261,13 @@ const uses=id=>made.list.filter(r=>r.parts.some(p=>p.id===id||(p.id==='-4'&&made
 const thing=i=>{const all=uses(i.id),u=all.filter(r=>r.known).length;return`<li><button class="thing" data-item="${esc(i.id)}"><span>${esc(i.name)} <b>×${num(i.n)}</b></span><em>${u?`${u} recipe${u>1?'s':''}`:all.length?'Not learned yet':'Not in recipes'}</em></button></li>`;};
 const group=(title,html)=>html?`<h3>${title}</h3><ul>${html}</ul>`:'';
 function todayBody(){ // the Today board: the same rows as Crafting, one group for each kind of news
+  const go=(kind,name)=>`data-visit="${kind}" data-name="${esc(name)}"`;
+  const row=l=>{
+    const text=`<div class="line"><span>${esc(l.name)}</span>${l.tag?`<em${l.now?' class="yes"':''}>${esc(l.tag)}</em>`:''}</div>${l.note?`<p>${esc(l.note)}</p>`:''}`;
+    return`<li>${l.go?`<button class="visit" ${go(l.go,l.name)}>${text}</button>`:text}${l.crops&&l.crops.length?`<div class="parts">${l.crops.map(c=>`<button class="part" ${go('crop',c)}>${esc(c)}</button>`).join('')}</div>`:''}</li>`;};
   const list=window.Today?Today.list(W.save):[],groups=[...new Set(list.map(l=>l.group))];
   if(!W.save.date)return'<p class="none">This save was loaded before the page kept track of the day. Load it again to see what matters today.</p>';
-  return groups.map(g=>group(g,list.filter(l=>l.group===g).map(l=>`<li><div class="line"><span>${esc(l.name)}</span>${l.tag?`<em${l.now?' class="yes"':''}>${esc(l.tag)}</em>`:''}</div>${l.note?`<p>${esc(l.note)}</p>`:''}</li>`).join(''))).join('')||'<p class="none">Nothing special today.</p>';
+  return groups.map(g=>group(g,list.filter(l=>l.group===g).map(row).join(''))).join('')||'<p class="none">Nothing special today.</p>';
 }
 function body(){
   if(!W.save)return`<div class="load"><div class="plug"><strong>Plug in your save</strong><a href="${REPO}" target="_blank" rel="noopener">Check the repo</a></div>${liveNote()}</div>`;
@@ -326,7 +330,8 @@ pick.addEventListener('change',()=>{load(pick.files[0]);pick.value='';});
 box.addEventListener('click',e=>{
   if(e.target.closest('header')&&!e.target.closest('button')){sheet().scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return;}
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.item)go({tab:view.tab,item:d.item});
+  if(d.visit){if(W.onvisit)W.onvisit(d.visit,d.name);}
+  else if(d.item)go({tab:view.tab,item:d.item});
   else if(d.chest)go({tab:view.tab,chest:+d.chest});
   else if(d.tab){back=[];go({tab:d.tab},true);}
   else if(d.do==='pick')pick.click();

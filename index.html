@@ -64,7 +64,7 @@ button[aria-pressed=true]{background:#ffd54f}
 #shop .sheet{flex:1;min-height:0;position:relative;overflow-y:auto;overscroll-behavior:contain}#shop .head{position:sticky;top:0;z-index:1;background:#4a2a14}#shop .body{padding:8px 10px 14px}
 #shop h2{margin:8px 0;font-size:27px;font-weight:400;line-height:1}#shop h3{margin:12px 0 6px;font-size:21px;font-weight:400;color:#ffd54f}#shop h3:first-child{margin-top:0}
 #shop ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-#shop li{background:#63391c}#shop ul li:not(:has(.thing)){padding:7px 9px}
+#shop li{background:#63391c}#shop ul li:not(:has(.thing,.visit)){padding:7px 9px}
 #shop .line{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:22px}
 #shop small{color:#f0c987;font-size:17px}
 #shop em{font-style:normal;color:#f0c987;flex:none;font-size:19px}#shop em.yes{background:#1f7a2e;color:#fff;padding:0 7px}
@@ -73,7 +73,8 @@ button[aria-pressed=true]{background:#ffd54f}
 #shop .part{min-height:32px;padding:1px 7px;font-size:17px;background:#7d4b27;color:#fff4d6;border-color:#4a2a14}#shop b{font-weight:400}
 #shop .part.short{background:#8f231c}
 #shop .thing{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:42px;text-align:left;background:none;color:#fff4d6;border:0;font-size:21px}
-#shop .thing:hover,#shop .part:hover{background:#8a5530}
+#shop .visit{display:block;width:100%;padding:7px 9px;text-align:left;background:none;color:#fff4d6;border:0}#shop .visit .line::after{content:'›';color:#ffd54f}#shop .visit .line span{flex:1}
+#shop .thing:hover,#shop .part:hover,#shop .visit:hover{background:#8a5530}
 #shop i{display:inline-block;width:15px;height:15px;margin-right:8px;border:2px solid #2a1608;vertical-align:-2px}
 #shop .none{color:#f0c987;padding:10px 2px 0}#shop .load{display:grid;gap:12px}
 #shop .plug{display:grid;gap:12px;padding:20px 16px;text-align:center;background:linear-gradient(#ffe876,#ffb41f);color:#4a1a0a;border:4px solid #2a1608}
@@ -167,8 +168,8 @@ button[aria-pressed=true]{background:#ffd54f}
 </script>
 <script src="farm-data.js?v=2"></script>
 <script src="crop-data.js?v=1"></script>
-<script src="workshop.js?v=8"></script>
-<script src="today.js?v=3"></script>
+<script src="workshop.js?v=9"></script>
+<script src="today.js?v=4"></script>
 <script src="scenery-data.js?v=3"></script>
 <script src="fish-data.js?v=2"></script>
 <script src="fishing.js?v=3"></script>
@@ -1993,16 +1994,22 @@ canvas.addEventListener('pointerup',e=>{
   const yard=ray.intersectObjects(yards)[0];
   if(yard)showHome(yard.object.userData.pen);else dismiss();
 });
+// ---------- getting about: search and the Today board both fly you to things with these ----------
+// where you are decides how you get there: out of the mines or the lake first, or straight in
+const leave=()=>{cameFrom=null;if(tracking)dismiss();picked=null;card.style.display='none';Workshop.close();};
+const land=then=>{leave();if(Mines.isOpen())blackout(()=>{Mines.hide();backToFarm(PIT.x,PIT.z+4,1.05,14);then();});else if(Fishing.isOpen())plunge(false,()=>{Fishing.hide();backToFarm(LAKE.x,LAKE.z+1,0.95,14);then();});else then();};
+const swim=f=>{if(Fishing.isOpen()){Fishing.go(f);return;}leave();plunge(true,()=>{if(Mines.isOpen())Mines.hide();enterWater();Fishing.go(f);});};
+const dig=o=>{if(Mines.isOpen()){Mines.find(o);return;}leave();const from=Math.max(0,(o.kind==='treasure'?o.floor:o.best)/5-2);heading=from;blackout(()=>{if(Fishing.isOpen())Fishing.hide();enterMine(from);Mines.find(o);});}; // in two stops above, so you still ride down to it
+const flyTo={ // from the Today board, by name
+  crop(name){const now=Workshop.save?SEASONS.findIndex(s=>s.toLowerCase()===Workshop.save.season):-1,spots=DATA.flatMap((list,r)=>list.flatMap(([n],i)=>n===name?[[r,i]]:[])),to=spots.find(([r])=>r===now)||spots[0];if(to)land(()=>{show(...to);jump(...to);});}, // this season's field, if it grows in more than one
+  fish(name){const f=window.FISH&&Fishing.FISH.find(f=>f.name===name);if(f)swim(f);},
+  chest(name){const o=Mines.TREASURE.find(o=>o.name===name);if(o)dig(o);}};
+Workshop.onvisit=(kind,name)=>{if(!diving)flyTo[kind](name);};
 // ---------- search: type a name, and the camera goes there ----------
 {
   const box=document.getElementById('seek'),input=document.getElementById('seek-in'),list=document.getElementById('seek-list');
   let all=[],hits=[],at=0;
   const plain=t=>t.toLowerCase().replace(/[’']/g,'');
-  // where you are decides how you get there: out of the mines or the lake first, or straight in
-  const leave=()=>{cameFrom=null;if(tracking)dismiss();picked=null;card.style.display='none';Workshop.close();};
-  const land=then=>{leave();if(Mines.isOpen())blackout(()=>{Mines.hide();backToFarm(PIT.x,PIT.z+4,1.05,14);then();});else if(Fishing.isOpen())plunge(false,()=>{Fishing.hide();backToFarm(LAKE.x,LAKE.z+1,0.95,14);then();});else then();};
-  const swim=f=>{if(Fishing.isOpen()){Fishing.go(f);return;}leave();plunge(true,()=>{if(Mines.isOpen())Mines.hide();enterWater();Fishing.go(f);});};
-  const dig=o=>{if(Mines.isOpen()){Mines.find(o);return;}leave();const from=Math.max(0,(o.kind==='treasure'?o.floor:o.best)/5-2);heading=from;blackout(()=>{if(Fishing.isOpen())Fishing.hide();enterMine(from);Mines.find(o);});}; // in two stops above, so you still ride down to it
   function gather(){ // everything there is to find: {name, what it is, colour, other words that lead to it, go}
     const out=[],add=(name,what,color,also,go)=>out.push({name,key:plain(name),what,color,also:also.filter(a=>a[0]).map(([w,why])=>[plain(w),why]),go});
     DATA.forEach((list,r)=>list.forEach(([n],i)=>{const m=MORE[n];add(n,SEASONS[r]+' crop',TINT[r],[...m.love.split(', ').map(w=>[w,'Loved by '+w]),...m.bundles.replace(/\*|( \([^)]*\))/g,'').split(', ').map(w=>[w,w+' bundle'])],()=>land(()=>{show(r,i);jump(r,i);}));}));
@@ -2012,6 +2019,7 @@ canvas.addEventListener('pointerup',e=>{
     for(const o of Mines.FINDS)add(o.name,o.shape==='ore'?o.name==='Coal'?'Mines':'Mine ore':o.shape==='gem'?'Mine gem':'Geode',o.color==='#26242b'?'#b9b4c4':o.light,[],()=>dig(o));
     for(const o of Mines.MONSTERS)add(o.name,'Monster','#ffb59a',(o.drops||'').split(', ').map(w=>w.replace(/ (often|sometimes|rarely|always|\d.*)$/,'')).map(w=>[w,'Drops '+w.toLowerCase()]),()=>dig(o));
     for(const o of Mines.TREASURE)add(o.name,'Mine chest, floor '+o.floor,'#ffd54f',[],()=>dig(o));
+    add('Today','Notice board','#e6b878',['Notice board','Calendar','Festivals','Birthdays'].map(w=>[w,'On the notice board']),()=>land(()=>Workshop.open({today:true})));
     const save=Workshop.save,made=Workshop.made; // your own chests and recipes, once a save is plugged in
     if(save&&made){
       save.chests.forEach((c,n)=>add(c.name+(c.name==='Fridge'?'':' chest'),'Your chest',c.color||'#b9793c',[],()=>land(()=>Workshop.open({chest:n}))));
