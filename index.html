@@ -1562,7 +1562,7 @@ function about(n){ // bundles, gifts and anything your own save has to say about
 function fill(tint,title,rows,note,word,total,loss){
   card.innerHTML=`<header style="background:${tint}"><span>${title}</span><button aria-label="Close">×</button></header>
     <div class="mid" style="max-height:${Math.max(90,innerHeight-foot-(innerWidth<=620?200:88))}px"><dl>${rows.map(([k,x])=>`<div><dt>${k}</dt><dd>${x}</dd></div>`).join('')}</dl>${note?`<p>${note}</p>`:''}</div>
-    <div class="total${loss?' loss':''}"><span>${word}</span><span>${total}</span></div>`;
+    ${word?`<div class="total${loss?' loss':''}"><span>${word}</span><span>${total}</span></div>`:''}`;
   card.querySelector('button').onclick=dismiss;
   card.style.display='block';cardW=card.offsetWidth;cardH=card.offsetHeight;follow();popIn();
 }
@@ -2084,8 +2084,8 @@ const flyTo={ // from the Today board, by name
 function showVillager(p){
   nav('home');picked={flat:true};
   const born=Today.BIRTHDAYS.find(b=>b.name===p.name),all=Villagers.EVERYONE.filter(g=>!p.hates.includes(g));
-  fill(p.color,p.name,[['Address',p.address],['Family',p.family||'None in town'],['Can marry',p.marry?'Yes':'No']],
-    `<b>Loves:</b><span class="loves">${p.loves.map(g=>`<span>${g}</span>`).join('')}</span><b>Also loves:</b> ${all.join(', ')}.${p.hates.length?`<br><b>Hates:</b> ${p.hates.join(', ')}, which most people love.`:''}<br><b>Usually:</b> ${p.where}<a class="page" href="https://stardewvalleywiki.com/${encodeURIComponent(p.name)}" target="_blank" rel="noopener">See ${p.name} on the wiki</a>`,'Birthday',born?born.season+' '+born.day:'');
+  fill(p.color,p.name,[['Birthday',born?born.season+' '+born.day:''],['Lives',p.address],['Can marry',p.marry?'Yes':'No']],
+    `<b>Loves:</b><span class="loves">${p.loves.map(g=>`<span>${g}</span>`).join('')}</span><b>Also loves:</b> ${all.join(', ')}.${p.hates.length?`<br><b>Hates:</b> ${p.hates.join(', ')}, which most people love.`:''}<br><b>Usually:</b> ${p.where}<a class="page" href="https://stardewvalleywiki.com/${encodeURIComponent(p.name)}" target="_blank" rel="noopener">See ${p.name} on the wiki</a>`);
 }
 Workshop.onvisit=(kind,name)=>{if(!diving)flyTo[kind](name);};
 // ---------- search: type a name, and the camera goes there ----------
