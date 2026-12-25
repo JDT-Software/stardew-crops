@@ -137,9 +137,19 @@ function traveller(){ // checks the map, then looks about for the way
   const step=t=>{const c=t%10,up=smooth(Math.max(0,Math.min(1,(c-4)*1.6,(9.4-c)*1.6)));pose(t*0.8%1.06,'Y',up*Math.sin((c-4)*1.25)*0.7);B.head.rotateX((1-up)*0.2);arm();B.upperarml.rotateX(up*0.3);p.g.updateMatrixWorld(true);plan.hold(-0.55);stick.hold(0,0.03);};
   step(0);near(p.g.position,70,step);
 }
+// is this in the picture? Nobody moves while they are out of it
+function sees(camera){const {Frustum,Matrix4,Sphere}=k.THREE,f=new Frustum().setFromProjectionMatrix(new Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)),s=new Sphere();return(at,r)=>f.intersectsSphere(s.set(at,r));}
+// bends the elbow and the shoulder until the hand is where it should be, or as near as the arm goes
+function bring(p,side,to){
+  const {Quaternion}=k.THREE,B=p.bones,hand=B['handslot'+side],at=V(),tip=V(),aim=V(),turn=new Quaternion(),up=new Quaternion();
+  for(let n=0;n<5;n++)for(const b of[B['lowerarm'+side],B['upperarm'+side]]){
+    b.getWorldPosition(at);hand.getWorldPosition(tip).sub(at).normalize();aim.copy(to).sub(at).normalize();
+    b.parent.getWorldQuaternion(up);turn.setFromUnitVectors(tip,aim).multiply(up);b.quaternion.premultiply(turn).premultiply(up.invert());b.updateMatrixWorld(true);
+  }
+}
 window.Folk={
-  hands:{reach,level,extra}, // the tavern's people use these too
+  hands:{reach,level,extra,bring,sees}, // the tavern's people use these too
   arrive(kit){k=kit;fisher();collector();miner();carpenter();farmhand();carrier();friend();gardener();seller();picker();traveller();kit.shade();},
-  step(t,camera,still){if(!still)for(const b of busy)if(camera.position.distanceTo(b.at)<b.far)b.step(t/1000);}
+  step(t,camera,still){if(still||!k)return;const seen=sees(camera);for(const b of busy)if(camera.position.distanceTo(b.at)<b.far&&seen(b.at,5))b.step(t/1000);}
 };
 })();

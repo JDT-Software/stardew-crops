@@ -76,11 +76,9 @@ def hearth(): # rough stones round an open fire, with the chimney going up throu
     for k in range(5):p.append((P('cylinder(.1,.75,segs=6)',(x0+1.95+(k%3)*.21-(.1 if k>2 else 0),BACK-.55,.1+(k//3)*.18),[(90,0,0)]),ember('8a5a36'))) # logs for later
     for x,z,w,h,c in((-1.1,2.2,.2,.3,'c9553f'),(1.05,2.14,.3,.18,'3f8f8b')):p.append(slab(w,.2,h,(x0+x,BACK-1.14,z),c,40,by=.02))
     return p
-def flames(): # drawn without shade. Each tongue leans its own way
-    p=[]
-    for k,(x,y,w,h,c) in enumerate(((0,.5,.3,.95,'ff8a2a'),(-.28,.52,.22,.68,'ff7420'),(.29,.5,.23,.74,'ff7420'),(-.12,.62,.2,.62,'ffc23d'),(.13,.63,.18,.54,'ffc23d'),(0,.7,.13,.36,'fff0a0'))):
-        lean=(noise(k,3)-.5)*.3;p.append((P(turned([(0,0),(w*.8,h*.12),(w,h*.3),(w*.55,h*.65),(0,h)],6),(FIRE+x,BACK-y,.26)),c,{'warp':lambda a,b,d,l=lean:(a+l*max(0,d-.26)**2,b,d)}))
-    return p
+def flame(c,seed): # one tongue of the fire, 1 high, standing on its own foot so the page can make it flicker. Drawn without shade
+    lean=(noise(seed,3)-.5)*.25;return [(P(turned([(0,0),(.25,.12),(.31,.3),(.17,.65),(0,1)],6)),c,{'warp':lambda a,b,d:(a+lean*d*d,b,d)})]
+def rag():return [(P('box(.34,.24,.03)',(0,-.04,-.05)),'f4ead2',{'warp':lambda x,y,z:(x,y,z+.025*math.sin(x*14+y*9))}),(P('box(.34,.05,.034)',(0,-.12,-.05)),'c9553f')]
 def cat(): # asleep in a ball, nose on its tail
     fur=lambda x,y,z:'f4ecdf' if y<-.27 and z<.17 else tone('4a4650',.85+.3*level(noise(round(x*9),round(y*9),round(z*9)),4))
     p=[(P('icosphere(.36,subdiv=2) | scale(1.15,.9,.62)',(0,0,.2)),fur),(P('icosphere(.19,subdiv=1) | scale(1,.9,.85)',(-.27,-.24,.2)),lambda x,y,z:'f4ecdf' if y<-.33 and z<.21 else '4a4650')]
@@ -126,7 +124,7 @@ def bandana():return [(P(turned([(0,1.19),(.26,1.17),(.5,1.03),(.62,.84),(.645,.
     (P('icosphere(.1,subdiv=0)',(.1,.68,.66)),'d8962a'),slab(.12,.05,.34,(.02,.74,.48),'f2b92e',1,[(12,-14,0)],.02),slab(.12,.05,.3,(.2,.73,.5),'f2b92e',2,[(12,16,0)],.02)]
 def flatcap():return [(P(turned([(0,1.14),(.4,1.12),(.68,.98),(.74,.86),(.64,.72),(.6,.62),(0,.68)],13),(0,-.04,0),[(5,0,0)]),lambda x,y,z:tone('6f7a45',.86+.26*level(noise(round(math.atan2(y,x)*2.5),round(z*5))))),
     (P('box(.78,.42,.06)',(0,-.72,.66),[(12,0,0)]),'59633a'),(P('icosphere(.06,subdiv=0)',(0,-.04,1.16)),'59633a')]
-G={'room':room(),'bar':bar(),'lamps':lamps(),'innglow':glow(),'art':art(),'tankard':tankard(),'bandana':bandana(),'flatcap':flatcap(),'hearth':hearth(),'flames':flames(),'cat':cat(),'pool':pool(),'cueball':cueball(),'cue':cue(),'bobble':bobble(),'glasses':glasses(),'novel':novel(),'shadehat':shadehat(),'visor':visor()}
+G={'room':room(),'bar':bar(),'lamps':lamps(),'innglow':glow(),'art':art(),'tankard':tankard(),'bandana':bandana(),'flatcap':flatcap(),'hearth':hearth(),'flame0':flame('ff7a24',1),'flame1':flame('ffc23d',2),'flame2':flame('fff0a0',3),'rag':rag(),'cat':cat(),'pool':pool(),'cueball':cueball(),'cue':cue(),'bobble':bobble(),'glasses':glasses(),'novel':novel(),'shadehat':shadehat(),'visor':visor()}
 
 # ---------- the furniture ----------
 def png(raw): # rows of (r,g,b), from an 8-bit picture that isn't interlaced
