@@ -12,7 +12,7 @@ import base64,hashlib,json,pathlib,struct,sys
 
 FILES={'Barbarian':'cefc311a0e10c7858b6141f5ada7e33268727564fb8ac1347aab97d000669cc6','Knight':'60428e3abc09ba83e595d256e3af8c5c976b46cdae599f0802fc82b4a3445168',
     'Mage':'cf898585da33fab50c724d31605fb931eb2912e6d2280092141e98ca81ad507d','Rogue':'e825437cd4d2ee9c1960b517a74a69101e33eb409ae7fa8cedc7134a998fbb7d','Rogue_Hooded':'93e6e25213009952276d9cf34f5d96a243767334c66f280db0433ddfabb91545'}
-CLIPS=['1H_Melee_Attack_Chop','2H_Ranged_Aiming','Idle','Sit_Chair_Idle','Unarmed_Idle']
+CLIPS=['1H_Melee_Attack_Chop','2H_Ranged_Aiming','Idle','PickUp','Sit_Chair_Idle','Unarmed_Idle']
 SLOTS=['handslot.l','handslot.r'] # nothing hangs from these in the pack, but our own tools will
 KIND={5126:('f',4),5125:('I',4),5123:('H',2),5121:('B',1)};WIDE={'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4,'MAT4':16}
 FINE=10000 # positions are stored as ten-thousandths

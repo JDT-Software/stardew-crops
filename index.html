@@ -34,7 +34,7 @@ button:focus-visible{outline:3px solid #2f8fe0;outline-offset:2px}
 button{font:22px 'VT323',monospace;color:#3b2212;background:#ffe9b8;border:3px solid #3b2212;min-height:44px;padding:4px 18px;cursor:pointer}
 button[aria-pressed=true]{background:#ffd54f}
 #card{left:50%;top:50%;transform:translate(-50%,-100%);display:none;width:280px;max-width:calc(100% - 24px);padding:0;background:#4a2a14;color:#fff4d6;border-color:#ffb627;box-shadow:0 0 0 3px #3b2212,0 10px 24px rgba(0,0,0,.45);font-size:17px;line-height:1.05}
-#say{position:fixed;width:max-content;z-index:3;transform:translate(-50%,-100%);max-width:min(420px,calc(100vw - 140px));box-sizing:border-box;padding:6px 12px;background:#fff4d6;color:#2a1608;border:3px solid #3b2212;font-size:19px;line-height:1.1;text-align:center;pointer-events:none}#say[hidden]{display:none}
+#say{position:fixed;width:max-content;z-index:3;transform:translate(-50%,-100%);max-width:min(420px,calc(100vw - 76px));box-sizing:border-box;padding:6px 12px;background:#fff4d6;color:#2a1608;border:3px solid #3b2212;font-size:19px;line-height:1.1;text-align:center;pointer-events:none}#say[hidden]{display:none}#say div{display:flex;gap:6px;justify-content:center;margin-top:5px}#say button{pointer-events:auto;min-height:40px;padding:0 14px;font-size:19px;background:#ffd54f}#say button[aria-pressed=true]{background:#ffb627}
 #say:after{content:'';position:absolute;left:calc(50% + var(--tip,0px));bottom:-11px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#3b2212}
 #card{transform-origin:0 0}
 .drop{position:fixed;z-index:3;width:18px;height:18px;margin:-9px;border-radius:50%;background:#ffd21f;border:2px solid #a86b00;box-shadow:inset 0 0 0 3px #ffe97a;pointer-events:none}
@@ -182,7 +182,8 @@ button[aria-pressed=true]{background:#ffd54f}
 <script src="workshop.js?v=13"></script>
 <script src="today.js?v=4"></script>
 <script src="villagers.js?v=2"></script>
-<script src="people.js?v=2"></script>
+<script src="people.js?v=3"></script>
+<script src="folk.js?v=1"></script>
 <script src="scenery-data.js?v=4"></script>
 <script src="fish-data.js?v=2"></script>
 <script src="fishing.js?v=4"></script>
@@ -386,7 +387,7 @@ put(new THREE.CircleGeometry(400,40),'ground',0,G-1,0).rotation.x=-Math.PI/2;
 const PEN={w:7,d:5.8},FIELD={w:12,d:5.8};
 const pens=[-1,1].flatMap((side,s)=>YARDS[s].map((o,tier)=>({side,tier,...o})));
 const POND={r:3.1};[POND.x,POND.z]=out(pens[4],2.6,0);
-const LAKE={x:4,z:-42,w:10,d:5.6}; // the way down to the fish
+const LAKE={x:4,z:-42,w:10,d:5.6,shells:[10.3,-47.75]}; // the way down to the fish
 const PIT={x:-17,z:-41,turn:0.34}; // the way into the mountain
 const HALL={x:24,z:-38,turn:-0.28}; // the Community Center, right of the lake
 const within=(o,x,z,w,d)=>{const [a,b]=into(o,x,z);return Math.abs(a)<w&&Math.abs(b)<d;};
@@ -606,8 +607,8 @@ const lakeParts=[];
   const bank=(by,c,y)=>{const sh=new THREE.Shape();for(let n=0;n<22;n++){const a=n/22*Math.PI*2,k=1+Math.sin(n*2.3)*0.045;sh[n?'lineTo':'moveTo'](Math.cos(a)*(LAKE.w+by)*k,Math.sin(a)*(LAKE.d+by)*k);}
     const m=put(new THREE.ExtrudeGeometry(sh,{depth:0.12,bevelEnabled:false}),c,LAKE.x,y,LAKE.z);m.rotation.x=-Math.PI/2;m.castShadow=false;lakeParts.push(m);};
   bank(0.6,'#d8b57c',G-0.03);bank(0,'water',G+0.02);bank(-1.3,'deep',G+0.04);
-  many(gem(),Array.from({length:30},(_,n)=>{const a=n/30*Math.PI*2+rnd()*0.15,front=Math.sin(a)>0.86;return[LAKE.x+Math.cos(a)*(LAKE.w+0.7),front?G-0.6:G+0.12,LAKE.z+Math.sin(a)*(LAKE.d+0.7),0.6+rnd()*0.6,0.4+rnd()*0.4,0.6+rnd()*0.5,0.85+rnd()*0.3,rnd()*6];}),'#9aa0a6',!phone);
-  many(new THREE.ConeGeometry(0.5,1,4).translate(0,0.5,0),Array.from({length:40},(_,n)=>{const a=Math.PI*(1.05+0.9*(n/40))+rnd()*0.1;return[LAKE.x+Math.cos(a)*(LAKE.w-0.3),G,LAKE.z+Math.sin(a)*(LAKE.d-0.3),0.16,1+rnd()*1.1,0.16,0.85+rnd()*0.3,rnd()*6,(rnd()-0.5)*0.3];}),'#6f9a3a');
+  many(gem(),Array.from({length:30},(_,n)=>{const a=n/30*Math.PI*2+rnd()*0.15,front=Math.sin(a)>0.86;return[LAKE.x+Math.cos(a)*(LAKE.w+0.7),front?G-0.6:G+0.12,LAKE.z+Math.sin(a)*(LAKE.d+0.7),0.6+rnd()*0.6,0.4+rnd()*0.4,0.6+rnd()*0.5,0.85+rnd()*0.3,rnd()*6];}).filter(([x,,z])=>Math.hypot(x-LAKE.shells[0],z-LAKE.shells[1])>1.5),'#9aa0a6',!phone);
+  many(new THREE.ConeGeometry(0.5,1,4).translate(0,0.5,0),Array.from({length:40},(_,n)=>{const a=Math.PI*(1.05+0.9*(n/40))+rnd()*0.1;return[LAKE.x+Math.cos(a)*(LAKE.w-0.3),G,LAKE.z+Math.sin(a)*(LAKE.d-0.3),0.16,1+rnd()*1.1,0.16,0.85+rnd()*0.3,rnd()*6,(rnd()-0.5)*0.3];}).filter(([x,,z])=>Math.hypot(x-LAKE.shells[0],z-LAKE.shells[1])>2.2),'#6f9a3a'); // none in front of whoever is picking shells
   many(new THREE.CylinderGeometry(0.5,0.5,1,8),[[-6,-1.6,1.3],[-4.9,-0.7,0.9],[6.2,-2.2,1.2],[7,-0.9,1],[-7,1.2,0.8]].map(([x,z,w])=>[LAKE.x+x,G+0.18,LAKE.z+z,w,0.06,w,0.9+rnd()*0.2]),'#4f9e30');
   const box=new THREE.BoxGeometry(1,1,1),deck=many(box,Array.from({length:13},(_,n)=>[LAKE.x+(rnd()-0.5)*0.12,G+0.42,LAKE.z+LAKE.d+0.9-n*0.44,2.1,0.12,0.38,0.86+rnd()*0.26,(rnd()-0.5)*0.05]),'#b07b45',true);
   many(new THREE.CylinderGeometry(0.5,0.5,1,6),[-1,1].flatMap(x=>[0.6,-1.9,-4.2].map(z=>[LAKE.x+x,G+0.35,LAKE.z+LAKE.d+z,0.24,1.1,0.24])),'#7a4d28',true);
@@ -1258,11 +1259,11 @@ const fireLight=phone?null:new THREE.PointLight('#ff8a3a',0,9,1.6);if(fireLight)
 const hotBar=new THREE.Mesh(new THREE.BoxGeometry(0.62,0.09,0.17),lit('#ff8a2a'));hotBar.position.set(0.05,1.21,0.1);forge.add(hotBar);
 // people you can tap: {name, line: what they say, knows: villagers, at(v): above their head, turn, tilt, far: where the camera goes, spot}
 const folk=[],reach=new THREE.MeshBasicMaterial();
-function standAt(o,person,k,at){ // a plain box around them is what you tap, so a phone needn't be exact
+function standAt(o,person,k,at,floor=0.02){ // a plain box around them is what you tap, so a phone needn't be exact
   const m=new THREE.Mesh(new THREE.BoxGeometry(1.5,2.4,1.5).translate(0,1.2,0),reach);m.visible=false;m.userData.folk=o;person.g.add(m);folk.push(m);
   person.g.scale.setScalar(k);person.g.position.set(...at);person.mesh.castShadow=false; // the big shadow map stands still, so they get a soft round one like the animals
-  const s=new THREE.Mesh(disc,dark);s.scale.setScalar(1.2);s.position.y=0.02;person.g.add(s);
-  o.at=v=>person.bones.head.getWorldPosition(v).setY(v.y+1.2*k);
+  const s=new THREE.Mesh(disc,dark);s.scale.setScalar(1.2);s.position.y=floor;person.g.add(s);
+  o.at=v=>person.bones.head.getWorldPosition(v).setY(v.y+(1.2+(o.hat||0))*k);
 }
 const wear=(bone,name)=>{const m=new THREE.Mesh(piece(name,'GEAR'),carvedPaint);bone.add(m);return m;};
 let smithy=null; // the smith, once the people have loaded
@@ -1567,14 +1568,19 @@ function follow(){
 const say=document.getElementById('say');
 function speak(){
   const o=tracking&&tracking.folk;if(!o){if(!say.hidden)say.hidden=true;return;}
-  if(say.hidden){say.textContent=o.line;say.hidden=false;}
-  o.at(anchor).project(camera);const half=say.offsetWidth/2+10,x=(anchor.x+1)/2*innerWidth,y=(1-anchor.y)/2*innerHeight,px=Math.min(innerWidth-half,Math.max(half,x));
+  if(say.hidden||say.who!==o){ // one name opens its card straight away, so only two or more get buttons
+    say.who=o;say.textContent=o.line;say.hidden=false;
+    if(o.knows.length>1){const row=document.createElement('div');for(const n of o.knows){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{picked={flat:true};aboutVillager(Villagers.find(n));for(const q of row.children)q.setAttribute('aria-pressed',q===b);};row.appendChild(b);}say.appendChild(row);}
+  }
+  o.at(anchor).project(camera);const half=say.offsetWidth/2+10,x=(anchor.x+1)/2*innerWidth,y=(1-anchor.y)/2*innerHeight,px=Math.min(innerWidth-half-(innerWidth<=620?52:0),Math.max(half,x));
   say.style.left=px+'px';say.style.top=Math.max(say.offsetHeight+(innerWidth<=620?66:12),y)+'px';say.style.setProperty('--tip',Math.max(-half+30,Math.min(half-30,x-px))+'px');
 }
 function meet(o){ // over to a person, who tells you about someone they know
-  const p=Villagers.find(o.knows[0]),from=tracking&&tracking.folk?tracking.from:{turn:polar.setFromVector3(arm.copy(camera.position).sub(controls.target)).theta,tilt:polar.phi,far:polar.radius,at:controls.target.clone()};
-  const back=()=>{tracking=null;nav('stay');Object.assign(glide.to,from);}; // closing the card puts you back where you were
-  track({folk:o,from,back},0,o.turn,o.tilt,o.far,o.spot);picked={flat:true};aboutVillager(p);
+  if(tracking&&tracking.folk===o)return;
+  const lake=tracking&&tracking.folk?tracking.lake:visiting===3,from=tracking&&tracking.folk?tracking.from:{turn:polar.setFromVector3(arm.copy(camera.position).sub(controls.target)).theta,tilt:polar.phi,far:polar.radius,at:controls.target.clone()};
+  const back=()=>{tracking=null;if(lake){lakeView();return;}nav('stay');Object.assign(glide.to,from);}; // closing the card puts you back where you were
+  track({folk:o,from,lake,back},0,o.turn,o.tilt,o.far,o.spot);
+  if(o.knows.length===1){picked={flat:true};aboutVillager(Villagers.find(o.knows[0]));}else{picked=null;card.style.display='none';}
 }
 function show(r,i){
   const l=plants[r+'_'+i],tall=H(DATA[r][i][1]),[x,z]=spot(r,i);pop(l);
@@ -1735,7 +1741,7 @@ const ready=gltf=>{
     const move=!still.matches;
     const k=move?Math.min(1,Math.max(0,(t-start)/1200)):1,e=1-Math.pow(1-k,3);
     if(!grown){for(const b of bars){const s=Math.max(0.001,e);b.g.scale.y=s;b.g.position.y=0.3*(1-s);}renderer.shadowMap.needsUpdate=true;if(k===1)grown=true;}
-    if(!called&&grown&&!tuning&&t-start>3000){called=true;People.load().then(hire).catch(()=>{});} // the people come last, so the farm is never slower to appear. Without them it still works
+    if(!called&&grown&&!tuning&&t-start>3000){called=true;People.load().then(()=>{hire();Folk.arrive({THREE,scene,standAt,wear,landY,LAKE,G});}).catch(()=>{});} // the people come last, so the farm is never slower to appear. Without them it still works
     beamPaint.forEach((m,r)=>m.opacity=(0.35+0.65*bright[r])*(move?0.9+0.1*Math.sin(t/900+r*2):1)); // a slow, gentle pulse
     for(const c of crops){const h=H(DATA[c.r][c.i][1]);let up=0,turn=0;
       if(c.start){
@@ -1753,7 +1759,7 @@ const ready=gltf=>{
     }
     const under=Fishing.isOpen()?Fishing:Mines.isOpen()?Mines:Hall.isOpen()?Hall:null;
     if(phone&&under!==Mines&&(visiting===4||heading!==null))Mines.warm(heading===null?4:8,heading??0); // the floors you will arrive at get ready while the cart waits, or the screen goes dark
-    if(under){if(move)glint.value=t/1000%3600;under.step(t,dt);if(under===Mines&&!tracking)keepLevel();}else{weather(t,dt);roam(t,dt);lids(dt);smith(t,dt);leap(dt);roll(dt);}
+    if(under){if(move)glint.value=t/1000%3600;under.step(t,dt);if(under===Mines&&!tracking)keepLevel();}else{weather(t,dt);roam(t,dt);lids(dt);smith(t,dt);if(window.Folk)Folk.step(t,camera,still.matches);leap(dt);roll(dt);}
     turnSigns(t);steer(dt);renderer.render(under?under.root:scene,camera);follow();speak();
   });
 };
@@ -2081,16 +2087,17 @@ canvas.addEventListener('pointerup',e=>{
   if(Mines.isOpen()){if(!Mines.tap(ray.ray)&&tracking)dismiss();return;}
   if(diving)return;
   if(visiting===4&&trolley.out>0.9&&ray.ray.distanceToPoint(trolley.g.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,0.7,0)))<1.2){descend();return;}
-  if(visiting===3&&leaper.m.visible&&ray.ray.distanceToPoint(leaper.m.position)<1.5){fish();return;}
+  const someone=ray.intersectObjects(folk)[0];
+  if(!someone&&visiting===3&&leaper.m.visible&&ray.ray.distanceToPoint(leaper.m.position)<1.5){fish();return;}
   const name3d=ray.intersectObjects(signs.filter(m=>m.visible&&m.parent===scene),false)[0]; // the names can be tapped too
   const pet=ray.intersectObjects(pets)[0],crop=ray.intersectObjects(picks)[0];
   if(pet&&(!crop||pet.distance<crop.distance)){const a=pet.object.userData.animal;hop(a);showAnimal(a);return;}
-  if(name3d&&(!crop||name3d.distance<crop.distance)&&(!pet||name3d.distance<pet.distance)){
+  if(name3d&&(!someone||name3d.distance<someone.distance)&&(!crop||name3d.distance<crop.distance)&&(!pet||name3d.distance<pet.distance)){
     const d=name3d.object.userData;
     if(d.title)document.getElementById('about').click();else if(d.craft)Workshop.open();else if(d.today)Workshop.open({today:true});else if(d.pit)mineView();else if(d.descend)descend();else if(d.dive)fish();else if(d.lake)lakeView();else if(d.hall)hallView();else if(d.pen)showHome(d.pen);else if(d.chest>=0)Workshop.open({chest:d.chest});else if(d.season>=0)highlight(d.season);else if(d.crop){show(...d.crop);jump(...d.crop);}else{const n=names.find(n=>n.of===d.pet);hop(n.a);showAnimal(n.a);}
     return;
   }
-  const bench=ray.intersectObjects(shopParts)[0],someone=ray.intersectObjects(folk)[0],pinned=notice&&ray.intersectObject(notice)[0];
+  const bench=ray.intersectObjects(shopParts)[0],pinned=notice&&ray.intersectObject(notice)[0];
   if(someone&&(!crop||someone.distance<crop.distance)&&(!bench||someone.distance<bench.distance+0.6)){meet(someone.object.userData.folk);return;}
   if(pinned&&(!crop||pinned.distance<crop.distance)&&(!bench||pinned.distance<bench.distance)){Workshop.open({today:true});return;}
   if(bench&&(!crop||bench.distance<crop.distance)){const n=bench.object.userData.chest;Workshop.open(n>=0?{chest:n}:undefined);return;}

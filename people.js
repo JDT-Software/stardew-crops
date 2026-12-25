@@ -50,7 +50,7 @@ const People=window.People={
   ready:()=>!!raw,
   load(){ // the same promise every time, so it is only fetched once
     if(wait)return wait;const fetched=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src+' did not load'));document.head.appendChild(s);});
-    return wait=Promise.all([fetched('people-data.js?v=1'),fetched('gear-data.js?v=1')]).then(unpack);
+    return wait=Promise.all([fetched('people-data.js?v=2'),fetched('gear-data.js?v=2')]).then(unpack);
   },
   make({body,head=body,...look}){
     const {THREE}=kit,all=PEOPLE.bones.map(([name,,at,turn])=>{const b=new THREE.Bone();b.name=name;b.position.fromArray(at);b.quaternion.fromArray(turn);return b;}),g=new THREE.Group();
@@ -59,7 +59,7 @@ const People=window.People={
     mesh.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1.2,0),2.4); // room for a raised arm, so it needn't be measured again every frame
     g.add(mesh);mesh.bind(new THREE.Skeleton(all,PEOPLE.bones.map(b=>new THREE.Matrix4().fromArray(b[4]))),new THREE.Matrix4());
     const mixer=new THREE.AnimationMixer(g);
-    return{g,mesh,mixer,bones:Object.fromEntries(all.map(b=>[b.name,b])),play(name){mixer.stopAllAction();return mixer.clipAction(clip(name)).play();}};
+    return{g,mesh,mixer,bones:Object.fromEntries(all.map(b=>[b.name,b])),clip:name=>mixer.clipAction(clip(name)),play(name){mixer.stopAllAction();return mixer.clipAction(clip(name)).play();}};
   }
 };
 })();
