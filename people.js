@@ -1,4 +1,4 @@
-// The people: any head on any body, in clothes of our own colours. The models are in people-data.js, which a computer fetches once the farm is on screen, and a phone straight away.
+// The people: any head on any body, in clothes of our own colours. The models are in people-data.js, which is fetched straight away.
 // People.load().then(()=>People.make({body:'Mage',head:'Knight',skin:'#dba57c',top:'#2f8a8b'})) gives {g, mesh, bones, play(name)}
 (()=>{
 // a texture is eight columns by four rows of colour ramps, so new clothes only mean painting a few squares again: 'column,row'
@@ -62,5 +62,5 @@ const People=window.People={
     return{g,mesh,mixer,bones:Object.fromEntries(all.map(b=>[b.name,b])),clip:name=>mixer.clipAction(clip(name)),play(name){mixer.stopAllAction();return mixer.clipAction(clip(name)).play();}};
   }
 };
-if(matchMedia('(pointer: coarse)').matches)People.load().catch(()=>{}); // on a phone they are there from the first picture
+People.load().catch(()=>{}); // fetched straight away, so they are there from the first picture
 })();
