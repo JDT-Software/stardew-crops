@@ -180,7 +180,7 @@ Sources: [Calendar](https://stardewvalleywiki.com/Calendar), [Festivals](https:/
 
 - [x] **1. One card.** Take one villager. Birthday and loved gifts are in the table below. Get their address and a short line on where they usually are from their own wiki page. Show the gifts as chips, link to their page, and open the card from search.
   *Check:* approve the card before doing the rest.
-- [ ] **2. The other 33, a season at a time.** Four commits, in the order of the table below.
+- [x] **2. The other 33, a season at a time.** Four commits, in the order of the table below.
   *Check:* pick three from each batch and compare them with the wiki.
 - [ ] **3. Pack the people.** A script in `tools/` that takes the five characters and only the animations we use, and writes `people-data.js`. Leave out the weapons, capes and the other animations. Load it after the farm is on screen, so the first view isn't slower.
   *Check:* the file is about 1 MB (store positions and normals as small whole numbers), and a picture of all five standing side by side.
