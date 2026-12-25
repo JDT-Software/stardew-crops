@@ -142,9 +142,13 @@ Sources: [Calendar](https://stardewvalleywiki.com/Calendar), [Festivals](https:/
 
 ## 4. Villagers
 
-**Goal:** a small green with a mailbox for everyone in town. Beside each mailbox stands something that person loves. Tap it for their birthday, loved gifts, and where to find them.
+**Goal:** a tavern you can walk into, with a seat for everyone in town. On the plate in front of each seat is something that person loves. Tap a seat for their birthday, loved gifts, and where to find them.
 
-**No models of the villagers themselves.** They're the game's own characters, so don't draw or sculpt them, or work from pictures of them. Each card links to that person's page on the wiki, where you can see them.
+**Where:** `hall.js` shows how to build a room you step into, with its own way in and out.
+
+**No models of the villagers themselves,** and nothing made to look close to them. They're the game's own characters, so don't work from pictures of them. Don't copy the game's saloon either. Each card links to that person's page on the wiki, where you can see them.
+
+**The people in the tavern are our own.** A badger runs the bar, and a few other animals of our own design sit around with a drink. They have no names from the game and don't stand in for anyone.
 
 **Why a loved gift:** it tells you something useful before you even tap, no two people have the same one, and 21 of the 34 are models we already have. Sculpt the other 13 as plain objects from everyday life, not copies of the game's pictures.
 
@@ -152,25 +156,28 @@ Sources: [Calendar](https://stardewvalleywiki.com/Calendar), [Festivals](https:/
   *Check:* approve the card before doing the rest.
 - [ ] **2. The other 33, a season at a time.** Four commits, in the order of the table.
   *Check:* pick three from each batch and compare them with the wiki.
-- [ ] **3. Pick a spot, and make one.** Suggest two places for the green. Then make one mailbox, with one gift beside it on a tree stump.
-  *Check:* this sets the style and size, so get both approved before step 4.
-- [ ] **4. The 21 gifts we already have.** Reuse the crop, mine, fish and flower models at a size that suits the stump. Don't make new copies of the data. Load nothing extra until it's needed.
-  *Check:* every one can be recognised at phone size.
-- [ ] **5. The 13 new gifts.** Use Sculta, at 150 triangles or fewer each. Three commits:
+- [ ] **3. Pick a spot.** Put a plain box where the tavern could go, with a path to it. Suggest two places.
+  *Check:* wait for a choice before sculpting anything.
+- [ ] **4. The outside.** Our own small tavern, in the style of the barns and the hall, with a sign and warm windows.
+- [ ] **5. The room, with one table.** Step inside to a wooden room with a bar, lamps, barrels and the badger. Put out one table with four seats, using gifts we already have: Haley, Pam, Lewis and Vincent. Tapping a seat opens the card.
+  *Check:* this sets the style, so get it approved before step 6.
+- [ ] **6. The other tables.** One long table for each birthday season, in that season's colour: 8 seats for spring, 9 for summer, 8 for fall and 9 for winter. Put out the 21 gifts we already have, without making new copies of the data. Leave an empty plate for the rest.
+  *Check:* every name can be read, and every seat tapped, at phone size.
+- [ ] **7. The 13 new gifts.** Use Sculta, at 150 triangles or fewer each. Three commits:
   1. Orange, Peach, Cactus Fruit, Leek and Roasted Hazelnuts (in a bowl)
   2. Pizza, Pumpkin Pie, Complete Breakfast and Goat Cheese
   3. Coffee, Price Catalogue (a plain book), Duck Feather and Ostrich Egg
   *Check:* a picture of each batch side by side.
-- [ ] **6. The whole green.** Put all 34 out, grouped by the season of their birthday, with a colour for each season. The mailboxes should be one instanced model.
-  *Check:* triangles and frame rate at phone size. If it's too much, only show the gifts when the camera is near.
-- [ ] **7. Whose birthday is it?** With a save plugged in, raise the flag on the mailbox of anyone with a birthday today or tomorrow.
+- [ ] **8. The regulars.** Three or four more animals of our own, with small idle movements: a sip, a nod, a look around. They hold still with reduced motion.
+  *Check:* triangles and frame rate at phone size.
+- [ ] **9. Whose birthday is it?** With a save plugged in, light a candle at the seat of anyone with a birthday today or tomorrow.
   *Check:* it matches the Today board.
-- [ ] **8. Hook things up.** Crop cards say who loves a crop, so make those names tappable. Do the same for birthdays on the Today board. Gifts on a villager's card should fly to that crop, fish or gem if we have it.
-- [ ] **9. Your save.** Show hearts, and whether you've talked to them and given gifts this week.
+- [ ] **10. Hook things up.** Crop cards say who loves a crop, so make those names tappable. Do the same for birthdays on the Today board. Gifts on a villager's card should fly to that crop, fish or gem if we have it.
+- [ ] **11. Your save.** Show hearts, and whether you've talked to them and given gifts this week.
   *Check:* compare with the game's own social page.
-- [ ] **10. Finish.** Add the green to search, and to the bottom bar if it fits on a phone. Update the README and the welcome box.
+- [ ] **12. Finish.** Add the tavern to search, and to the bottom bar if it fits on a phone. Update the README and the welcome box.
 
-| Birthday | Villager | Stands beside the mailbox | Model | Everything they love |
+| Birthday | Villager | On their plate | Model | Everything they love |
 |---|---|---|---|---|
 | Spring 4 | Kent | Roasted Hazelnuts | **new** | Fiddlehead Risotto, Roasted Hazelnuts |
 | Spring 7 | Lewis | Hot Pepper | crop | Autumn's Bounty, Glazed Yams, Green Tea, Hot Pepper, Vegetable Medley |
