@@ -95,12 +95,14 @@ button[aria-pressed=true]{background:#ffd54f}
 
 .tray .fish{display:flex;gap:5px;overflow-x:auto;overscroll-behavior:contain;padding-bottom:4px;scrollbar-width:thin;scrollbar-color:#ffb627 #2a1608}
 .tray .fish button{flex:none;min-height:46px;background:#ffe9b8;line-height:.95}.tray .fish .new{background:#12313f;color:#bfeaf5}.tray .fish .need{box-shadow:inset 0 -5px 0 #3fae52}
-.tray .fish .away{background:#63391c;color:#f0c987;border-style:dashed}.tray small{display:block;font-size:16px}
+.tray .fish .away{background:#63391c;color:#f0c987;border-style:dashed}.tray small{display:block;font-size:16px}.tray .fish .lured{box-shadow:inset 0 -5px 0 #b46be0}.tray .fish .aimed{background:#ffd54f;color:#2a1608}
+.tray .lure{display:flex;align-items:center;gap:10px}.tray .lure p{margin:0;flex:1;min-width:0;min-height:2em;display:flex;align-items:center;font-size:18px;line-height:1;color:#f6deb2}
+.tray select{flex:none;height:40px;max-width:180px;padding:0 6px;font:inherit;font-size:20px;background:#fff4d6;color:#2a1608;border:2px solid #2a1608;border-radius:0;cursor:pointer}
 .tray :focus-visible{outline:3px solid #2f8fe0;outline-offset:1px}
 #surface{display:none;position:fixed;left:14px;top:14px;z-index:2;background:#ffd54f}
 .diving #surface{display:block}.diving #bar,.diving #about{display:none}
 @media(min-width:621px){.tray{grid-template-columns:1fr 1fr}.tray>div{grid-column:1/-1}}
-@media(max-width:620px){.tray.hooked{display:none}.tray{padding:8px;gap:6px}.tray .four{flex-basis:100%}}
+@media(max-width:620px){.tray .lure p{min-height:3em}.tray.hooked{display:none}.tray{padding:8px;gap:6px}.tray .four{flex-basis:100%}}
 @media(max-height:560px){.diving #nav,.tray.hooked{display:none}}
 #splash{position:fixed;inset:-30% 0;z-index:4;pointer-events:none;background:linear-gradient(#e9fbff,#7fd3ea 9%,#2f93b6 40%,#2f93b6 60%,#7fd3ea 91%,#e9fbff);transform:translateY(110%)}
 #splash span{position:absolute;border:3px solid #dff6ff;border-radius:50%;background:rgba(255,255,255,.25)}
@@ -172,7 +174,7 @@ button[aria-pressed=true]{background:#ffd54f}
 <script src="today.js?v=4"></script>
 <script src="scenery-data.js?v=3"></script>
 <script src="fish-data.js?v=2"></script>
-<script src="fishing.js?v=3"></script>
+<script src="fishing.js?v=4"></script>
 <script src="mines.js?v=4"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
@@ -1735,7 +1737,7 @@ function lakeView(){ // down to the water's edge, looking along the dock
   Workshop.close();nav('stay');tracking=null;picked=null;card.style.display='none';visiting=3;mark();
   const wide=Math.tan(camera.fov*Math.PI/360)*camera.aspect;
   Object.assign(glide.to,{turn:0.34,tilt:Math.PI/2-0.2,far:Math.min(17,Math.max(11,4.3/wide))});glide.to.at.set(LAKE.x+0.3,1.75,LAKE.z+0.4);
-  const {state,FISH,bites,shape,skin}=Fishing,able=FISH.filter(f=>!f.legend&&f.inches<70&&(bites(f,state,'r')||bites(f,state,'l'))),f=able[Math.random()*able.length|0]||FISH.find(f=>f.id==='142');
+  const {state,FISH,bites,shape,skin}=Fishing,plain_={...state,bait:''},able=FISH.filter(f=>!f.legend&&f.inches<70&&(bites(f,plain_,'r')||bites(f,plain_,'l'))),f=able[Math.random()*able.length|0]||FISH.find(f=>f.id==='142');
   if(!window.FISH){fish();return;}
   if(!bites(f,state))Fishing.set({water:bites(f,state,'l')?'l':'r'}); // so it is there when you follow it down
   leaper.m.geometry=shape(f.id);if(!leaper.sign){

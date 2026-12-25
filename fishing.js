@@ -65,14 +65,32 @@ const FISH=RAW.split('\n').map((l,n)=>{
   return{n,id,name,price:+price,waters:Object.fromEntries(waters.split(',').map(w=>w.split('='))),where,hours:hours?hours.split(' ').map(h=>h.split('-').map(Number)):null,sky,hard:hard.trim(),inches:+inches,bundle,legend:LEGENDS.includes(id)};
 });
 const YEAR='SUFW',SEASON=['Spring','Summer','Fall','Winter'],WATERS=[['r','River'],['l','Lake'],['o','Ocean'],['h','Hidden']];
-const bites=(f,s,w=s.water)=>!!f.waters[w]&&f.waters[w].includes(YEAR[s.season])&&(!f.sky||f.sky===(s.rain?'r':'s'))&&(!f.hours||f.hours.some(([a,b])=>s.hour>=a&&s.hour<b));
+const bites=(f,s,w=s.water)=>!!f.waters[w]&&s.bait==='magic'||!!f.waters[w]&&f.waters[w].includes(YEAR[s.season])&&(!f.sky||f.sky===(s.rain?'r':'s'))&&(!f.hours||f.hours.some(([a,b])=>s.hour>=a&&s.hour<b));
 const clock=h=>{const x=h%24;return(x%12||12)+(x<12?' AM':' PM');};
 const span=f=>f.hours?f.hours.map(([a,b])=>clock(a)+' to '+clock(b)).join(', '):'Any time';
-const API=window.Fishing={FISH,bites,span,isOpen:()=>false};
+// what each bait does, from the wiki's Bait, Magic Bait and Targeted Bait pages. Only the last two change which fish you get
+const BAITS=[['','No bait','Pick a bait to see what it changes.'],
+  ['bait','Bait','Half the wait for a bite, and less trash. Same fish.'],
+  ['deluxe','Deluxe Bait','67% less wait, and a bigger fishing bar. Same fish.'],
+  ['wild','Wild Bait','62.5% less wait, and maybe two at once. Same fish.'],
+  ['challenge','Challenge Bait','62.5% less wait. Three for a perfect catch. Same fish.'],
+  ['magnet','Magnet','Half the wait, and twice the chance of treasure. Same fish.'],
+  ['magic','Magic Bait','Any season, time or weather, but only in a fish’s own spot.'],
+  ['target','Targeted Bait','Tap a fish to choose its bait.']];
+const SURE={158:10,161:9,162:8},SUBMARINE=['798','799','800']; // Mines fish get a flat bonus instead, and submarine fish only the extra tries
+function aimed(f,s,got){ // what a fish's own bait does for it right now
+  if(f.legend&&got)return`You’ve caught ${f.name}. You can’t catch another.`;
+  if(!bites(f,s))return`${f.name} isn’t biting now. Its bait would bring more trash.`;
+  if(SURE[f.id])return`${f.name} Bait adds ${SURE[f.id]}% to its chance.`;
+  if(f.id==='Goby')return'Goby Bait adds at least 20% to its chance.';
+  if(SUBMARINE.includes(f.id))return`${f.name} Bait gives you extra tries at hooking it.`;
+  return`${f.name} Bait: ${f.legend?'at least':'up to'} 1.66 times the chance, plus extra tries.`;
+}
+const API=window.Fishing={BAITS,aimed,FISH,bites,span,isOpen:()=>false};
 
 API.start=kit=>{
   const {THREE,camera,money,still,phone}=kit;
-  const state={water:'r',season:0,rain:false,hour:12};
+  const state={water:'r',season:0,rain:false,hour:12,bait:'',aim:null}; // aim: the fish a Targeted Bait is made from
   let open=false,hooked=null,time=0;
   const root=new THREE.Scene(); // a world of its own, drawn instead of the farm while you are under water
   root.background=new THREE.Color();root.fog=new THREE.Fog('#2f93a6',12,41);
@@ -234,20 +252,24 @@ API.start=kit=>{
     const got=caught(f),want=needed(f),bundle=want?want.bundle:f.bundle;
     kit.card(f.legend?'#ffd54f':'#8fd8e8',f.name,[['Season',seasonsOf(f)],['Time',span(f)],['Weather',f.sky?f.sky==='r'?'Rain':'Dry':'Any'],['Difficulty',f.hard.split(' ')[0]],['Moves',f.hard.split(' ')[1]],['Up to',f.inches+' in'],
       ['Silver',money(Math.floor(f.price*1.25))],['Gold',money(Math.floor(f.price*1.5))],['Iridium',money(f.price*2)]],
-      `<b>Where:</b> ${f.where}.${bundle?`<br><b>Bundle:</b> ${bundle}${want?'. Still needed':''}.`:''}${got===null?'':`<br>${got?'You have caught this one.':'You haven’t caught this one yet.'}`}${f.legend?'<br>Legendary: one catch per save.':''}`,'Sells for',money(f.price));
+      `<b>Where:</b> ${f.where}.${bundle?`<br><b>Bundle:</b> ${bundle}${want?'. Still needed':''}.`:''}${got===null?'':`<br>${got?'You have caught this one.':'You haven’t caught this one yet.'}`}${f.legend?'<br>Legendary: one catch per save.':''}${extra(f)?'<br><b>Magic Bait:</b> it wouldn’t bite now without it.'+(SUBMARINE.includes(f.id)?' Fish from the beach’s southwest corner.':''):state.bait==='target'&&state.aim===f.id?`<br><b>Targeted Bait:</b> ${aimed(f,state,got)}`:''}`,'Sells for',money(f.price));
   }
+  const extra=f=>state.bait==='magic'&&!bites(f,{...state,bait:''}); // only here because of the bait
   function go(f){ // turn the season, the weather and the clock to when this fish bites, then bring it to the hook
-    const c={};if(!f.waters[state.water])c.water=Object.keys(f.waters)[0];const w=c.water||state.water;
+    const c={};if(!f.waters[state.water])c.water=Object.keys(f.waters)[0];const w=c.water||state.water;if(state.bait==='target')c.aim=f.id;
+    if(state.bait==='magic'){set(c);const s=shoal.find(s=>s.f===f);if(s)choose(s);return;} // it bites as things are
     if(!f.waters[w].includes(YEAR[state.season]))c.season=YEAR.indexOf(f.waters[w][0]);
     if(f.sky)c.rain=f.sky==='r';if(f.hours&&!f.hours.some(([a,b])=>state.hour>=a&&state.hour<b))c.hour=f.hours[0][0];
     set(c);const s=shoal.find(s=>s.f===f);if(s)choose(s);
   }
   const press=(on,data,text)=>`<button ${data} aria-pressed="${!!on}">${text}</button>`;
   function panel(){
-    const all=FISH.filter(f=>f.waters[state.water]&&f.waters[state.water].includes(YEAR[state.season])),now=all.filter(f=>bites(f,state)),keep=dive.querySelector('.fish'),slid=keep?keep.scrollLeft:0;
-    const chip=(f,on)=>`<button class="${on?'':'away'}${caught(f)===false?' new':''}${needed(f)?' need':''}" data-fish="${f.id}">${f.name}${on?needed(f)?'<small>For a bundle</small>':caught(f)===false?'<small>Not caught</small>':'':`<small>${f.sky&&f.sky!==(state.rain?'r':'s')?MISS[f.sky]:span(f)}</small>`}</button>`;
+    const mark=state.bait==='target'?state.aim:null; // the fish you are after goes first
+    const all=FISH.filter(f=>f.waters[state.water]&&(state.bait==='magic'||f.waters[state.water].includes(YEAR[state.season]))),now=all.filter(f=>bites(f,state)).sort((a,b)=>(b.id===mark)-(a.id===mark)||extra(a)-extra(b)),keep=dive.querySelector('.fish'),slid=keep?keep.scrollLeft:0;
+    const chip=(f,on)=>`<button class="${on?'':'away'}${extra(f)?' lured':''}${f.id===mark?' aimed':''}${caught(f)===false?' new':''}${needed(f)?' need':''}" data-fish="${f.id}">${f.name}${on?f.id===mark?'<small>Your bait</small>':extra(f)?'<small>Magic Bait</small>':needed(f)?'<small>For a bundle</small>':caught(f)===false?'<small>Not caught</small>':'':`<small>${f.sky&&f.sky!==(state.rain?'r':'s')?MISS[f.sky]:span(f)}</small>`}</button>`;
     if(!dive.firstElementChild){ // built once, so the slider keeps hold of your finger
-      dive.innerHTML='<div class="rows"></div><div class="mid"><button data-sky="on">Rain</button><label class="hour"><span></span><input type="range" min="6" max="25" step="1" aria-label="Time of day"></label></div><div class="fish"></div>';
+      dive.innerHTML='<div class="rows"></div><div class="mid"><button data-sky="on">Rain</button><label class="hour"><span></span><input type="range" min="6" max="25" step="1" aria-label="Time of day"></label></div><div class="lure"><select aria-label="Bait">'+BAITS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')+'</select><p aria-live="polite"></p></div><div class="fish"></div>';
+      dive.querySelector('select').onchange=e=>{const s=hooked&&hooked.f;set({bait:e.target.value,aim:s?s.id:null});if(hooked)tell(hooked.f);};
       dive.querySelector('input').oninput=e=>set({hour:+e.target.value});
       dive.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.water)set({water:d.water});else if(d.season)set({season:+d.season});else if(d.sky)set({rain:!state.rain});else if(d.fish)go(FISH.find(f=>f.id===d.fish));});
     }
@@ -255,6 +277,8 @@ API.start=kit=>{
     dive.querySelector('.rows').innerHTML=`<div class="four">${WATERS.map(([k,n])=>press(k===state.water,`data-water="${k}"`,n)).join('')}</div><div class="four">${SEASON.map((n,k)=>press(k===state.season,`data-season="${k}"`,n)).join('')}</div>`;dive.querySelector('[data-sky]').setAttribute('aria-pressed',state.rain);
     if(held){const b=dive.querySelector(`[data-water="${held}"],[data-season="${held}"]`);if(b)b.focus();}
     dive.querySelector('.hour span').textContent=clock(state.hour);dive.querySelector('input').value=state.hour;
+    const after=FISH.find(f=>f.id===mark),told=after?aimed(after,state,caught(after)):BAITS.find(b=>b[0]===state.bait)[2];
+    const note=dive.querySelector('.lure p');if(note.textContent!==told)note.textContent=told;dive.querySelector('select').value=state.bait;
     const list=dive.querySelector('.fish');list.innerHTML=now.map(f=>chip(f,true)).join('')+all.filter(f=>!now.includes(f)).map(f=>chip(f,false)).join('');list.scrollLeft=slid;
   }
   Object.assign(API,{shape,skin,swim,state,set,choose,release,step,shoal,area,root,go,panel,isOpen:()=>open,hooked:()=>hooked,
