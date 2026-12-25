@@ -1,9 +1,13 @@
-// The inside of the Community Center: a cut-open room where every bundle has its own shelves.
+// The inside of the Community Center: a cut-open building of six rooms, where every bundle has its own shelves.
 // What you have given stands there in colour, and what could still go there is a dark shape.
 (()=>{
-const ROOMS={Pantry:{model:'pantry',gives:'the greenhouse is repaired'}};
-// goods with a model of their own, by item number. Crops use the ones from the fields, and anything else is a parcel
-const GOODS={174:'egg',176:'egg',180:'brownegg',182:'brownegg',442:'duckegg',184:'milk',186:'milk',436:'goatmilk',438:'goatmilk',440:'wool',428:'cloth',432:'oil',424:'cheese',426:'goatcheese',340:'honey',344:'jelly',613:'apple',634:'apricot',635:'orange',636:'peach',637:'pomegranate',638:'cherry'};
+// Each room: its model, the shelves it uses, where it is in the building (across, floor), how many bundles it normally has, what finishing it gives you,
+// and the goods with a model of their own, by item number. Crops and fish use the models they already have, and anything else is a parcel
+const ROOMS={
+  'Crafts Room':{model:'crafts',shelf:'bay',at:[-1,1],holds:6,gives:'the bridge to the quarry is repaired',goods:{16:'horseradish',18:'daffodilbunch',20:'leek',22:'dandelionbunch',396:'spiceberry',402:'sweetpea',404:'mushroom',406:'plum',408:'hazelnut',410:'blackberry',412:'winterroot',414:'crystalfruit',416:'snowyam',418:'crocus',388:'wood',390:'stone',709:'hardwood',88:'coconut',90:'cactusfruit',78:'cavecarrot',420:'redmushroom',422:'purplemushroom',724:'syrup',725:'resin',726:'tar',257:'morel'}},
+  Pantry:{model:'pantry',shelf:'bay',at:[0,1],holds:6,gives:'the greenhouse is repaired',goods:{174:'egg',176:'egg',180:'brownegg',182:'brownegg',442:'duckegg',184:'milk',186:'milk',436:'goatmilk',438:'goatmilk',440:'wool',428:'cloth',432:'oil',424:'cheese',426:'goatcheese',340:'honey',344:'jelly',613:'apple',634:'apricot',635:'orange',636:'peach',637:'pomegranate',638:'cherry'}},
+};
+const GOODS=Object.assign({},...Object.values(ROOMS).map(r=>r.goods)),NAMES=Object.keys(ROOMS);
 const API=window.Hall={ROOMS,isOpen:()=>false};
 
 API.start=kit=>{
@@ -12,43 +16,56 @@ API.start=kit=>{
   const sky=new THREE.HemisphereLight('#fff3e2','#5a463c',1.7),sun=new THREE.DirectionalLight('#fff0d8',1.5),lamps=[-1,1].map(s=>{const l=new THREE.PointLight('#ffc37a',4,9,1.3);l.position.set(s*4.2,3.4,-0.4);return l;});
   sun.position.set(3,6,9);root.add(sky,sun,...lamps);
   const colours=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true}),shadow=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true,color:'#43322a'}),shine=new THREE.MeshBasicMaterial({vertexColors:true});
-  const BAY={w:2.5,far:-2.86,shelf:[0.93,0.1],high:0.68},ACROSS=[-2.72,0,2.72],UP=[2.85,0.12];
-  let open=false,time=0,room='Pantry',held=null,bays=[],built='',things=[];
-  const add=(g,m)=>{const o=new THREE.Mesh(g,m);root.add(o);return o;};
-  const bundles=()=>{const s=kit.save(),r=s&&s.rooms&&s.rooms[room];return r&&r.bundles||null;};
-  function good(id){const crop=kit.crop(id);return crop?piece(crop,'CROPS'):piece(GOODS[id]||'parcel','HALLS');}
-  function fit(id,x,y,w){ // the item, sized to its place and standing on the shelf
-    const g=good(id).clone();g.computeBoundingBox();const b=g.boundingBox,k=Math.min(w/(b.max.x-b.min.x),BAY.high/(b.max.y-b.min.y),0.6/(b.max.z-b.min.z));
+  const BAY={w:2.5,far:-2.86,shelf:[0.93,0.1],high:0.68},WIDE=10.1,TALL=6.75; // WIDE and TALL: from one room to the next
+  let open=false,time=0,room='Pantry',held=null;const made={}; // made: what stands in each room so far
+  const corner=n=>[ROOMS[n].at[0]*WIDE,ROOMS[n].at[1]*TALL],bundles=n=>{const s=kit.save(),r=s&&s.rooms&&s.rooms[n];return r&&r.bundles||null;};
+  const spots=n=>({1:[1],2:[2],3:[3],4:[2,2],5:[3,2],6:[3,3]})[n].flatMap((many,row,all)=>Array.from({length:many},(_,k)=>[(k-(many-1)/2)*2.72,all.length===2&&!row?2.85:0.12]));
+  function good(q){const crop=kit.crop(q.id);return +q.id<0?piece('gold'+(q.n<4000?1:q.n<8000?2:q.n<20000?3:4),'HALLS'):crop?piece(crop,'CROPS'):GOODS[q.id]?piece(GOODS[q.id],'HALLS'):window.FISH&&FISH.index[q.id]?piece(q.id,'FISH'):piece('parcel','HALLS');}
+  function fit(q,x,y,w,high=BAY.high){ // the item, sized to its place and standing on the shelf
+    const g=good(q).clone();g.computeBoundingBox();const b=g.boundingBox,k=Math.min(w/(b.max.x-b.min.x),high/(b.max.y-b.min.y),0.6/(b.max.z-b.min.z));
     return g.translate(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2).scale(k,k,k).translate(x,y,BAY.far+0.05);
   }
-  function build(){
-    const list=(bundles()||[]).slice(0,6),key=JSON.stringify([room,list]);if(key===built)return;built=key;
-    for(const o of things){root.remove(o);if(o.userData.own)o.geometry.dispose();}for(const b of bays)kit.unsign(b.sign);things=[];bays=[];
-    things.push(add(piece(ROOMS[room].model,'HALLS'),colours),add(piece(ROOMS[room].model+'glow','HALLS'),shine));
-    const shelves=[],given=[],missing=[];
-    for(let n=0;n<6;n++){
-      const x=ACROSS[n%3],y=UP[n/3|0],b=list[n];shelves.push(piece('bay','HALLS').clone().translate(x,y,BAY.far));if(!b)continue;
+  function build(name){
+    const R=ROOMS[name],list=(bundles(name)||[]).slice(0,6),key=JSON.stringify(list),old=made[name];if(old&&old.key===key)return;
+    if(old){root.remove(old.g);old.g.children.forEach(o=>o.userData.own&&o.geometry.dispose());old.bays.forEach(b=>kit.unsign(b.sign));}
+    const g=new THREE.Group(),bays=[],[X,Y]=corner(name),add=(s,m)=>{const o=new THREE.Mesh(s,m);g.add(o);return o;};g.position.set(X,Y,0);root.add(g);made[name]={key,g,bays};
+    add(piece(R.model,'HALLS'),colours);add(piece(R.model+'glow','HALLS'),shine);
+    const shelves=[],given=[],missing=[],tank=R.shelf==='tank';
+    spots(list.length||R.holds).forEach(([x,y],n)=>{
+      const b=list[n];shelves.push(piece(R.shelf,'HALLS').clone().translate(x,y,BAY.far));if(!b)return;
       const done=b.left<=0,show=done?b.items.filter(q=>q.given):b.items,rows=show.length>3?2:1,each=Math.ceil(show.length/rows);
-      show.forEach((q,k)=>{const row=rows===1?1:k/each|0,many=row&&rows>1?show.length-each:each,wide=(BAY.w-0.3)/Math.max(many,2),at=x+(k%each-(many-1)/2)*wide;(q.given?given:missing).push(fit(q.id,at,y+BAY.shelf[row],Math.min(0.72,wide*0.86)));});
+      show.forEach((q,k)=>{const row=rows===1?1:k/each|0,many=row&&rows>1?show.length-each:each,wide=(BAY.w-0.3)/Math.max(many,2),at=x+(k%each-(many-1)/2)*wide,safe=R.shelf==='safe';
+        (q.given?given:missing).push(safe?fit(q,x,y+0.1,2.05,0.8+Math.min(1,q.n/25000)*0.6):fit(q,at,y+BAY.shelf[row]+(tank?0.12:0),Math.min(tank?0.95:0.72,wide*0.86),tank?0.55:BAY.high));});
       const sign=kit.solidSign(b.name+'\n',done?2:1,{gold:done?'Done':b.left+' left',unit:0.0145,fit:2.35,far:1,slim:true,to:root});
-      Object.assign(sign.userData,{face:0,base:y+1.86,see:()=>open?1:0});sign.position.set(x,y+1.86,BAY.far+0.42);bays.push({n,b,x,y,sign});
-    }
-    for(const [l,m] of[[shelves,colours],[given,colours],[missing,shadow]])if(l.length){const o=add(merge(l),m);o.userData.own=true;things.push(o);l.forEach(g=>g.dispose());}
+      Object.assign(sign.userData,{face:0,base:Y+y+1.86,see:()=>open?1:0});sign.position.set(X+x,Y+y+1.86,BAY.far+0.42);bays.push({n,b,x,y,sign});
+    });
+    for(const [l,m] of[[shelves,colours],[given,colours],[missing,shadow]])if(l.length){add(merge(l),m).userData.own=true;l.forEach(s=>s.dispose());}
   }
+  if(piece('roof','HALLS')){const o=new THREE.Mesh(piece('roof','HALLS'),colours);o.position.y=TALL+6;root.add(o);}
   const box=document.getElementById('rooms');
   function panel(){
-    const list=bundles(),save=kit.save(),done=list?list.filter(b=>b.left<=0).length:0,gives=ROOMS[room].gives;
-    box.innerHTML='<div class="room"><b></b><span></span></div>';box.querySelector('b').textContent=room+(list?`: ${done} of ${list.length} done`:'');
-    box.querySelector('span').textContent=!save?'Open Crafting and plug in your save to see what is still missing.':!save.rooms?'Load your save again to see what is still missing.':!list?'There are no bundles for this room in your save.':done===list.length?`Every bundle is done, so ${gives}.`:`Dark shapes are still missing. Finish every bundle and ${gives}.`;
+    const list=bundles(room),save=kit.save(),done=l=>l.filter(b=>b.left<=0).length,gives=ROOMS[room].gives;
+    if(!box.firstElementChild){box.innerHTML='<div class="room"><b></b><span></span></div><div class="ways"></div>';box.addEventListener('click',e=>{const b=e.target.closest('[data-room]');if(b)go(b.dataset.room);});}
+    box.querySelector('b').textContent=room+(list?`: ${done(list)} of ${list.length} done`:'');
+    box.querySelector('span').textContent=!save?'Open Crafting and plug in your save to see what is still missing.':!save.rooms?'Load your save again to see what is still missing.':!list?'There are no bundles for this room in your save.':done(list)===list.length?`Every bundle is done, so ${gives}.`:`Dark shapes are missing. Finish every bundle and ${gives}.`;
+    box.querySelector('.ways').innerHTML=NAMES.map(n=>{const l=bundles(n);return `<button data-room="${n}" aria-pressed="${n===room}">${n}${l?`<small>${done(l)===l.length?'Done':done(l)+' of '+l.length}</small>`:''}</button>`;}).join('');
   }
-  const release=()=>{held=null;kit.stepBack();};
-  function pick(b){held=b;kit.pop(b.sign);kit.closeUp(b.sign,new THREE.Vector3(b.x,b.y+1.15,BAY.far),4.4,release);}
-  Object.assign(API,{root,bays:()=>bays,build,at:()=>new THREE.Vector3(0,2.5,-1.4),
-    show(){open=true;build();panel();box.hidden=false;},hide(){open=false;held=null;box.hidden=true;},refresh(){build();panel();},isOpen:()=>open,
-    step(t,dt){if(!open||still.matches)return;time+=dt;lamps.forEach((l,k)=>l.intensity=4*(0.95+0.05*Math.sin(time*8+k*2)));},
+  function release(){held=null;kit.stepBack();}
+  function go(name){if(!ROOMS[name])return;held=null;room=name;build(name);panel();kit.stepBack();} // stepBack takes the camera to where the room is
+  function pick(b){held=b;kit.pop(b.sign);const [X,Y]=corner(room);kit.closeUp(b.sign,new THREE.Vector3(X+b.x,Y+b.y+1.15,BAY.far),4.4,release);}
+  const at=()=>{const [X,Y]=corner(room);return new THREE.Vector3(X,Y+2.5,-1.4);};
+  Object.assign(API,{root,go,made,at,room:()=>room,bays:()=>made[room].bays,
+    show(){open=true;build(room);panel();box.hidden=false;lamps.forEach((l,k)=>l.position.set(at().x+(k*2-1)*4.2,at().y+0.9,-0.4));},hide(){open=false;held=null;box.hidden=true;},
+    refresh(){for(const n in made)build(n);if(held){held=null;kit.stepBack();}panel();},isOpen:()=>open,
+    step(t,dt){
+      if(!open)return;const next=NAMES.find(n=>!made[n]);if(next)build(next); // the other rooms, one a frame
+      if(!still.matches)time+=dt;const c=at(),k=still.matches?1:1-Math.exp(-dt*6);
+      lamps.forEach((l,n)=>{l.position.x+=(c.x+(n*2-1)*4.2-l.position.x)*k;l.position.y+=(c.y+0.9-l.position.y)*k;l.intensity=4*(still.matches?1:0.95+0.05*Math.sin(time*8+n*2));});
+    },
     tap(ray){ // where the finger meets the front of the shelves
-      const f=(BAY.far+0.4-ray.origin.z)/ray.direction.z,x=ray.origin.x+ray.direction.x*f,y=ray.origin.y+ray.direction.y*f,b=bays.find(b=>Math.abs(x-b.x)<1.33&&y>b.y-0.05&&y<b.y+2.5);
-      if(!b||b===held)return !!b;pick(b);return true;}});
+      const [X,Y]=corner(room),f=(BAY.far+0.4-ray.origin.z)/ray.direction.z,x=ray.origin.x+ray.direction.x*f-X,y=ray.origin.y+ray.direction.y*f-Y,b=made[room].bays.find(b=>Math.abs(x-b.x)<1.33&&y>b.y-0.05&&y<b.y+2.5);
+      if(b){if(b===held)release();else pick(b);return true;} // tap the same shelves again to step back
+      const next=!held&&NAMES.find(n=>{const [a,c]=corner(n);return n!==room&&Math.abs(x+X-a)<WIDE/2&&y+Y>c-0.5&&y+Y<c+6;});if(next)go(next);return !!next;}});
   return API;
 };
 })();
