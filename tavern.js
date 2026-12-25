@@ -1,4 +1,4 @@
-// The inside of the tavern: the room, the bar and whoever is in tonight. It is our own tavern, not the one in the game.
+// The inside of the tavern: the bar, the fire, the pool table and whoever is in tonight. It is our own tavern, not the one in the game.
 // Like the people outside, they only tell you about the villagers, and what they say has to be true on the wiki.
 (()=>{
 const API=window.Tavern={isOpen:()=>false};
@@ -6,13 +6,16 @@ API.start=kit=>{
   const {THREE,still,phone,merge}=kit,piece=n=>kit.piece(n,'TAVERNS');
   const root=new THREE.Scene();root.background=new THREE.Color('#1c110b');
   const lamps=[[-4.4,-0.6],[0.8,-0.5],[4.6,0.5]].map(([x,z])=>{const l=new THREE.PointLight('#ffcf98',9,11,1.2);l.position.set(x,3.1,z);return l;}),sun=new THREE.DirectionalLight('#fff0dc',1.3);
-  sun.position.set(-3,6,9);root.add(new THREE.HemisphereLight('#fff1e0','#5a4436',1.45),sun,...lamps);
+  sun.position.set(-3,6,9);const blaze=new THREE.PointLight('#ff8a3a',12,7,1.3);blaze.position.set(-4.75,0.9,-2.3);root.add(blaze,new THREE.HemisphereLight('#fff1e0','#5a4436',1.45),sun,...lamps);
   const colours=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true}),shine=new THREE.MeshBasicMaterial({vertexColors:true});
   const people=[],busy=[],box=document.getElementById('inn');let open=false,time=0,built=false,called=false;
   // ---------- the furniture: name, x, y, z, size, turn ----------
-  const BAR=1.075,things=[['barrellarge',6.1,0,-3.2,1,0.3],['kegdecorated',5.5,0,-1.5,0.82,-0.5],['barrelsmallstack',-6.1,0,1.9,0.9,1.3],
+  const FIRE=-4.75,READER=[-6.05,0,-0.75,1,0.75],GUEST=[-3.4,0,-0.75,1,-0.7],TABLE=[4.55,0,1.5,1,0.1],CUE=new THREE.Vector3(3.5,0.835,1.5);
+  const BAR=1.075,things=[['barrellarge',4.75,0,-3.45,0.95,0.3],['kegdecorated',5.75,0,-2.2,0.8,-0.35],
     ['candletriple',3.1,BAR,-1.75,0.7,0.4],['platefoodA',2.25,BAR,-1.55,0.62,0.5],['platestack',-1.6,BAR,-1.75,0.55,0],['bottleAlabeledgreen',-1.05,BAR,-1.8,0.62,0],['bottleCbrown',2.75,BAR,-1.85,0.55,0],
-    ['pictureframemedium',-3.4,2.6,-4.12,1.1,0],['pictureframesmallB',-5.75,3.0,-4.12,1.1,0],['pictureframelargeA',5.4,3.0,-4.12,1.15,0]];
+    ['pictureframemedium',-3.05,2.6,-4.12,1.1,0],['pictureframesmallB',FIRE,3.2,-3.29,1.1,0],['pictureframelargeA',5.4,3.0,-4.12,1.15,0],
+    ['armchairpillows',...READER],['bluearmchair',...GUEST],['rugovalA',FIRE,0,-0.15,1.35,0],['cat',-4.55,0.13,0.55,0.95,-0.25],['tablesmall',-6.55,0,-2.0,0.8,0.2],['lamptable',-6.55,0.8,-2.0,0.75,0],
+    ['pool',...TABLE],['cueball',CUE.x,CUE.y,CUE.z,1,0]];
   const STOOLS=[-0.9,0.55,2.0,3.3],SEAT=0.66,shapes=['bottleAbrown','bottleBgreen','bottleCgreen','bottleAlabeledbrown','bottleAgreen','bottleCbrown','bottleBbrown','bottleAlabeledgreen'];
   for(const y of[1.95,2.85,3.75]){
     for(const x of[0.35,2.55])things.push(['shelflarge',x,y,-4.14,1.1,0]);
@@ -21,8 +24,8 @@ API.start=kit=>{
   function build(){
     built=true;if(!window.TAVERNS)return;
     const put=([n,x,y,z,k,turn,tall=k])=>piece(n).clone().scale(k,tall,k).rotateY(turn).translate(x,y,z);
-    const all=[...['room','bar','lamps','art'].map(n=>piece(n).clone()),...things.map(put),...STOOLS.map((x,n)=>put(['stool',x,0,-0.45,1,n*0.8,SEAT/0.5]))];
-    root.add(new THREE.Mesh(merge(all),colours),new THREE.Mesh(piece('innglow'),shine));all.forEach(g=>g.dispose()); // one mesh for the lot
+    const all=[...['room','bar','lamps','art','hearth'].map(n=>piece(n).clone()),...things.map(put),...STOOLS.map((x,n)=>put(['stool',x,0,-0.45,1,n*0.8,SEAT/0.5]))];
+    root.add(new THREE.Mesh(merge(all),colours),new THREE.Mesh(piece('innglow'),shine),new THREE.Mesh(piece('flames'),shine));all.forEach(g=>g.dispose()); // one mesh for the lot
   }
   const wear=(bone,name)=>{const m=new THREE.Mesh(piece(name),colours);bone.add(m);return m;},V=(...a)=>new THREE.Vector3(...a);
   function barkeeper(){ // behind the bar, on the step
@@ -37,11 +40,40 @@ API.start=kit=>{
     p.g.rotation.y=turn;root.add(p.g);wear(B.head,'flatcap');const cup=level(B.handslotr,g=>wear(g,'tankard'),turn);
     busy.push(t=>{p.mixer.setTime(t*0.7%3.6);arm();p.g.updateMatrixWorld(true);cup.hold();});
   }
-  const come=()=>{if(called)return;called=true;kit.people().then(()=>{if(window.PEOPLE&&window.Folk&&window.TAVERNS){barkeeper();regular();busy.forEach((f,n)=>f(n*1.7));}}).catch(()=>{});};
-  // on a phone the bar fills the screen, and a computer sees the whole room
-  Object.assign(API,{root,people,at:()=>V(phone||innerWidth<=620?0.35:0,2.15,-1.5),
-    far:(tall,wide,cover)=>2.6+Math.max(2.75/tall/(1-cover),(innerWidth<=620?2.7:6.9)/wide),
-    show(){open=true;if(!built)build();come();box.hidden=false;},hide(){open=false;box.classList.remove('hooked');box.hidden=true;},isOpen:()=>open,
+  const sit=(p,[x,,z,,turn],high,deep)=>{p.play('Sit_Chair_Idle');p.mixer.setTime(0);p.g.updateMatrixWorld(true);p.g.rotation.y=turn;return[x+Math.sin(turn)*deep,high-(p.bones.hips.getWorldPosition(V()).y-0.2),z+Math.cos(turn)*deep];}; // into an armchair
+  function reader(){ // by the fire with a book
+    const p=People.make({body:'Barbarian',head:'Knight',skin:'#edbd9b',hair:'#8f8a86',top:'#e9dfc8',trim:'#c23a35',belt:'#6b4024',pants:'#5b6f8f',boots:'#6b4024'}),B=p.bones,arm=Folk.hands.reach(p),turn=READER[4],at=sit(p,READER,0.52,0.52);
+    kit.standAt({name:'The reader by the fire',line:'Shane lives at Marnie’s Ranch, and spends most evenings in the saloon.',knows:['Shane'],turn:0.2,tilt:0.14,far:6,spot:V(-5.4,1.5,-0.5),hat:0.2},p,1,at,-9,people);
+    root.add(p.g);wear(B.head,'bobble');wear(B.head,'glasses');const book=Folk.hands.level(B.handslotr,g=>wear(g,'novel'),turn);
+    busy.push(t=>{p.mixer.setTime(t*0.6%3.6);arm();B.head.rotateX(0.16);p.g.updateMatrixWorld(true);book.hold(0.45);});
+  }
+  function guest(){ // in the other armchair, warming up
+    const p=People.make({body:'Mage',head:'Rogue',skin:'#8f5a3c',hair:'#2b1f1b',top:'#d9705a',trim:'#f3ead6',belt:'#6b4a33',book:'#6b4a33',pants:'#6a7f4f',boots:'#7a4a2b',tie:'#f3ead6'}),B=p.bones,arm=Folk.hands.reach(p),turn=GUEST[4],at=sit(p,GUEST,0.52,0.52);
+    kit.standAt({name:'The straw hat by the fire',line:'Abigail lives at Pierre’s store, and loves a good pumpkin.',knows:['Abigail'],turn:-0.2,tilt:0.14,far:6,spot:V(-3.7,1.5,-0.5),hat:0.1},p,1,at,-9,people);
+    root.add(p.g);wear(B.head,'shadehat');const cup=Folk.hands.level(B.handslotr,g=>wear(g,'tankard'),turn);
+    busy.push(t=>{p.mixer.setTime(t*0.65%3.6);arm();p.g.updateMatrixWorld(true);cup.hold();});
+  }
+  function shooter(){ // lining up a shot at the near end of the table
+    const p=People.make({body:'Rogue',head:'Mage',skin:'#c58a62',hair:'#d8d2c6',top:'#3f6fa8',collar:'#f3ead6',belt:'#3a2a24',straps:'#3a2a24',pants:'#4a4038',boots:'#8a4a32',gloves:'#c58a62'}),B=p.bones,turn=1.02;
+    kit.standAt({name:'The pool player taking a shot',line:'Sam plays pool in the town saloon on weekends, and guitar at home.',knows:['Sam'],turn:0,tilt:0.16,far:6.2,spot:V(2.9,1.5,1.2),hat:0.05},p,1,[CUE.x-1.36,0,CUE.z-0.42],0.02,people);
+    p.g.rotation.y=turn;root.add(p.g);wear(B.head,'visor');p.play('2H_Ranged_Aiming');p.mixer.setTime(0.8);p.g.updateMatrixWorld(true);
+    const stick=wear(root,'cue'),hand=B.handslotr.getWorldPosition(V()),way=CUE.clone().sub(hand);stick.quaternion.setFromUnitVectors(V(0,1,0),way.clone().normalize());stick.position.copy(CUE).addScaledVector(way.normalize(),-1.2);B.handslotr.attach(stick);
+  }
+  function waiting(){ // leaning on a cue behind the table
+    const p=People.make({body:'Knight',head:'Barbarian',skin:'#e0a884',hair:'#a8582c',top:'#7a3f4f',trim:'#f1e6c8',belt:'#5a3a26',pants:'#3f4a5f',pin:'#e0b24a'}),B=p.bones,turn=-0.35,arm=Folk.hands.reach(p);
+    kit.standAt({name:'The pool player waiting',line:'Sebastian’s mostly down in the basement, on the computer.',knows:['Sebastian'],turn:-0.12,tilt:0.16,far:6.2,spot:V(5.3,1.6,0.2),hat:0},p,1,[5.6,0,-0.2],0.02,people);
+    p.g.rotation.y=turn;root.add(p.g);const stick=Folk.hands.level(B.handslotr,g=>wear(g,'cue'),turn);p.play('Idle');busy.push(t=>{p.mixer.setTime(t*0.75);arm();p.g.updateMatrixWorld(true);stick.hold(0,0.02);});
+  }
+  const come=()=>{if(called)return;called=true;kit.people().then(()=>{if(window.PEOPLE&&window.Folk&&window.TAVERNS){barkeeper();regular();reader();guest();shooter();waiting();busy.forEach((f,n)=>f(n*1.7));}}).catch(()=>{});};
+  // where you can look: the middle of it, and how much room it needs to each side and up. A phone is too narrow for the whole room
+  const SPOTS={room:['Whole room',0,2.15,-1.5,6.9,2.75],bar:['The bar',0.35,2.15,-1.5,2.7,2.6],fire:['The fire',-4.7,1.85,-1,2.5,2.4],pool:['The pool table',4.25,1.7,0.6,2.6,2.3]},narrow=()=>innerWidth<=620;
+  let spot='room';const here=()=>SPOTS[spot==='room'&&narrow()?'bar':spot],ways=box.querySelector('.ways');
+  const mark=()=>{for(const b of ways.children)b.setAttribute('aria-pressed',SPOTS[b.dataset.spot]===here());};
+  ways.innerHTML=Object.entries(SPOTS).map(([k,[name]])=>`<button data-spot="${k}">${name}</button>`).join('');
+  ways.addEventListener('click',e=>{const b=e.target.closest('button');if(b){spot=b.dataset.spot;mark();kit.stepBack();}}); // stepBack takes the camera there
+  Object.assign(API,{root,people,at:()=>V(...here().slice(1,4)),
+    far:(tall,wide,cover)=>2.6+Math.max(here()[5]/tall/(1-cover),here()[4]/wide),
+    show(){open=true;spot='room';mark();if(!built)build();come();box.hidden=false;},hide(){open=false;box.classList.remove('hooked');box.hidden=true;},isOpen:()=>open,
     step(t,dt){
       if(!open)return;box.classList.toggle('hooked',kit.talking());if(still.matches)return;
       time+=dt;busy.forEach((f,n)=>f(time+n*1.7));lamps.forEach((l,n)=>l.intensity=9*(0.97+0.03*Math.sin(time*5+n*2)));
