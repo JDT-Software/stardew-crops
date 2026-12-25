@@ -24,24 +24,26 @@ function fisher(){ // sits on the edge of the jetty with a rod
   };
   step(0);near(p.g.position,70,step);
 }
+function gather(p,size,turn,into,thing,floor,late){ // bends down for something every few seconds and puts it in what they carry
+  const {THREE,scene}=k,B=p.bones,bag=k.wear(B.handslotl,into),inHand=k.wear(B.handslotr,thing),q=new THREE.Quaternion(),stand=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,turn,0));inHand.scale.setScalar(0.9);inHand.visible=false;
+  const hang=()=>{p.g.updateMatrixWorld(true);B.handslotl.getWorldQuaternion(q);bag.quaternion.copy(q.invert()).multiply(stand);}; // it always hangs straight down
+  const bend=p.clip('PickUp'),idle=p.clip('Idle'),LONG=bend.getClip().duration,spot=V(),h=V();let low=9,grab=0;
+  bend.play();for(let f=0;f<=LONG;f+=1/30){p.mixer.setTime(f);p.g.updateMatrixWorld(true);B.handslotr.getWorldPosition(h);if(h.y<low){low=h.y;spot.copy(h);grab=f;}} // it lies where the hand is at its lowest
+  const lying=k.wear(scene,thing);lying.position.set(spot.x,Math.max(k.landY(spot.x,spot.z)+0.02,floor),spot.z);
+  p.mixer.stopAllAction();idle.play();bend.play();
+  const step=t=>{
+    const c=(t+late)%8,on=c<LONG?Math.min(1,c*5,(LONG-c)*5):0;idle.time=t%idle.getClip().duration;bend.time=Math.min(c,LONG-0.001);idle.setEffectiveWeight(1-on);bend.setEffectiveWeight(on);p.mixer.update(0);
+    inHand.visible=c>=grab&&c<LONG+0.6;const back=c<grab?1:Math.max(0,Math.min(1,(c-6)*2));lying.visible=back>0;lying.scale.setScalar(size*Math.max(0.01,back));hang();
+  };
+  step(5);near(p.g.position,70,step);
+}
 function collector(){ // picks shells off the far bank and puts them in a pail
   const {THREE,scene,LAKE,G}=k,p=People.make({body:'Mage',head:'Rogue',skin:'#7a4a30',hair:'#241a18',top:'#e8795a',trim:'#f6ead2',belt:'#3f8f8b',book:'#3f8f8b',pants:'#f0dcae',boots:'#c08a56',tie:'#f6ead2'}),B=p.bones,size=1.35;
   const [x,z]=LAKE.shells,y=Math.max(G+0.1,k.landY(x,z)),turn=-0.25;
   k.standAt({name:'The shell collector',line:'Alex is on the beach on summer mornings. Leo lives out on Ginger Island.',knows:['Alex','Leo'],turn:-0.12,tilt:0.2,far:6.6,spot:V(x+0.2,y+1.7,z),hat:0.25},p,size,[x,y,z]);
   p.g.rotation.y=turn;scene.add(p.g);k.wear(B.head,'sunhat');
-  const pail=k.wear(B.handslotl,'pail'),inHand=k.wear(B.handslotr,'shell'),q=new THREE.Quaternion(),stand=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,turn,0));inHand.scale.setScalar(0.9);inHand.visible=false;
-  const hang=()=>{p.g.updateMatrixWorld(true);B.handslotl.getWorldQuaternion(q);pail.quaternion.copy(q.invert()).multiply(stand);}; // it always hangs straight down
-  const bend=p.clip('PickUp'),idle=p.clip('Idle'),LONG=bend.getClip().duration;
-  // where the hand is at its lowest is where the shell lies
-  bend.play();let low=9;const spot=V(),h=V();for(let f=0;f<=LONG;f+=1/30){p.mixer.setTime(f);p.g.updateMatrixWorld(true);B.handslotr.getWorldPosition(h);if(h.y<low){low=h.y;spot.copy(h);p.grab=f;}}
-  const shell=k.wear(scene,'shell');shell.scale.setScalar(size);shell.position.set(spot.x,k.landY(spot.x,spot.z)+0.02,spot.z);shell.position.y=Math.max(shell.position.y,G+0.12);
   [[-0.95,0.1,1],[1.25,-0.1,0],[-1.7,-0.3,0],[0.9,0.35,1]].forEach(([a,b,n],i)=>{const m=k.wear(scene,n?'shell2':'shell');m.scale.setScalar(size*(0.85+i*0.08));m.position.set(x+a,Math.max(G+0.12,k.landY(x+a,z+b)+0.02),z+b);m.rotation.y=i*2.1;});
-  p.mixer.stopAllAction();idle.play();bend.play();
-  const step=t=>{
-    const c=t%8,on=c<LONG?Math.min(1,c*5,(LONG-c)*5):0;idle.time=t%idle.getClip().duration;bend.time=Math.min(c,LONG-0.001);idle.setEffectiveWeight(1-on);bend.setEffectiveWeight(on);p.mixer.update(0);
-    inHand.visible=c>=p.grab&&c<LONG+0.6;const back=c<p.grab?1:Math.max(0,Math.min(1,(c-6)*2));shell.visible=back>0;shell.scale.setScalar(size*Math.max(0.01,back));hang();
-  };
-  step(5);near(p.g.position,70,step);
+  gather(p,size,turn,'pail','shell',G+0.12,0);
 }
 const smooth=x=>x*x*(3-2*x);
 // a small turn of one bone on top of its animation. The mixer leaves a bone alone when its pose hasn't changed, so the last turn is undone first or they would pile up
@@ -118,8 +120,25 @@ function seller(){ // stands by the seed cart and calls people over
   const step=t=>{const c=t%10,on=c<LONG?Math.min(1,c*5,(LONG-c)*5):0;idle.time=t%idle.getClip().duration;wave.time=Math.min(c,LONG-0.001);idle.setEffectiveWeight(1-on);wave.setEffectiveWeight(on);p.mixer.update(0);};
   step(5);near(p.g.position,70,step);
 }
+function picker(){ // looking for mushrooms under the trees
+  const {scene}=k,p=People.make({body:'Barbarian',head:'Mage',skin:'#e6b795',hair:'#5a4038',top:'#8a7f45',trim:'#e9dcc0',belt:'#6b4024',pants:'#5a4a5f',boots:'#4a3226'}),size=1.35;
+  const x=39.6,z=-36.5,y=k.landY(x,z),turn=0.45;
+  k.standAt({name:'The mushroom picker',line:'Leah and the Wizard both live out in the forest. Krobus has a shop in the sewers.',knows:['Leah','Wizard','Krobus'],turn:0.2,tilt:0.2,far:6.8,spot:V(x+0.2,y+1.7,z),hat:0.15},p,size,[x,y,z]);
+  p.g.rotation.y=turn;scene.add(p.g);k.wear(p.bones.head,'beret');
+  for(const [a,b,s,r] of[[-1.7,-0.5,1.3,0.4],[1.7,0.1,1.1,2.6]]){const m=k.wear(scene,'ring');m.position.set(x+a,k.landY(x+a,z+b)-0.02,z+b);m.scale.setScalar(s);m.rotation.y=r;}
+  gather(p,size,turn,'basket','mushroom',-9,3.5);
+}
+function traveller(){ // checks the map, then looks about for the way
+  const {scene}=k,p=People.make({body:'Rogue',head:'Knight',skin:'#7a4d34',hair:'#1f1a1a',top:'#d9a05a',collar:'#3f8f8b',belt:'#5a3a26',straps:'#5a3a26',pants:'#6f6a55',boots:'#7a4a2b',gloves:'#7a4d34'}),B=p.bones,size=1.35;
+  const x=-6.4,z=-46.2,y=k.landY(x,z),turn=-0.7;
+  k.standAt({name:'The traveller',line:'It’s a long way to the desert. Sandy runs the Oasis there.',knows:['Sandy'],turn:0.3,tilt:0.18,far:7,spot:V(x+0.2,y+1.8,z),hat:0.15},p,size,[x,y,z]);
+  p.g.rotation.y=turn;scene.add(p.g);k.wear(B.head,'brim');k.wear(B.chest,'pack');
+  const arm=reach(p,['upperarml','lowerarml','wristl','handl']),plan=level(B.handslotl,'chart',turn),stick=level(B.handslotr,'staff',turn);p.play('Idle');const pose=extra(p,B.head);
+  const step=t=>{const c=t%10,up=smooth(Math.max(0,Math.min(1,(c-4)*1.6,(9.4-c)*1.6)));pose(t*0.8%1.06,'Y',up*Math.sin((c-4)*1.25)*0.7);B.head.rotateX((1-up)*0.2);arm();B.upperarml.rotateX(up*0.3);p.g.updateMatrixWorld(true);plan.hold(-0.55);stick.hold(0,0.03);};
+  step(0);near(p.g.position,70,step);
+}
 window.Folk={
-  arrive(kit){k=kit;fisher();collector();miner();carpenter();farmhand();carrier();friend();gardener();seller();kit.shade();},
+  arrive(kit){k=kit;fisher();collector();miner();carpenter();farmhand();carrier();friend();gardener();seller();picker();traveller();kit.shade();},
   step(t,camera,still){if(!still)for(const b of busy)if(camera.position.distanceTo(b.at)<b.far)b.step(t/1000);}
 };
 })();

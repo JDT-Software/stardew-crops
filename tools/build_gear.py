@@ -99,5 +99,27 @@ def cart(): # a market cart, open to the front, with an awning, sacks of seed an
     for i,(x,c,t) in enumerate(((-.9,'d9c79a','8cb04a'),(-.32,'cdb584','e0a23a'),(.27,'d9c79a','7a3a2a'))):p+=[(P(turned([(0,0),(.24,0),(.27,.16),(.21,.36),(.25,.42),(0,.38)],9),(x,.18,.78)),c),(P(turned([(0,0),(.2,0),(0,.09)],8),(x,.18,1.15)),t)]
     for i in range(6):c=('e8637a','f2c230','7ab85a','6d8fd0','e0893a','b05ab0')[i];p+=[(P('box(.2,.035,.29)',(-.95+.27*i,-.36,.92),[(-14,0,0)]),'f8f1de'),(P('box(.13,.02,.13)',(-.95+.27*i,-.388,.93),[(-14,0,0)]),c)]
     return p+[(P('box(.62,.5,.3)',(.88,.12,.92)),'8a5a2f')]+[(P('icosphere(.12,subdiv=1)',(.72+.17*(i%3),.02+.2*(i//3),1.12)),('d9553f','e08a2e','d9553f')[i%3]) for i in range(6)]
-G={'postcap':postcap(),'satchel':satchel(),'letter':letter(),'beanie':beanie(),'mug':mug(),'bench':bench(),'kerchief':kerchief(),'can':can(),'patch':patch(),'sprig':sprig(),'cart':cart(),'helmet':helmet(),'lantern':lantern(),'glow':glow(),'cap':cap(),'saw':saw(),'trestle':trestle(),'fork':fork(),'forkful':forkful(),'stack':stack(),'straw':straw(),'goggles':goggles(),'hammer':hammer(),'rod':rod(),'bobber':bobber(),'sunhat':sunhat(),'pail':pail(),'shell':[conch((0,0,.06),(82,0,0))],'shell2':[conch((0,0,.06),(82,0,60),'f3e2c4','d9b98c')]}
+def beret(): return [(P(turned([(0,1.13),(.36,1.12),(.62,1.0),(.66,.88),(.56,.76),(.55,.64),(0,.68)],14),(.04,.03,0),[(0,6,0)]),'a8452f'),(P(turned([(.553,.63),(.58,.63),(.58,.72),(.55,.72),(.553,.63)],14)),'7a2f22'),(P(turned([(0,0),(.03,0),(.02,.12),(0,.12)],5),(.1,.03,1.1)),'7a2f22')]
+def shroom(m,s,c,spots=True): # a mushroom, with white spots on the red ones
+    x,y,z=m;p=[(P(turned([(0,0),(.05*s,0),(.035*s,.1*s),(.04*s,.17*s),(0,.17*s)],6),m),'f3e8d2'),(P(turned([(0,.13*s),(.13*s,.15*s),(.12*s,.21*s),(.06*s,.27*s),(0,.285*s)],9),m),c)]
+    return p+([(P('icosphere(%.3f,subdiv=0)'%(.022*s),(x+.085*s*math.cos(a),y+.085*s*math.sin(a),z+.243*s)),'fff6e6') for a in(-1.9,-.5,1.1,2.7)] if spots else [])
+def ring(): # a clump on the forest floor
+    p=[]
+    for x,y,s,c,d in((-.55,.1,1.5,'c9392f',1),(-.3,-.25,1.1,'c9392f',1),(.5,.2,1.7,'b0703a',0),(.72,-.05,1.1,'b0703a',0),(.05,.4,1.2,'d9a05a',0)):p+=shroom((x,y,0),s,c,d)
+    return p
+def basket(): # woven, with the origin at the top of its handle
+    weave=lambda x,y,z:'c9965a' if (round(math.degrees(math.atan2(y,x))/30)+round(z*14))%2 else 'a8713a'
+    return [(P(turned([(0,-.66),(.21,-.66),(.29,-.36),(.25,-.36),(.2,-.58),(0,-.58)],12)),weave),(P(turned([(.27,-.38),(.31,-.38),(.31,-.33),(.26,-.33),(.27,-.38)],12)),'8a5a2f')]+[(P('box(.05,.05,.4)',(s*.15,0,-.17),[(0,-s*42,0)]),'8a5a2f') for s in(-1,1)]+\
+        shroom((-.1,-.05,-.5),1.1,'b0703a',0)+shroom((.1,.04,-.5),1.15,'d9a05a',0)+shroom((.02,-.13,-.52),.9,'c9392f')
+def brim(): # a traveller's hat, with the brim up at the sides
+    side=lambda x,y,z:(x,y,z+max(0,abs(x)-.55)*.42)
+    return [(P(turned([(0,1.2),(.24,1.23),(.5,1.14),(.61,.88),(.63,.64),(0,.68)],14)),'8a6238'),(P(turned([(.632,.65),(.652,.66),(.64,.78),(.62,.78),(.632,.65)],14)),'3b2a1c'),(P(turned([(.6,.64),(.95,.6),(.97,.64),(.61,.69),(.6,.64)],16)),'7a5530',{'warp':side})]
+def pack_(): # a big pack with a bedroll on top. Measured from the chest bone
+    return [(P('box(.7,.36,.86)',(0,.58,.0)),'5f7a4a'),(P('box(.74,.4,.24)',(0,.58,.38)),'4c643b'),(P('box(.46,.14,.34)',(0,.81,-.16)),'718f58'),(P('box(.06,.05,.12)',(0,.89,-.02)),'e0b24a')]+[(P('box(.07,.39,.9)',(s*.22,.585,.02)),'8a5a36') for s in(-1,1)]+\
+        [(P(turned([(0,-.48),(.15,-.48),(.17,-.4),(.17,.4),(.15,.48),(0,.48)],9),(0,.56,.64),[(0,90,0)]),'c9553f'),(P(turned([(0,0),(.1,.0),(.1,.02),(0,.02)],8),(.48,.56,.64),[(0,90,0)]),'f1dfb8')]+[(P(turned([(.171,-.04),(.185,-.04),(.185,.04),(.171,.04),(.171,-.04)],9),(s*.24,.56,.64),[(0,90,0)]),'6b4024') for s in(-1,1)]+\
+        [(P(turned([(0,0),(.1,0),(.12,.2),(.04,.3),(.04,.36),(0,.36)],8),(.45,.55,-.32)),'c9a24a')]
+def staff(): return [(P(turned([(0,-.64),(.03,-.64),(.042,.3),(.036,1.25),(.055,1.36),(0,1.42)],6)),'8a6238'),(P(turned([(.044,-.1),(.056,-.1),(.056,.12),(.044,.12),(.044,-.1)],6)),'c9553f')]
+def chart(): # an unrolled map, seen by whoever holds it
+    return [(P('box(.62,.018,.44)',(0,0,.12)),'f1e2b8'),(P('box(.13,.012,.1)',(-.17,.013,.2)),'7fae5a'),(P('box(.2,.012,.12)',(.14,.013,.05)),'e0b24a'),(P('box(.34,.012,.022)',(0,.014,.14),[(0,28,0)]),'c2392f')]+[(P(turned([(0,-.23),(.034,-.23),(.034,.23),(0,.23)],7),(s*.32,0,.12)),'d9c48e') for s in(-1,1)]
+G={'beret':beret(),'ring':ring(),'mushroom':shroom((0,0,0),1.5,'c9392f'),'basket':basket(),'brim':brim(),'pack':pack_(),'staff':staff(),'chart':chart(),'postcap':postcap(),'satchel':satchel(),'letter':letter(),'beanie':beanie(),'mug':mug(),'bench':bench(),'kerchief':kerchief(),'can':can(),'patch':patch(),'sprig':sprig(),'cart':cart(),'helmet':helmet(),'lantern':lantern(),'glow':glow(),'cap':cap(),'saw':saw(),'trestle':trestle(),'fork':fork(),'forkful':forkful(),'stack':stack(),'straw':straw(),'goggles':goggles(),'hammer':hammer(),'rod':rod(),'bobber':bobber(),'sunhat':sunhat(),'pail':pail(),'shell':[conch((0,0,.06),(82,0,0))],'shell2':[conch((0,0,.06),(82,0,60),'f3e2c4','d9b98c')]}
 if __name__=='__main__':pack(G,'gear-data.js','GEAR','hats and tools')
