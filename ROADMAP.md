@@ -126,7 +126,7 @@ Sources: [Calendar](https://stardewvalleywiki.com/Calendar), [Festivals](https:/
 
 **Where:** `needs()` in `workshop.js` reads the bundles from the save, but only keeps the item and the bundle name. The save also has the room, how many, what quality, and how many slots are left. `mines.js` shows how to build a cut-open world with its own scene, way in and way out.
 
-**Rooms and what finishing them gives you:** Crafts Room (bridge to the quarry), Pantry (greenhouse), Fish Tank (the glittering boulder goes), Boiler Room (minecarts), Bulletin Board (two hearts with villagers you can't date), Vault (check on the wiki).
+**Rooms and what finishing them gives you:** Crafts Room (bridge to the quarry), Pantry (greenhouse), Fish Tank (the glittering boulder goes), Boiler Room (minecarts), Bulletin Board (two hearts with villagers you can't date), Vault (the bus runs again).
 
 - [ ] **1. Read everything.** Make `needs()` keep the room, amount, quality and slots left, and count finished bundles per room. The fish and crop cards use `need`, so they must keep working.
   *Check:* print the rooms from a real save and compare with the game. Then check a fish card and a crop card that say "Still needed".

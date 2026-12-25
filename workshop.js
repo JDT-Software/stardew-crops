@@ -185,17 +185,21 @@ function itemsOf(list){
 }
 const SORTS=[['Gear',c=>c<=-95||c===-22||c===-21],['Farming',c=>c===-74||c===-19||c===-75],['Minerals',c=>c===-2||c===-12||c===-15],['Food',c=>c===-7||c===-79||c===-26||c===-5||c===-6],['Fish',c=>c===-4],['Materials',c=>c===-16||c===-28||c===-81||c===-23||c===-8]];
 const sortOf=items=>{let best=['Mixed',0];for(const [n,f] of SORTS){const k=items.filter(i=>f(i.cat)).length;if(k>best[1])best=[n,k];}return best[0];};
-function needs(root){ // what the Community Center bundles still want: [{id, bundle}]
-  const pick=tag=>[...root.getElementsByTagName(tag)],hall=pick('bundles').find(e=>e.firstElementChild&&e.parentElement.tagName==='GameLocation'),data=kid(root,'bundleData'),done={},out=[];
-  if(!hall||!data)return out;
-  for(const e of hall.children)done[say(kid(e,'key'),'int')]=[...(kid(kid(e,'value'),'ArrayOfBoolean')||{children:[]}).children].map(b=>b.textContent==='true');
+// the Community Center, straight from the save. need: what the unfinished bundles still want, [{id, bundle, room, n: how many,
+// quality: the lowest that will do (0 any, 1 silver, 2 gold, 4 iridium), left: slots still to fill in that bundle, last: it is the Missing Bundle}].
+// In the Vault the id is -1 and n is gold. rooms: {name: {done, total}} in finished bundles
+function needs(root){
+  const pick=tag=>[...root.getElementsByTagName(tag)],hall=pick('bundles').find(e=>e.firstElementChild&&e.parentElement.tagName==='GameLocation'),data=kid(root,'bundleData'),flagged={},out=[],rooms={};
+  if(!hall||!data)return{need:out,rooms};
+  for(const e of hall.children)flagged[say(kid(e,'key'),'int')]=[...(kid(kid(e,'value'),'ArrayOfBoolean')||{children:[]}).children].map(b=>b.textContent==='true');
   for(const e of data.children){
-    const [room,n]=say(kid(e,'key'),'string').split('/'),[name,,items='',,count]=say(kid(e,'value'),'string').split('/'),part=items.split(' '),flags=done[n];
-    if(!flags)continue;const wants=[];for(let k=0;k+2<part.length;k+=3)wants.push(part[k].replace(/^\(O\)/,''));
-    const given=wants.filter((_,k)=>flags[k]).length;if(given>=(+count||wants.length))continue;
-    wants.forEach((id,k)=>{if(!flags[k]&&+id>0)out.push({id,bundle:name,last:/^Abandoned/.test(room)});});
+    const [room,n]=say(kid(e,'key'),'string').split('/'),[name,,items='',,count]=say(kid(e,'value'),'string').split('/'),part=items.trim().split(/\s+/),flags=flagged[n];
+    if(!flags)continue;const wants=[];for(let k=0;k+2<part.length;k+=3)wants.push({id:part[k].replace(/^\(O\)/,''),n:+part[k+1]||1,quality:+part[k+2]||0});
+    const left=(+count||wants.length)-wants.filter((_,k)=>flags[k]).length,r=rooms[room]||(rooms[room]={done:0,total:0});r.total++;
+    if(left<=0){r.done++;continue;}
+    const gold=room==='Vault';wants.forEach((w,k)=>{if(!flags[k])out.push({id:w.id,bundle:name,room,n:w.n,quality:gold?0:w.quality,left,last:/^Abandoned/.test(room)});});
   }
-  return out.every(q=>q.last)?out:out.filter(q=>!q.last); // the Missing Bundle only turns up once the rest are done
+  return{need:out.every(q=>q.last)?out:out.filter(q=>!q.last),rooms}; // the Missing Bundle only turns up once the rest are done
 }
 function readSave(text){
   const doc=new DOMParser().parseFromString(text.replace(/^\uFEFF/,''),'text/xml'),root=doc.documentElement;
@@ -218,7 +222,7 @@ function readSave(text){
   const list=kid(player,'craftingRecipes'),jobs=kid(player,'professions'),season=say(root,'currentSeason');
   return{farm:say(player,'farmName'),day:(season[0]||'').toUpperCase()+season.slice(1)+' '+say(root,'dayOfMonth')+', Year '+say(root,'year'),date:+say(root,'dayOfMonth')||null,year:+say(root,'year')||null, // as numbers too. A save remembered from before these were added has neither
     version:say(root,'gameVersion'),
-    chests,bag:itemsOf(kid(player,'items')),known:[...(list?list.children:[])].map(e=>say(kid(e,'key'),'string')),trapper:[...(jobs?jobs.children:[])].some(e=>e.textContent==='7'),placed,season,rain:say(root,'isRaining')==='true',caught,need:needs(root),
+    chests,bag:itemsOf(kid(player,'items')),known:[...(list?list.children:[])].map(e=>say(kid(e,'key'),'string')),trapper:[...(jobs?jobs.children:[])].some(e=>e.textContent==='7'),placed,season,rain:say(root,'isRaining')==='true',caught,...needs(root),
     deepest:Math.max(+say(player,'deepestMineLevel')||0,+say(root,'mine_lowestLevelReached')||0),kills:Object.fromEntries([...(kid(kid(player,'stats'),'specificMonstersKilled')||{children:[]}).children].map(e=>[say(kid(e,'key'),'string'),+say(kid(e,'value'),'int')||0])),
     museum:[...new Set([...root.getElementsByTagName('museumPieces')].flatMap(m=>[...m.children].map(e=>say(kid(e,'value'),'string').replace(/^\(O\)/,''))).filter(Boolean))]};
 }
