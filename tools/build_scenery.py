@@ -1,4 +1,4 @@
-"""Sculpts the fences, gates, lampposts, signposts, path bricks and flowers with Sculta, then packs them into scenery-data.js.
+"""Sculpts the fences, gates, lampposts, signposts, path bricks, flowers and the notice board with Sculta, then packs them into scenery-data.js.
 
     python3 tools/build_scenery.py
 
@@ -85,6 +85,35 @@ def sign(seed,arrows):
         for s in(-1,1):p.append((P('box(.035,.09,.035)',(0,0,z+s*.07),[(0,0,turn)]),IRON))
     return p
 
+# ---------- the notice board: planks in a frame under a little roof, with papers pinned to it. The front faces -y ----------
+def paper(seed,x,z,w,h,turn,c,pin,lines=3,mark=None): # one sheet, a corner lifting away from the board, with a pin and a few lines of writing
+    y=-.115-.004*(seed%3);t=math.radians(turn)
+    at=lambda a,b:(x+a*math.cos(t)+b*math.sin(t),z-a*math.sin(t)+b*math.cos(t))
+    def lift(a,b,q):
+        u=(a-x)*math.cos(t)-(q-z)*math.sin(t);v=(a-x)*math.sin(t)+(q-z)*math.cos(t)
+        return (a,b-(.06 if v<0 and u>0 else 0),q)
+    p=[(P(f'box({w},.012,{h})',(x,y,z),[(0,turn,0)]),lambda a,b,q:tone(c,.97 if b>y else 1),{'warp':lift})]
+    a,b=at(0,h/2-.06);p.append((P('icosphere(.038,subdiv=0)',(a,y-.03,b)),pin))
+    for k in range(lines):
+        l=w*(.62 if k<lines-1 else .38);a,b=at((l-w*.62)/2,h*.16-k*.085);p.append((P(f'box({l:.3f},.008,.024)',(a,y-.016,b),[(0,turn,0)]),'8a6f52'))
+    if mark:a,b=at(0,h*.02);p.append((P('cyl(.1,.014,segs=8)',(a,y-.014,b),[(90,0,0)]),mark))
+    return p
+def notice(seed=31):
+    p=[]
+    for s in(-1,1):
+        p.append((P('box(.2,.2,2.42) | bevel(vertical,.04)',(s*1.08,0,1.17)),grain('7d5038',seed+s,by=.32),knock(seed+s,.03)))
+        for k in range(4):
+            a=k*math.pi/2+s*.5;r=.15+.05*noise(k,s,seed);p.append((P(f'icosphere({r:.3f},subdiv=0) | scale(1.15,1,.8)',(s*1.08+.2*math.cos(a),.2*math.sin(a),.05)),tone('9a958f',.85+.3*noise(k,s))))
+    for k in range(4):p.append(board(2.02,.07,.325,(0,0,.97+k*.33),('b9803f','a9713a','c08a48','b07a3e')[k],seed+k,edge=.02))
+    for z in(.77,2.17):p.append(board(2.3,.15,.12,(0,-.02,z),'8a5a3a',seed+z,edge=.025))
+    for s in(-1,1): # two rows of planks on each side of the roof, the upper one lapping over the lower
+        for k,(y,z) in enumerate(((.36,2.36),(.13,2.52))):p.append(board(2.72-.06*k,.36,.06,(0,s*y,z),('6d4630','8a5a3a')[k],seed+k*3+s,[(-s*34,0,0)],.015))
+        p.append(board(.1,.72,.1,(s*1.2,0,2.3),'7d5038',seed+s,edge=.02))
+    p.append(board(2.76,.13,.09,(0,0,2.63),'5d3a28',seed+9,edge=.025))
+    p+=paper(1,-.66,1.63,.5,.64,-5,'fff4d6','d8402f',4)+paper(2,-.02,1.72,.6,.46,3,'ffe59a','2f8fe0',2)+paper(3,.64,1.56,.48,.6,6,'fdf0dc','3f9a4a',3)
+    p+=paper(4,-.1,1.16,.42,.42,-7,'cfe6f5','d8402f',0,'ffb627')+paper(5,-.62,1.06,.44,.3,4,'f8cfc4','f2c14e',2)+paper(6,.5,1.04,.5,.28,-3,'fff4d6','2f8fe0',2)
+    return p
+
 # ---------- the paths: worn clay bricks ----------
 def brick(seed,c,moss=0): # .56 long, with soft shoulders; only the part above the ground is kept
     def paint(x,y,z):
@@ -134,6 +163,6 @@ G={**{f'post{k}':post(11+k*7,1.36+.1*noise(k,3)) for k in range(4)},'gatepost':p
    'gateleft':leaf(0,0,1,40),'gateright':leaf(0,0,-1,60),
    'lamp1':lamp(3,[1]),'glow1':glow(.78,2.62),'lamp2':lamp(8,[-1,1]),'glow2':glow(-.78,2.62)+glow(.78,2.62),
    'sign1':sign(4,[(12,1.72,.95),(160,1.4,.85),(75,1.08,.8)]),'sign2':sign(9,[(-20,1.7,.9),(120,1.36,.85)]),
-   'brick0':brick(3,'c0745a'),'brick1':brick(8,'b3644e'),'brick2':brick(14,'cd8a6c'),'brick3':brick(21,'b06a54',.5),'ivy0':ivy(1),'ivy1':ivy(6),
+   'brick0':brick(3,'c0745a'),'brick1':brick(8,'b3644e'),'brick2':brick(14,'cd8a6c'),'brick3':brick(21,'b06a54',.5),'notice':notice(),'ivy0':ivy(1),'ivy1':ivy(6),
    'daffodil':daffodil(),'daffodilstem':daffodilstem(),'dandelion':dandelion(),'dandelionstem':dandelionstem(),'tulip':tulip(),'tulipstem':tulipstem()}
 if __name__=='__main__':pack(G,'scenery-data.js','SCENERY','pieces of scenery')

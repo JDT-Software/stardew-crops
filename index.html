@@ -169,7 +169,7 @@ button[aria-pressed=true]{background:#ffd54f}
 <script src="crop-data.js?v=1"></script>
 <script src="workshop.js?v=8"></script>
 <script src="today.js?v=3"></script>
-<script src="scenery-data.js?v=2"></script>
+<script src="scenery-data.js?v=3"></script>
 <script src="fish-data.js?v=2"></script>
 <script src="fishing.js?v=3"></script>
 <script src="mines.js?v=4"></script>
@@ -1195,6 +1195,9 @@ function stock(save){ // set out one chest for each of yours, in its own colour
   renderer.shadowMap.needsUpdate=true;
 }
 function lids(dt){chests.forEach((c,n)=>{const to=n===chosen?1:0;if(Math.abs(to-c.open)<0.002)return;c.open+=(to-c.open)*(still.matches?1:1-Math.exp(-dt*9));c.lid.rotation.x=-1.25*c.open;if(c.l)c.l.userData.base=G+1.6+c.open*0.75;});}
+// the notice board beside the shed: tap it to see what matters today in your save
+const BOARD=out(SHOP,7.55,2.2),notice=window.SCENERY?new THREE.Mesh(piece('notice'),carvedPaint):null;
+if(notice){notice.position.set(BOARD[0],landY(...BOARD),BOARD[1]);notice.rotation.y=SHOP.turn-0.16;notice.scale.setScalar(0.92);notice.castShadow=notice.receiveShadow=true;scene.add(notice);}
 { // lamps and signposts along the lanes; the lanterns burn warmer in the fall
   const flame=new THREE.MeshBasicMaterial({vertexColors:true});flame.color=blend.lamp;
   const at=([x,z,turn,k=1])=>[x,landY(x,z),z,k,k,k,1,turn];
@@ -1367,7 +1370,7 @@ const GLYPHS={A:[14.2,'10 0,8 0,8 3,7 3,7 4,5 4,5 3,4 3,4 0,2 0,2 1,1 1,1 2,0 2,
   ',':[6.2,'3 -2,1 -2,1 1,0 1,0 3,1 3,1 4,3 4,3 3,4 3,4 1,3 1'],
   '-':[13.2,'9 7,0 7,0 8,1 8,1 9,2 9,2 10,11 10,11 9,10 9,10 8,9 8']};
 GLYPHS[' ']=[6,''];
-const signs=[];let craftSign=null;
+const signs=[];let craftSign=null,todaySign=null;
 const SOLID=[ // front colour at the top and at the bottom, chamfer, sides
   {front:['#fffaf0','#efd6a4'],rim:'#fffdf5',side:'#5e3b1e'},
   {front:['#ff8455','#b8321c'],rim:'#ffab84',side:'#561a10'},
@@ -1637,6 +1640,7 @@ const ready=gltf=>{
     const l=solidSign(b.name,MAKES(b.home),{gold:money(b.basic),unit:0.052,least:0.5,slim:true});Object.assign(l.userData,{pet:b.name,see:()=>visiting>1?0:tracking?tracking.l===l?1:0:pets_});names.push({a,l,of:b.name,tall:Math.max((a.k.neck[1]+0.75)*a.k.size+(a.kind==='ostrich'?0.8:0.2),topOf(a.k)*a.k.size*1.06+0.12)});
   }
   {const l=craftSign=solidSign('Crafting',6,{unit:0.1}),[x,z]=out(SHOP,0,1.4);Object.assign(l.userData,{craft:true,face:SHOP.turn,base:G+4.2});l.position.set(x,G+4.2,z);}
+  if(notice){const l=todaySign=solidSign('Today',6,{unit:0.045});Object.assign(l.userData,{today:true,face:notice.rotation.y,base:G+2.85});l.position.set(BOARD[0],G+2.85,BOARD[1]);}
   for(const p of pens){const l=p.l=solidSign(p.name,p.tier);Object.assign(l.userData,{pen:p,face:p.turn-p.side*Math.PI/2,base:G+p.top+0.35});l.position.set(p.home[0],l.userData.base,p.home[1]);}
   {const l=solidSign('Stardew\n3D Wiki',7,{unit:1,fit:27});Object.assign(l.userData,{title:true,base:23.4,see:()=>titled});l.position.set(CENTRE.x,23.4,CENTRE.z);}
   {const l=solidSign('Mines',1,{unit:0.1}),[x,z]=out(PIT,0,1.2);Object.assign(l.userData,{pit:true,face:PIT.turn,base:G+5.2,see:()=>tracking&&tracking.l||visiting===2||visiting===3?0:1});l.position.set(x,G+5.2,z);}
@@ -1848,14 +1852,17 @@ Mines.start({...KIT,weld,nub,curl,cone,tube,block,chunk,beam,turned,post,rail,cr
 {const m=clump(Mines.cart()),h=henInHat();m.rotation.y=Math.PI/2;h.scale.setScalar(0.66);h.position.set(0,0.86,0);m.castShadow=true;trolley.g.add(m,h);trolley.hen=h;const base=new THREE.Group();base.position.set(PIT.x,G+0.15,PIT.z);base.rotation.y=PIT.turn;base.add(trolley.g);scene.add(base);trolley.g.position.z=-1.6;trolley.g.visible=false;}
 Fishing.fromSave();
 
+let atBoard=false;
 function shopView(open,chest){ // the panel opened, closed or moved to another chest
+  const board=!!notice&&Workshop.isToday();
   if(open&&chest>=0&&chest!==chosen&&chests[chest])pop(chests[chest].l);
   chosen=open?chest:-1;
-  if(open&&visiting!==2){
-    nav('stay');tracking=null;visiting=2;season=0;mark();picked=null;card.style.display='none';
-    pop(craftSign);
+  if(open&&(visiting!==2||board!==atBoard)){
+    atBoard=board;nav('stay');tracking=null;visiting=2;season=0;mark();picked=null;card.style.display='none';
+    pop(board?todaySign:craftSign);
     const half=Math.tan(camera.fov*Math.PI/360),wide=half*camera.aspect*(innerWidth>620?1-420/innerWidth:1); // down to eye level, looking straight into the shed
     Object.assign(glide.to,{turn:SHOP.turn+0.16,tilt:Math.PI/2-0.15,far:Math.min(40,Math.max(11.5,5.1/wide))});const [x,z]=out(SHOP,0,0.6);glide.to.at.set(x,2.45,z);
+    if(board){Object.assign(glide.to,{turn:notice.rotation.y+0.08,tilt:Math.PI/2-0.1,far:Math.max(6.4,1.7/wide)});glide.to.at.set(BOARD[0],1.75,BOARD[1]);} // up to the notice board instead
   }else if(!open&&visiting===2){visiting=0;mark();}
 }
 const HOME=72,TILT=0.58; // how far back the camera starts, and how steeply it looks down
@@ -1968,10 +1975,11 @@ canvas.addEventListener('pointerup',e=>{
   if(pet&&(!crop||pet.distance<crop.distance)){const a=pet.object.userData.animal;hop(a);showAnimal(a);return;}
   if(name3d&&(!crop||name3d.distance<crop.distance)&&(!pet||name3d.distance<pet.distance)){
     const d=name3d.object.userData;
-    if(d.title)document.getElementById('about').click();else if(d.craft)Workshop.open();else if(d.pit)mineView();else if(d.descend)descend();else if(d.dive)fish();else if(d.lake)lakeView();else if(d.pen)showHome(d.pen);else if(d.chest>=0)Workshop.open({chest:d.chest});else if(d.season>=0)highlight(d.season);else if(d.crop){show(...d.crop);jump(...d.crop);}else{const n=names.find(n=>n.of===d.pet);hop(n.a);showAnimal(n.a);}
+    if(d.title)document.getElementById('about').click();else if(d.craft)Workshop.open();else if(d.today)Workshop.open({today:true});else if(d.pit)mineView();else if(d.descend)descend();else if(d.dive)fish();else if(d.lake)lakeView();else if(d.pen)showHome(d.pen);else if(d.chest>=0)Workshop.open({chest:d.chest});else if(d.season>=0)highlight(d.season);else if(d.crop){show(...d.crop);jump(...d.crop);}else{const n=names.find(n=>n.of===d.pet);hop(n.a);showAnimal(n.a);}
     return;
   }
-  const bench=ray.intersectObjects(shopParts)[0];
+  const bench=ray.intersectObjects(shopParts)[0],pinned=notice&&ray.intersectObject(notice)[0];
+  if(pinned&&(!crop||pinned.distance<crop.distance)&&(!bench||pinned.distance<bench.distance)){Workshop.open({today:true});return;}
   if(bench&&(!crop||bench.distance<crop.distance)){const n=bench.object.userData.chest;Workshop.open(n>=0?{chest:n}:undefined);return;}
   if(Workshop.isOpen()&&visiting===2)Workshop.close();
   const adit=ray.intersectObjects(pitParts)[0];
