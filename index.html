@@ -167,8 +167,8 @@ button[aria-pressed=true]{background:#ffd54f}
 </script>
 <script src="farm-data.js?v=2"></script>
 <script src="crop-data.js?v=1"></script>
-<script src="workshop.js?v=7"></script>
-<script src="today.js?v=2"></script>
+<script src="workshop.js?v=8"></script>
+<script src="today.js?v=3"></script>
 <script src="scenery-data.js?v=2"></script>
 <script src="fish-data.js?v=2"></script>
 <script src="fishing.js?v=3"></script>
@@ -1946,7 +1946,7 @@ const bar=document.getElementById('bar');
 [['Barns',-1],['Coops',1]].forEach(([n,side])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>visit(side);bar.appendChild(b);});
 {const b=document.createElement('button');b.textContent='Fishing';b.onclick=lakeView;bar.appendChild(b);}
 {const b=document.createElement('button');b.textContent='Mines';b.onclick=mineView;bar.appendChild(b);}
-{const b=document.createElement('button');b.textContent='Crafting';b.onclick=()=>Workshop.isOpen()?Workshop.close():Workshop.open();bar.appendChild(b);}
+{const b=document.createElement('button');b.textContent='Crafting';b.onclick=()=>Workshop.isOpen()&&!Workshop.isToday()?Workshop.close():Workshop.open();bar.appendChild(b);}
 const zones=DATA.flatMap((row,r)=>row.map(([n,v],i)=>{
   const [x,z]=spot(r,i),tall=H(v)+2.8;
   const m=new THREE.Mesh(new THREE.BoxGeometry(2.6,tall,3));m.position.set(x,tall/2,z+0.4);m.rotation.y=PLOTS[r].turn;m.userData={r,i};m.updateMatrixWorld();

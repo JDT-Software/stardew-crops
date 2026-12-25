@@ -260,8 +260,14 @@ const recipe=(r,why)=>`<li><div class="line"><span>${esc(r.name)}${r.makes>1?` <
 const uses=id=>made.list.filter(r=>r.parts.some(p=>p.id===id||(p.id==='-4'&&made.stock[id]&&made.stock[id].cat===-4)));
 const thing=i=>{const all=uses(i.id),u=all.filter(r=>r.known).length;return`<li><button class="thing" data-item="${esc(i.id)}"><span>${esc(i.name)} <b>×${num(i.n)}</b></span><em>${u?`${u} recipe${u>1?'s':''}`:all.length?'Not learned yet':'Not in recipes'}</em></button></li>`;};
 const group=(title,html)=>html?`<h3>${title}</h3><ul>${html}</ul>`:'';
+function todayBody(){ // the Today board: the same rows as Crafting, one group for each kind of news
+  const list=window.Today?Today.list(W.save):[],groups=[...new Set(list.map(l=>l.group))];
+  if(!W.save.date)return'<p class="none">This save was loaded before the page kept track of the day. Load it again to see what matters today.</p>';
+  return groups.map(g=>group(g,list.filter(l=>l.group===g).map(l=>`<li><div class="line"><span>${esc(l.name)}</span>${l.tag?`<em${l.now?' class="yes"':''}>${esc(l.tag)}</em>`:''}</div>${l.note?`<p>${esc(l.note)}</p>`:''}</li>`).join(''))).join('')||'<p class="none">Nothing special today.</p>';
+}
 function body(){
   if(!W.save)return`<div class="load"><div class="plug"><strong>Plug in your save</strong><a href="${REPO}" target="_blank" rel="noopener">Check the repo</a></div>${liveNote()}</div>`;
+  if(view.today)return todayBody();
   const q=words.trim().toLowerCase();
   if(q){
     const things=Object.values(made.stock).filter(i=>i.name.toLowerCase().includes(q)).sort((a,b)=>b.n-a.n),rs=made.list.filter(r=>(r.name+' '+r.id).toLowerCase().includes(q)).sort((a,b)=>b.known-a.known||b.times-a.times);
@@ -285,13 +291,14 @@ function body(){
 const dot=c=>`<i style="background:${c.color||'#b9793c'}"></i>`;
 function head(){
   const s=W.save;if(!s)return'';
-  return`<p class="when"><span>${esc(s.farm)} Farm<br>${esc(s.day)}</span><button data-do="pick">Load newer save</button></p>${liveNote()}
+  return`<p class="when"><span>${esc(s.farm)} Farm<br>${esc(s.day)}</span><button data-do="pick">Load newer save</button></p>${liveNote()}${view.today?'':`
   <input id="find" type="search" placeholder="Search an item or recipe" aria-label="Search an item or recipe" autocomplete="off" value="${esc(words)}">
-  <div class="tabs">${[['now','Make now'],['almost','Almost'],['later','Not yet'],['chests','Chests']].map(([k,n])=>`<button data-tab="${k}" aria-pressed="${!words&&!view.item&&view.chest==null&&view.tab===k}">${n}<b>${k==='chests'?s.chests.length:made[k].length}</b></button>`).join('')}</div>`;
+  <div class="tabs">${[['now','Make now'],['almost','Almost'],['later','Not yet'],['chests','Chests']].map(([k,n])=>`<button data-tab="${k}" aria-pressed="${!words&&!view.item&&view.chest==null&&view.tab===k}">${n}<b>${k==='chests'?s.chests.length:made[k].length}</b></button>`).join('')}</div>`}`;
 }
 function draw(all=true){
   const was=sheet()&&!words?sheet().scrollTop:0;
-  if(all)box.innerHTML=`<header><span>Crafting</span><button data-do="close" aria-label="Close Crafting">×</button></header><p class="oops" role="alert"${problem?'':' hidden'}>${esc(problem)}</p><div class="sheet"><div class="head">${head()}</div><div class="body"></div></div>`;
+  const title=view.today?'Today':'Crafting';if(all)box.setAttribute('aria-label',title);
+  if(all)box.innerHTML=`<header><span>${title}</span><button data-do="close" aria-label="Close ${title}">×</button></header><p class="oops" role="alert"${problem?'':' hidden'}>${esc(problem)}</p><div class="sheet"><div class="head">${head()}</div><div class="body"></div></div>`;
   else for(const b of box.querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',!words&&!view.item&&view.chest==null&&view.tab===b.dataset.tab);
   const b=box.querySelector('.body');b.innerHTML=body();
   const up=pin();sheet().scrollTop=small.matches?Math.min(was,up):0; // back to the top of the list, with the tabs where they were
@@ -305,11 +312,11 @@ const tell=()=>W.onview&&W.onview(isOpen,isOpen&&view.chest!=null&&view.chest>=0
 function go(v,keep){if(!keep)back.push(view);view=v;words='';draw();tell();}
 W.open=v=>{back=[];words=v&&v.find||'';problem='';view={tab:view.tab||'now',...v};delete view.find;if(v)back=[{tab:view.tab}];isOpen=true;box.hidden=false;document.body.classList.add('shopping');draw();tell();};
 W.close=()=>{if(!isOpen)return;isOpen=false;box.hidden=true;document.body.classList.remove('shopping');view={tab:view.tab||'now'};tell();};
-W.isOpen=()=>isOpen;
+W.isOpen=()=>isOpen;W.isToday=()=>isOpen&&!!view.today; // Workshop.open({today:true}) shows the Today board
 function take(s,keep){W.save=s;made=work(s);W.made=made;if(keep)try{localStorage.setItem('farm-save',JSON.stringify({v:1,s}));}catch{}if(W.onsave)W.onsave(s);}
 async function load(file){
   if(!file)return;problem='';
-  try{take(readSave(await file.text()),true);view={tab:'now'};back=[];words='';}
+  try{take(readSave(await file.text()),true);view={tab:'now',today:view.today};back=[];words='';}
   catch(e){problem=/^That/.test(e.message)?e.message:'That file could not be read. Try choosing it again.';}
   if(isOpen){draw();tell();}else{const p=problem;W.open();problem=p;draw();}
 }

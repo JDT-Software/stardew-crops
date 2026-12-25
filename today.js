@@ -25,8 +25,8 @@ const festival=({season,day})=>FESTIVALS.find(f=>f.season===season&&f.from<=day&
 const birthday=({season,day})=>BIRTHDAYS.find(b=>b.season===season&&b.day===day);
 const WATER={r:'river',l:'lake',o:'ocean'};
 function planting({season,day}){ // crops whose last day to plant is within three days, soonest first
-  const by={};for(const c of API.crops){const [when,last]=c.last.split(' ');if(c.season===season&&when===season&&last-day>=0&&last-day<=3)(by[last]=by[last]||[]).push(c.name);}
-  return Object.keys(by).sort((a,b)=>a-b).map(last=>`Last chance to plant: ${by[last].join(', ')}. ${+last===day?'Today is the last day':last-day===1?'Tomorrow is the last day':`${last-day} days left`}.`);
+  const left=c=>{const [when,last]=c.last.split(' ');return c.season===season&&when===season?last-day:-1;};
+  return API.crops.map(c=>[c,left(c)]).filter(([,n])=>n>=0&&n<=3).sort(([,a],[,b])=>a-b).map(([c,n])=>({group:'Last chance to plant',name:c.name,tag:['Last day today','Last day tomorrow'][n]||n+' days left',now:!n}));
 }
 function fish(save,{season},now){ // not caught yet and biting today: bundle fish first, then the ones with the fewest seasons to catch them in
   const F=window.Fishing;if(!F||!save.caught)return[];
@@ -35,25 +35,27 @@ function fish(save,{season},now){ // not caught yet and biting today: bundle fis
   return F.FISH.filter(f=>!save.caught.includes(f.id)&&places(f).length&&(!/Night Market/.test(f.where)||now&&now.name==='Night Market'))
     .map(f=>[f,rank(f)]).sort(([,a],[,b])=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]).slice(0,5).map(([f])=>{
       const at=places(f).filter(w=>WATER[w]),spot=/Night Market/.test(f.where)?'Night Market submarine':f.legend||!at.length?f.where:at.map(w=>WATER[w]).join(' or '),q=bundle(f);
-      return`Not caught yet: ${f.name}, ${F.span(f).replace(/ ([AP])M/g,(_,x)=>x.toLowerCase()+'m').toLowerCase()}. ${spot[0].toUpperCase()+spot.slice(1)}.${q?` Needed for the ${q.bundle} bundle.`:''}`;});
+      const hours=F.span(f).replace(/ ([AP])M/g,(_,x)=>x.toLowerCase()+'m');
+      return{group:'Biting today, not caught yet',name:f.name,tag:q?q.bundle+' bundle':'',now:!!q,note:`${hours}. ${spot[0].toUpperCase()+spot.slice(1)}.`};});
 }
 function chest(save){
   const next=window.Mines&&save.deepest!=null&&window.Mines.TREASURE.find(t=>t.floor>save.deepest);
-  return next?[`Next mine chest: ${next.name}, floor ${next.floor}. ${next.floor-save.deepest} to go.`]:[];
+  const n=next?next.floor-save.deepest:0;
+  return next?[{group:'Next mine chest',name:next.name,tag:'Floor '+next.floor,note:`${n} floor${n>1?'s':''} to go.`}]:[];
 }
-function lines(save){ // a plain list of sentences. Empty without a save, or with one remembered from before it had the day as a number
+function list(save){ // what to show, in order: [{group, name, tag, now, note}]. Empty without a save, or with one remembered from before it had the day as a number
   const season=save&&SEASONS.find(s=>s.toLowerCase()===save.season),out=[];if(!season||!save.date)return out;
   const today={season,day:save.date},next=after(today),now=festival(today);
   for(const [when,f] of[['Today',now],['Tomorrow',festival(next)]]){
     if(!f||when==='Tomorrow'&&f===now)continue; // it goes on for more than a day, and today's line already says so
     const days=f.to-f.from+1,part=days<2?'':when==='Today'?`, day ${today.day-f.from+1} of ${days}`:`, for ${days} days`;
-    out.push(`${when}: ${f.name}, ${f.hours}${part}. Shops are ${f.shops}.`);
+    out.push({group:'Festivals',name:f.name,tag:when,now:when==='Today',note:`${f.hours}${part}. Shops are ${f.shops}.`});
   }
   for(const [when,b] of[['Today',birthday(today)],['Tomorrow',birthday(next)]])if(b){
     const loved=[...new Set(API.crops.filter(c=>c.love.split(', ').includes(b.name)).map(c=>c.name))];
-    out.push(`${when}: ${b.name}’s birthday.${loved.length?` Loves ${loved.join(', ')}.`:''}`);
+    out.push({group:'Birthdays',name:b.name,tag:when,now:when==='Today',note:loved.length?`Loves ${loved.join(', ')}.`:''});
   }
   return[...out,...planting(today),...fish(save,today,now),...chest(save)];
 }
-const API=window.Today={FESTIVALS,BIRTHDAYS,crops:[],lines}; // index.html fills in crops: [{name, season, last, love}]
+const API=window.Today={FESTIVALS,BIRTHDAYS,crops:[],list}; // index.html fills in crops: [{name, season, last, love}]
 })();
