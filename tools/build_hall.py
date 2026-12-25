@@ -151,4 +151,20 @@ G.update({'crafts':crafts(),'craftsglow':glow(),'roof':roof(),
    'cavecarrot':bulb('b8683a','8a4a2a','a0b060'),'redmushroom':mushroom('d8342a','f4ead2','fff4e0'),'purplemushroom':mushroom('7a4ac0','e4d8f0'),
    'syrup':bottle('b85a1c','6b4630','f2d28a'),'resin':bottle('5f9a4a','6b4630','d8e8a8'),'tar':bottle('3a2c28','8a6a4a','b09a78'),
    'morel':[lathe('ecdcb8',[(0,0),(.13,0),(.1,.3),(0,.3)],segs=7),(P(turned([(0,.22),(.24,.26),(.27,.44),(.18,.68),(0,.78)],8)),lambda x,y,z:'5a3f28' if noise(round(x*9),round(y*9),round(z*9))>.6 else 'b08a5a',knock(9,.05))]})
+# Fish Tank
+def tankroom():
+    p=shell('bcd8dc','7f8f96','3f5a68',True,'5a8a9a')+barrel(-4.25,.15,.95,3)+barrel(4.25,.2,.85,4)
+    for s in(-1,1): # nets and floats on the walls
+        for k in range(5):p+=[(P('box(.03,.03,1.7)',(s*4.62,-.5+k*.0+.02*k,2.1),[(k*18-36,0,0)]),'d8c8a0')]
+        for k in range(3):p.append(ball(('d8402f','f4ead2','2f8fe0')[k],.15,(s*4.5,-.75+k*.32,1.5+.2*(k%2))))
+    p+=[lathe('8d95a3',[(0,0),(.26,0),(.34,.5),(.3,.5),(0,.42)],(-4.2,-.65,0),9),ball('5fb0d8',.27,(-4.2,-.65,.42),'1,1,.3'),(P('torus(.34,.1,segs=12,rings=6)',(4.28,-.62,.12)),lambda x,y,z:'d8402f' if (round(math.atan2(y+.62,x-4.28)*4/math.pi)%2) else 'f4ead2')]
+    return p+rug('2f6b8a','8fc8d8')+lamps()
+def tank(): # a glassless aquarium: gravel, weed and blue water behind
+    p=bay('3f9ac0','4f6a78','4f6a78',False)
+    for k in range(9):p.append((P(f'icosphere({.1+.05*noise(k):.3f},subdiv=0) | scale(1.3,1,.6)',(-1.0+k*.25,.12*(k%2)+.1,.13)),tone('d8c08a',.85+.3*noise(k,2))))
+    for x,h in((-1.02,.9),(-.9,.6),(1.0,1.1),(.88,.7)):p.append((P(f'icosphere(.1,subdiv=0) | scale(.6,.4,{h*5:.1f})',(x,.24,.1+h*.5)),tone('3f9a5a',.9+.2*noise(x))))
+    return p
+G.update({'fishtank':tankroom(),'fishtankglow':glow(),'tank':tank(),
+   'lobster':crusty('c8402a'),'crayfish':crusty('7a3a34',legs=4),'crab':crusty('e8702a',long=False),'cockle':shellfish('b08a6a','8a6448'),'mussel':shellfish('3a4a6a','4f6488'),
+   'shrimp':crusty('f09a8a',False),'snail':spiral('8a6a3a','5fa348'),'periwinkle':spiral('5f8fa0','8fc0c8',5),'oyster':shellfish('a8a49a','c8c4b8'),'clam':shellfish('f0dcc8','dcb8a0')})
 if __name__=='__main__':pack(G,'hall-data.js','HALLS','rooms and goods')

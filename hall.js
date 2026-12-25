@@ -6,6 +6,7 @@
 const ROOMS={
   'Crafts Room':{model:'crafts',shelf:'bay',at:[-1,1],holds:6,gives:'the bridge to the quarry is repaired',goods:{16:'horseradish',18:'daffodilbunch',20:'leek',22:'dandelionbunch',396:'spiceberry',402:'sweetpea',404:'mushroom',406:'plum',408:'hazelnut',410:'blackberry',412:'winterroot',414:'crystalfruit',416:'snowyam',418:'crocus',388:'wood',390:'stone',709:'hardwood',88:'coconut',90:'cactusfruit',78:'cavecarrot',420:'redmushroom',422:'purplemushroom',724:'syrup',725:'resin',726:'tar',257:'morel'}},
   Pantry:{model:'pantry',shelf:'bay',at:[0,1],holds:6,gives:'the greenhouse is repaired',goods:{174:'egg',176:'egg',180:'brownegg',182:'brownegg',442:'duckegg',184:'milk',186:'milk',436:'goatmilk',438:'goatmilk',440:'wool',428:'cloth',432:'oil',424:'cheese',426:'goatcheese',340:'honey',344:'jelly',613:'apple',634:'apricot',635:'orange',636:'peach',637:'pomegranate',638:'cherry'}},
+  'Fish Tank':{model:'fishtank',shelf:'tank',at:[-1,0],holds:6,gives:'the glittering boulder by the mines is gone',goods:{715:'lobster',716:'crayfish',717:'crab',718:'cockle',719:'mussel',720:'shrimp',721:'snail',722:'periwinkle',723:'oyster',372:'clam'}},
 };
 const GOODS=Object.assign({},...Object.values(ROOMS).map(r=>r.goods)),NAMES=Object.keys(ROOMS);
 const API=window.Hall={ROOMS,isOpen:()=>false};
