@@ -187,7 +187,7 @@ const SORTS=[['Gear',c=>c<=-95||c===-22||c===-21],['Farming',c=>c===-74||c===-19
 const sortOf=items=>{let best=['Mixed',0];for(const [n,f] of SORTS){const k=items.filter(i=>f(i.cat)).length;if(k>best[1])best=[n,k];}return best[0];};
 // the Community Center, straight from the save. need: what the unfinished bundles still want, [{id, bundle, room, n: how many,
 // quality: the lowest that will do (0 any, 1 silver, 2 gold, 4 iridium), left: slots still to fill in that bundle, last: it is the Missing Bundle}].
-// In the Vault the id is -1 and n is gold. rooms: {name: {done, total}} in finished bundles
+// In the Vault the id is -1 and n is gold. rooms: {name: {done, total, bundles}} where a bundle is {name, left, items: [{id, n, quality, given}]}
 function needs(root){
   const pick=tag=>[...root.getElementsByTagName(tag)],hall=pick('bundles').find(e=>e.firstElementChild&&e.parentElement.tagName==='GameLocation'),data=kid(root,'bundleData'),flagged={},out=[],rooms={};
   if(!hall||!data)return{need:out,rooms};
@@ -195,9 +195,10 @@ function needs(root){
   for(const e of data.children){
     const [room,n]=say(kid(e,'key'),'string').split('/'),[name,,items='',,count]=say(kid(e,'value'),'string').split('/'),part=items.trim().split(/\s+/),flags=flagged[n];
     if(!flags)continue;const wants=[];for(let k=0;k+2<part.length;k+=3)wants.push({id:part[k].replace(/^\(O\)/,''),n:+part[k+1]||1,quality:+part[k+2]||0});
-    const left=(+count||wants.length)-wants.filter((_,k)=>flags[k]).length,r=rooms[room]||(rooms[room]={done:0,total:0});r.total++;
+    const left=(+count||wants.length)-wants.filter((_,k)=>flags[k]).length,r=rooms[room]||(rooms[room]={done:0,total:0,bundles:[]}),gold=room==='Vault';r.total++;
+    r.bundles.push({name,left:Math.max(0,left),items:wants.map((w,k)=>({...w,quality:gold?0:w.quality,given:!!flags[k]}))});
     if(left<=0){r.done++;continue;}
-    const gold=room==='Vault';wants.forEach((w,k)=>{if(!flags[k])out.push({id:w.id,bundle:name,room,n:w.n,quality:gold?0:w.quality,left,last:/^Abandoned/.test(room)});});
+    wants.forEach((w,k)=>{if(!flags[k])out.push({id:w.id,bundle:name,room,n:w.n,quality:gold?0:w.quality,left,last:/^Abandoned/.test(room)});});
   }
   return{need:out.every(q=>q.last)?out:out.filter(q=>!q.last),rooms}; // the Missing Bundle only turns up once the rest are done
 }
@@ -326,7 +327,8 @@ async function load(file){
   if(!file)return;problem='';
   try{take(readSave(await file.text()),true);view={tab:'now',today:view.today};back=[];words='';}
   catch(e){problem=/^That/.test(e.message)?e.message:'That file could not be read. Try choosing it again.';}
-  if(isOpen){draw();tell();}else{const p=problem;W.open();problem=p;draw();}
+  if(isOpen){draw();tell();}else if(W.away&&W.away())return; // dropped on the page in the mines, the lake or the hall: they show it themselves
+  else{const p=problem;W.open();problem=p;draw();}
 }
 W.load=load;
 const pick=document.createElement('input');pick.type='file';pick.hidden=true;pick.id='savefile';document.body.appendChild(pick);

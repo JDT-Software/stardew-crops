@@ -169,6 +169,8 @@ Then open <http://localhost:8000>. Three.js loads from a CDN, so you need to be 
 | `farm-data.js` | The soil beds and columns, packed as text. Generated, so don't edit it by hand |
 | `fishing.js` | The underwater world: every fish's facts, the scene and its panel |
 | `mines.js` | The mines: every monster, ore and chest by floor, the scene and the lift |
+| `hall.js` | The inside of the Community Center: its rooms and what each bundle still needs |
+| `hall-data.js` | The rooms, shelves and goods, packed as text. Generated, so don't edit it by hand |
 | `fish-data.js` | The fish models, packed as text. Generated, so don't edit it by hand |
 | `scenery-data.js` | The fences, gates, lampposts, path bricks, flowers, notice board and Community Center, packed as text. Generated, so don't edit it by hand |
 | `helper/` | The program that watches your saves and serves the page (.NET) |
@@ -177,6 +179,7 @@ Then open <http://localhost:8000>. Three.js loads from a CDN, so you need to be 
 | `tools/build_model.py` | Sculpts the soil beds and columns and writes `farm-data.js` |
 | `tools/build_fish.py` | Sculpts the fish with Sculta and writes `fish-data.js` |
 | `tools/build_scenery.py` | Sculpts the fences, gates, lampposts, path bricks, flowers, notice board and Community Center with Sculta and writes `scenery-data.js` |
+| `tools/build_hall.py` | Sculpts the inside of the Community Center with Sculta and writes `hall-data.js` |
 | `tools/pack.py` | Shared by the scripts above: runs Sculta and packs the result |
 
 Good places to start tinkering in `index.html`:

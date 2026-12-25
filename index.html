@@ -84,6 +84,7 @@ button[aria-pressed=true]{background:#ffd54f}
 @media(max-width:620px){#shop .head{top:var(--up,0px)}#shop{left:0;right:0;top:auto;bottom:0;width:100%;max-width:none;height:64%;border-width:4px 0 0}#shop:has(.plug){height:auto;bottom:0}#shop:has(.plug) .body{padding-bottom:max(18px,env(safe-area-inset-bottom))}.shopping #bar{display:none}#bar{gap:6px}}
 .tray .fish i{display:inline-block;width:13px;height:13px;margin-right:7px;border:2px solid #2a1608;vertical-align:-1px}.tray .next{background:#ffd54f}#pit .mid>button{width:48px;padding:0}#pit .hour{grid-template-columns:88px 1fr}
 #card .dip{margin:6px 0 2px;min-height:40px;padding:2px 16px;font-size:20px;background:#ffd54f;border:2px solid #2a1608}
+#rooms .room{display:grid;gap:2px;text-align:center;font-size:20px}#rooms b{font-weight:400;font-size:27px;color:#ffd54f}
 #dark{position:fixed;inset:0;z-index:4;pointer-events:none;background:#120b0a;opacity:0}
 .tray{left:50%;bottom:14px;transform:translateX(-50%);z-index:2;width:min(860px,calc(100% - 28px));box-sizing:border-box;padding:10px;display:grid;gap:8px;background:#4a2a14;color:#fff4d6;border-color:#ffb627;font-size:19px;line-height:1.1}
 .tray[hidden]{display:none}
@@ -136,6 +137,7 @@ button[aria-pressed=true]{background:#ffd54f}
 <div id="bar"></div>
 <div class="box tray" id="dive" hidden></div>
 <div class="box tray" id="pit" hidden></div>
+<div class="box tray" id="rooms" hidden></div>
 <div id="dark" aria-hidden="true"></div>
 <div id="splash" aria-hidden="true"></div>
 <dialog id="hello" aria-labelledby="hello-title">
@@ -170,12 +172,14 @@ button[aria-pressed=true]{background:#ffd54f}
 </script>
 <script src="farm-data.js?v=2"></script>
 <script src="crop-data.js?v=1"></script>
-<script src="workshop.js?v=10"></script>
+<script src="workshop.js?v=11"></script>
 <script src="today.js?v=4"></script>
 <script src="scenery-data.js?v=4"></script>
 <script src="fish-data.js?v=2"></script>
 <script src="fishing.js?v=4"></script>
 <script src="mines.js?v=4"></script>
+<script src="hall-data.js?v=1"></script>
+<script src="hall.js?v=1"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -1704,7 +1708,7 @@ const ready=gltf=>{
       o.m.rotation.z+=8*step;o.m.scale.setScalar(Math.max(0.01,Math.min(1,(1.1-o.age)*3)));
       if(o.age>1.1){scene.remove(o.m);coins.splice(n,1);}
     }
-    const under=Fishing.isOpen()?Fishing:Mines.isOpen()?Mines:null;
+    const under=Fishing.isOpen()?Fishing:Mines.isOpen()?Mines:Hall.isOpen()?Hall:null;
     if(phone&&under!==Mines&&(visiting===4||heading!==null))Mines.warm(heading===null?4:8,heading??0); // the floors you will arrive at get ready while the cart waits, or the screen goes dark
     if(under){if(move)glint.value=t/1000%3600;under.step(t,dt);if(under===Mines&&!tracking)keepLevel();}else{weather(t,dt);roam(t,dt);lids(dt);smith(t,dt);leap(dt);roll(dt);}
     turnSigns(t);steer(dt);renderer.render(under?under.root:scene,camera);follow();
@@ -1731,8 +1735,10 @@ function visit(side){
 }
 // ---------- fishing: down through the lake and back up ----------
 let cover=0; // how much of the screen the fishing panel takes
-const tray=()=>Mines.isOpen()?pit:dive;
-const measure=()=>{const h=tray().offsetHeight;cover=h/innerHeight;foot=h+26;overview.far=15.5*Math.max(1,0.7/(1-cover));const wide=Math.tan(camera.fov*Math.PI/360)*camera.aspect;shaft.far=Math.max(11.4*Math.max(1,0.72/(1-cover)),7.3/wide);};
+const indoors=()=>Fishing.isOpen()||Mines.isOpen()||Hall.isOpen(); // in a world of its own, away from the farm
+const tray=()=>Hall.isOpen()?rooms_:Mines.isOpen()?pit:dive;
+const measure=()=>{const h=tray().offsetHeight;cover=h/innerHeight;foot=h+26;overview.far=15.5*Math.max(1,0.7/(1-cover));const wide=Math.tan(camera.fov*Math.PI/360)*camera.aspect;shaft.far=Math.max(11.4*Math.max(1,0.72/(1-cover)),7.3/wide);inside.far=2.3+Math.max(3.7/Math.tan(camera.fov*Math.PI/360)/(1-cover),5.1/wide);};
+const inside={turn:0.08,tilt:Math.PI/2-0.07,far:12}; // the Community Center
 const shaft={turn:0.05,tilt:Math.PI/2-0.05,far:12},shaftAt=()=>new THREE.Vector3(0,Mines.y()+2.35,0);
 const overview={turn:0,tilt:Math.PI/2-0.02,far:15.5};
 const deepAt=()=>new THREE.Vector3(0,(Fishing.area.low+Fishing.area.high)/2-(innerWidth<=620?0:0.2),0);
@@ -1754,13 +1760,28 @@ const spray=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.5,0),new THR
 const sprays=Array.from({length:44},(_,n)=>{const a=n*2.4,out=0.4+((n*7)%11)/11*1.5;return{x:Math.cos(a)*out,z:Math.sin(a)*out,up:3.4+((n*5)%13)/13*4.6,s:0.1+((n*3)%7)/7*0.2};});
 const ripples=[0,1,2].map(()=>{const m=new THREE.Mesh(new THREE.RingGeometry(0.86,1,28).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#e6f8ff',transparent:true,opacity:0,depthWrite:false}));m.visible=false;m.raycast=()=>{};scene.add(m);return m;});
 function hallView(){ // up to the front of the Community Center
-  if(Fishing.isOpen()||Mines.isOpen()||diving)return;
+  if(indoors()||diving)return;
+  if(visiting===5){goIn();return;} // again, and you go in
   Workshop.close();nav('stay');tracking=null;picked=null;card.style.display='none';visiting=5;mark();
   const wide=Math.tan(camera.fov*Math.PI/360)*camera.aspect,[x,z]=out(HALL,0,2);
   Object.assign(glide.to,{turn:HALL.turn+0.22,tilt:Math.PI/2-0.22,far:Math.min(36,Math.max(21,8/wide))});glide.to.at.set(x,4.2,z);
+  if(!hallDoor){const [a,b]=out(HALL,0,6);hallDoor=solidSign('Step\ninside',2,{unit:0.05,least:0.5,slim:true});Object.assign(hallDoor.userData,{hall:true,face:HALL.turn,base:G+0.95,see:()=>visiting===5?1:0});hallDoor.position.set(a,G+0.95,b);}
+  pop(hallDoor);
 }
+let hallDoor=null;
+function goIn(){ // up to the door, and through it in the dark
+  if(indoors()||diving)return;
+  const go=()=>blackout(enterHall);
+  if(still.matches){go();return;}
+  visiting=0;const [x,z]=out(HALL,0,4.6);nav('stay');Object.assign(glide.to,{turn:HALL.turn,tilt:Math.PI/2-0.08,far:4});glide.to.at.set(x,1.8,z);diving=true;setTimeout(()=>{diving=false;go();},480);
+}
+function enterHall(){
+  document.body.classList.add('diving');Object.assign(controls,HOLD,{minPolarAngle:1.2,maxPolarAngle:1.62,minAzimuthAngle:-0.5,maxAzimuthAngle:0.5,enableZoom:true});
+  camera.far=200;camera.updateProjectionMatrix();visiting=0;mark();Hall.show();measure();jumpTo(Hall.at(),0.25,1.42,inside.far+4);nav('home');exit_.textContent='Back to the farm';
+}
+const backToHall=()=>backToFarm(HALL.x,HALL.z+8,1.1,22);
 function lakeView(){ // down to the water's edge, looking along the dock
-  if(Fishing.isOpen()||Mines.isOpen()||diving)return;
+  if(indoors()||diving)return;
   if(visiting===3){if(leaper.age>=RISE)fish();return;} // the button again goes under too
   Workshop.close();nav('stay');tracking=null;picked=null;card.style.display='none';visiting=3;mark();
   const wide=Math.tan(camera.fov*Math.PI/360)*camera.aspect;
@@ -1811,14 +1832,15 @@ function backToFarm(x,z,tilt,far){
 function surface(){
   if(diving)return;
   if(Mines.isOpen()){dismiss();blackout(()=>{Mines.hide();backToFarm(PIT.x,PIT.z+4,1.05,14);});return;}
+  if(Hall.isOpen()){dismiss();blackout(()=>{Hall.hide();backToHall();});return;}
   if(!Fishing.isOpen())return;
   dismiss();plunge(false,()=>{Fishing.hide();if(cameFrom!==null){const at=cameFrom;cameFrom=null;enterMine(at);}else backToFarm(LAKE.x,LAKE.z+1,0.95,14);});
 }
 function goHome(){ // the house button: from the lake or the mines it brings you all the way back to the whole farm
   if(diving)return;
-  const mine=Mines.isOpen();if(!mine&&!Fishing.isOpen()){nav('home');return;}
-  const up=()=>{if(mine)Mines.hide();else Fishing.hide();backToFarm(CENTRE.x,CENTRE.z,Math.PI/2-TILT,HOME);nav('home');};
-  cameFrom=null;dismiss();if(mine)blackout(up);else plunge(false,up);
+  const wet=Fishing.isOpen();if(!indoors()){nav('home');return;}
+  const up=()=>{for(const w of[Mines,Hall,Fishing])if(w.isOpen())w.hide();backToFarm(CENTRE.x,CENTRE.z,Math.PI/2-TILT,HOME);nav('home');};
+  cameFrom=null;dismiss();if(wet)plunge(false,up);else blackout(up);
 }
 // ---------- the mines: a cart rolls out to fetch you, then it's down in the lift ----------
 const dark_=document.getElementById('dark');
@@ -1833,7 +1855,7 @@ function henInHat(){ // the foreman
 }
 const trolley={g:new THREE.Group(),out:0,to:0,wait:0,sign:null};
 function mineView(){
-  if(Fishing.isOpen()||Mines.isOpen()||diving)return;
+  if(indoors()||diving)return;
   if(visiting===4){if(trolley.out>0.9)descend();return;} // the button again goes down
   Workshop.close();nav('stay');tracking=null;picked=null;card.style.display='none';visiting=4;mark();
   const wide=Math.tan(camera.fov*Math.PI/360)*camera.aspect,[x,z]=out(PIT,0,2.2);
@@ -1848,7 +1870,7 @@ function roll(dt){
   if(T.to&&T.out>0.96&&!T.named){T.named=true;pop(T.sign);}
 }
 function descend(){
-  if(Mines.isOpen()||diving)return;
+  if(indoors()||diving)return;
   const go=()=>blackout(()=>enterMine(null));
   if(still.matches){go();return;}
   trolley.to=0;visiting=0;const [x,z]=out(PIT,0,-0.2);nav('stay');Object.assign(glide.to,{turn:PIT.turn,tilt:Math.PI/2-0.1,far:3.2});glide.to.at.set(x,1.7,z);diving=true;setTimeout(()=>{diving=false;go();},480); // in after it
@@ -1869,16 +1891,18 @@ function keepLevel(){const y=shaftAt().y,d=y-controls.target.y;controls.target.y
 }
 const halfView=()=>Math.tan(camera.fov*Math.PI/360)*camera.position.distanceTo(controls.target);
 card.addEventListener('click',e=>{if(!e.target.closest('.dip')||!Mines.isOpen()||diving)return;cameFrom=Mines.stop();dismiss();plunge(true,()=>{Mines.hide();Fishing.set({water:'h'});enterWater();});});
-const dive=document.getElementById('dive'),pit=document.getElementById('pit'),exit_=document.getElementById('surface');
+const rooms_=document.getElementById('rooms'),dive=document.getElementById('dive'),pit=document.getElementById('pit'),exit_=document.getElementById('surface');
 exit_.onclick=surface;
 addEventListener('keydown',e=>{if(Mines.isOpen()&&!tracking&&!/INPUT/.test(e.target.tagName)&&/^(Arrow|Page)(Up|Down)$/.test(e.key))Mines.ride(Mines.stop()+(/Down/.test(e.key)?1:-1));
-  if(e.key==='Escape'&&(Fishing.isOpen()||Mines.isOpen())){if(tracking)dismiss();else surface();}});
+  if(e.key==='Escape'&&(indoors())){if(tracking)dismiss();else surface();}});
 const KIT={THREE,camera,money,still,phone,solidSign,pop,rough,clump,chestShape,ball,save:()=>Workshop.save,
   reach:()=>camera.position.distanceTo(controls.target),
   closeUp(l,at,far,back){nav('stay');tracking={l,back};const wide=Math.tan(camera.fov*Math.PI/360)*camera.aspect;Object.assign(glide.to,{turn:0.12,tilt:Math.PI/2-0.06,far:far/Math.min(1,wide*1.5)});glide.to.at.copy(at);},
-  stepBack(){tracking=null;picked=null;card.style.display='none';if(Fishing.isOpen()||Mines.isOpen()){measure();nav('home');}},
+  stepBack(){tracking=null;picked=null;card.style.display='none';if(indoors()){measure();nav('home');}},
   card(...a){picked={};const h=tray().offsetHeight;foot=h?h+26:18;fill(...a);}};
 Fishing.start(KIT);
+{const models=Object.fromEntries(Object.entries(MORE).map(([n,m])=>[m.id,n.replace(' ','')]));
+Hall.start({...KIT,piece,merge:mergeGeometries,crop:id=>models[id],unsign(l){l.parent.remove(l);signs.splice(signs.indexOf(l),1);l.geometry.dispose();}});}
 Mines.start({...KIT,weld,nub,curl,cone,tube,block,chunk,beam,turned,post,rail,crate,barrel,lantern,L,plume,eye,both,coat,speckle,vary,tone,outline,HONEY,PALE,DARK,shine,hen:henInHat,span:()=>halfView(),moved(){}});
 {const m=clump(Mines.cart()),h=henInHat();m.rotation.y=Math.PI/2;h.scale.setScalar(0.66);h.position.set(0,0.86,0);m.castShadow=true;trolley.g.add(m,h);trolley.hen=h;const base=new THREE.Group();base.position.set(PIT.x,G+0.15,PIT.z);base.rotation.y=PIT.turn;base.add(trolley.g);scene.add(base);trolley.g.position.z=-1.6;trolley.g.visible=false;}
 Fishing.fromSave();
@@ -1907,7 +1931,7 @@ function frame(){
 let slideX=0,slideY=-0.1;
 function lens(){camera.setViewOffset(innerWidth,innerHeight,slideX,slideY*innerHeight,innerWidth,innerHeight);}
 function slide(dt){
-  const phone=innerWidth<=620,shop=Workshop.isOpen(),deep=Fishing.isOpen()||Mines.isOpen(),x=phone?0:shop?-200:tracking?110:0,y=shop?(phone?0.3:-0.05):deep?(tracking&&phone?0.24:cover/2):tracking?(phone?picked&&picked.i>=0?Math.max(0.2,0.45-(innerHeight-foot-cardH)/2/innerHeight):0.2:-0.03):-0.1,k=still.matches?1:1-Math.exp(-dt*7);
+  const phone=innerWidth<=620,shop=Workshop.isOpen(),deep=indoors(),close=tracking&&!Hall.isOpen(),x=phone?0:shop?-200:close?110:0,y=shop?(phone?0.3:-0.05):deep?(close&&phone?0.24:cover/2):tracking?(phone?picked&&picked.i>=0?Math.max(0.2,0.45-(innerHeight-foot-cardH)/2/innerHeight):0.2:-0.03):-0.1,k=still.matches?1:1-Math.exp(-dt*7);
   if(Math.abs(x-slideX)<0.5&&Math.abs(y-slideY)<0.001)return;
   slideX+=(x-slideX)*k;slideY+=(y-slideY)*k;lens();
 }
@@ -1918,9 +1942,9 @@ const polar=new THREE.Spherical(),arm=new THREE.Vector3();
 function nav(kind){
   polar.setFromVector3(arm.copy(camera.position).sub(controls.target));
   const to=glide?glide.to:{turn:polar.theta,tilt:polar.phi,far:polar.radius,at:controls.target.clone()};
-  const deep=Fishing.isOpen()||Mines.isOpen();
+  const deep=indoors();
   if(deep)to.turn=Math.max(-0.58,Math.min(0.58,to.turn));
-  if(kind==='home'&&deep){if(tracking){dismiss();return;}Object.assign(to,Mines.isOpen()?shaft:overview);to.at.copy(Mines.isOpen()?shaftAt():deepAt());}
+  if(kind==='home'&&deep){if(tracking){dismiss();return;}Object.assign(to,Hall.isOpen()?inside:Mines.isOpen()?shaft:overview);to.at.copy(Hall.isOpen()?Hall.at():Mines.isOpen()?shaftAt():deepAt());}
   else if(kind==='home'){Workshop.close();if(tracking){tracking=null;picked=null;card.style.display='none';}visiting=0;mark();const now=polar.theta;to.turn=Math.round(now/(Math.PI*2))*Math.PI*2;to.tilt=Math.PI/2-TILT;to.far=HOME;to.at.copy(CENTRE);}
   glide={to};
 }
@@ -1932,7 +1956,7 @@ addEventListener('keydown',e=>{if(!KEYS.test(e.code)||e.ctrlKey||e.metaKey||e.al
 addEventListener('keyup',e=>held.delete(e.code));addEventListener('blur',()=>held.clear());
 function walk(dt){
   if(held.size&&(Workshop.isOpen()||document.querySelector('dialog[open]')))held.clear();
-  const on=(...k)=>k.some(c=>held.has(c))?1:0,hurry=on('ShiftLeft','ShiftRight')?2:1,busy=diving,deep=Fishing.isOpen()||Mines.isOpen();
+  const on=(...k)=>k.some(c=>held.has(c))?1:0,hurry=on('ShiftLeft','ShiftRight')?2:1,busy=diving,deep=indoors();
   let x=busy?0:on('KeyD','ArrowRight')-on('KeyA','ArrowLeft'),z=busy?0:on('KeyS','ArrowDown')-on('KeyW','ArrowUp'),turn=busy?0:on('KeyE')-on('KeyQ'),zoom=busy||Mines.isOpen()?0:on('Minus','NumpadSubtract')-on('Equal','NumpadAdd');
   if((x||z||turn)&&tracking){ // stepping away from a close-up
     if(deep){dismiss();held.clear();return;}
@@ -1997,6 +2021,7 @@ canvas.addEventListener('pointerup',e=>{
   ray.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),camera);
 
   if(Fishing.isOpen()){if(!Fishing.tap(ray.ray)&&tracking)dismiss();return;}
+  if(Hall.isOpen()){if(!Hall.tap(ray.ray)&&tracking)dismiss();return;}
   if(Mines.isOpen()){if(!Mines.tap(ray.ray)&&tracking)dismiss();return;}
   if(diving)return;
   if(visiting===4&&trolley.out>0.9&&ray.ray.distanceToPoint(trolley.g.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,0.7,0)))<1.2){descend();return;}
@@ -2029,9 +2054,9 @@ canvas.addEventListener('pointerup',e=>{
 // ---------- getting about: search and the Today board both fly you to things with these ----------
 // where you are decides how you get there: out of the mines or the lake first, or straight in
 const leave=()=>{cameFrom=null;if(tracking)dismiss();picked=null;card.style.display='none';Workshop.close();};
-const land=then=>{leave();if(Mines.isOpen())blackout(()=>{Mines.hide();backToFarm(PIT.x,PIT.z+4,1.05,14);then();});else if(Fishing.isOpen())plunge(false,()=>{Fishing.hide();backToFarm(LAKE.x,LAKE.z+1,0.95,14);then();});else then();};
-const swim=f=>{if(Fishing.isOpen()){Fishing.go(f);return;}leave();plunge(true,()=>{if(Mines.isOpen())Mines.hide();enterWater();Fishing.go(f);});};
-const dig=o=>{if(Mines.isOpen()){Mines.find(o);return;}leave();const from=Math.max(0,(o.kind==='treasure'?o.floor:o.best)/5-2);heading=from;blackout(()=>{if(Fishing.isOpen())Fishing.hide();enterMine(from);Mines.find(o);});}; // in two stops above, so you still ride down to it
+const land=then=>{leave();if(Mines.isOpen())blackout(()=>{Mines.hide();backToFarm(PIT.x,PIT.z+4,1.05,14);then();});else if(Hall.isOpen())blackout(()=>{Hall.hide();backToHall();then();});else if(Fishing.isOpen())plunge(false,()=>{Fishing.hide();backToFarm(LAKE.x,LAKE.z+1,0.95,14);then();});else then();};
+const swim=f=>{if(Fishing.isOpen()){Fishing.go(f);return;}leave();plunge(true,()=>{for(const w of[Mines,Hall])if(w.isOpen())w.hide();enterWater();Fishing.go(f);});};
+const dig=o=>{if(Mines.isOpen()){Mines.find(o);return;}leave();const from=Math.max(0,(o.kind==='treasure'?o.floor:o.best)/5-2);heading=from;blackout(()=>{for(const w of[Fishing,Hall])if(w.isOpen())w.hide();enterMine(from);Mines.find(o);});}; // in two stops above, so you still ride down to it
 const flyTo={ // from the Today board, by name
   crop(name){const now=Workshop.save?SEASONS.findIndex(s=>s.toLowerCase()===Workshop.save.season):-1,spots=DATA.flatMap((list,r)=>list.flatMap(([n],i)=>n===name?[[r,i]]:[])),to=spots.find(([r])=>r===now)||spots[0];if(to)land(()=>{show(...to);jump(...to);});}, // this season's field, if it grows in more than one
   fish(name){const f=window.FISH&&Fishing.FISH.find(f=>f.name===name);if(f)swim(f);},
@@ -2082,9 +2107,9 @@ Workshop.onvisit=(kind,name)=>{if(!diving)flyTo[kind](name);};
   canvas.addEventListener('pointerdown',()=>{if(!box.hidden)close();},true);
 }
 function size(){renderer.setSize(innerWidth,innerHeight,false);canvas.style.width='100%';canvas.style.height='100%';camera.aspect=innerWidth/innerHeight;
-  camera.fov=Math.max(46,Math.min(74,2*Math.atan(0.32/camera.aspect)*180/Math.PI));lens();foot=(bar.offsetHeight||44)+30;if(Fishing.isOpen()||Mines.isOpen()){if(Fishing.isOpen())Fishing.refresh();measure();if(!tracking)nav('home');}if(!size.done){frame();size.done=1;}}
+  camera.fov=Math.max(46,Math.min(74,2*Math.atan(0.32/camera.aspect)*180/Math.PI));lens();foot=(bar.offsetHeight||44)+30;if(indoors()){if(Fishing.isOpen())Fishing.refresh();measure();if(!tracking)nav('home');}if(!size.done){frame();size.done=1;}}
 addEventListener('resize',size);size();highlight(-1);
-Workshop.onsave=s=>{stock(s);mend(s);Fishing.fromSave();if(Mines.isOpen())Mines.refresh();};Workshop.onview=shopView;stock(Workshop.save);mend(Workshop.save);
+Workshop.onsave=s=>{stock(s);mend(s);Fishing.fromSave();if(Mines.isOpen())Mines.refresh();if(Hall.isOpen())Hall.refresh();};Workshop.onview=shopView;Workshop.away=indoors;stock(Workshop.save);mend(Workshop.save);
 if(window.FARM)new GLTFLoader().parse(Uint8Array.from(atob(window.FARM),c=>c.charCodeAt(0)).buffer,'',ready,failed);else failed();
 </script>
 </body>
