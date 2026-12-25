@@ -144,7 +144,7 @@ Sources: [Calendar](https://stardewvalleywiki.com/Calendar), [Festivals](https:/
 
 **Goal:** a valley with people in it. A few are in a tavern, at the bar, at the pool table and by the fire. The rest are out on the map, doing something that fits the place. Tap someone and they tell you about the villagers they know: birthday, loved gifts and where to find them.
 
-**The look:** `docs/people/tavern.jpg` and `docs/people/outside.jpg` are mock-ups, and `docs/people/mockup.js` is the rough code behind them. Match these people, and build the real thing properly. The hearts and the "not talked to yet" on the card are made up.
+**The look:** the mock-ups were in `docs/people` until step 14 deleted them, and are still in the git history. Match these people, and build the real thing properly. The hearts and the "not talked to yet" on the card are made up.
 
 **The people are our own.** The villagers are the game's own characters, so don't model them or make anyone look close to them, and don't work from pictures of them. Our people never use a villager's name as their own: the smith talks about Clint, but isn't Clint. Don't copy the game's saloon either. Each card links to that villager's page on the wiki, where you can see them.
 

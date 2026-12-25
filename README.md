@@ -7,14 +7,16 @@ A small 3D wiki for Stardew Valley. Fly around a low-poly farm and tap things to
 ## What you can do
 
 - **Crops:** each beam of light is a crop, and its height is the profit from 40 tiles over one 28-day season. Crops in red pits lose money. Tap one for its bundles, who loves it as a gift, its keg and jar prices, and the last day you can plant it. With your save plugged in, it also shows which bundles still need it and how many you have.
-- **Search:** press the magnifier, or `/`, and type a name. The camera goes to that crop, animal, building, fish, ore, gem, monster, mine chest or bundle. Type an item, like honey, to see which bundles take it. Try a villager too, to see which crops they love. With your save plugged in, it finds your chests, items and recipes.
+- **Search:** press the magnifier, or `/`, and type a name. The camera goes to that crop, animal, building, fish, ore, gem, monster, mine chest, bundle or the tavern. Type an item, like honey, to see which bundles take it. Type a villager's name to fly to someone who knows them. With your save plugged in, it finds your chests, items and recipes.
 - **Seasons:** pick Spring, Summer or Fall and the whole valley changes with it. In spring, tulips, dandelions and daffodils open across the grass and along the paths.
 - **Animals:** what each one costs, makes and earns.
 - **Barns and coops:** what they take to build, and who can live there.
 - **Fishing:** visit the lake, tap the fish that jumps out and follow it down to swim with all 56 fish. Set the water, season, hour and weather to see what bites, then pick a bait to see what it changes. With your save plugged in, fish you haven't caught show as shadows, and bundle fish are marked.
 - **Mines:** tap the mine cart by the mountain and ride the lift through all 120 floors. Tap any ore, gem, monster or chest to see where it's found, what it's worth and what it drops. With your save plugged in, the floors you haven't reached stay dark and your next chest is marked.
 - **Community Center:** press Bundles, then step inside. Each of the six rooms has a shelf for every bundle, with the items on it. Tap one to see how many it takes, what quality, and where to get them. With your save plugged in, items you still need show as dark shapes, and the card tells you which chest has them. Without a save you see the standard bundles, and games with remixed bundles differ.
-- **Today:** tap the notice board by the crafting shed, or search for "today". With your save plugged in, it lists festivals and birthdays for today and tomorrow, crops you have three days or less to plant, fish you haven't caught that bite today, and your next mine chest. Tap a crop, fish or chest to go there. With the helper running, it updates whenever the game saves.
+- **Villagers:** twelve people are out and about on the map, and six more are in the tavern. They aren't the game's villagers, but they know them. Tap one to hear about someone and see that villager's birthday, home, favourite gifts and usual spots. Tap a gift with an arrow to go to where it comes from. With your save plugged in, you also see your hearts and this week's gifts, and there's a cake out when a birthday is today or tomorrow.
+- **Tavern:** press Tavern, then step inside. Look around the bar, the fire and the pool table, and tap whoever is in. It's our own tavern, not the one in the game.
+- **Today:** tap the notice board by the crafting shed, or search for "today". With your save plugged in, it lists festivals and birthdays for today and tomorrow, crops you have three days or less to plant, fish you haven't caught that bite today, and your next mine chest. Tap a crop, fish, chest or villager to go there. With the helper running, it updates whenever the game saves.
 - **Crafting:** what you can make right now, what is one ingredient short, and which chest everything is in.
 
 The light bulb in the corner explains the page and how the numbers are worked out.
@@ -207,6 +209,9 @@ Good places to start tinkering in `index.html`:
 ## Credits
 
 - Prices, growth times, gifts, bundles, building costs and recipes come from the [Stardew Valley Wiki](https://stardewvalleywiki.com): [Crops](https://stardewvalleywiki.com/Crops), [Animals](https://stardewvalleywiki.com/Animals), [Barn](https://stardewvalleywiki.com/Barn), [Coop](https://stardewvalleywiki.com/Coop) and [recipe data](https://stardewvalleywiki.com/Modding:Recipe_data).
+- Villagers' birthdays, homes, gifts and daily habits come from their own pages on the same wiki, and how hearts work from [Friendship](https://stardewvalleywiki.com/Friendship).
+- The people and their animations are from [KayKit Adventurers](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0), and much of the tavern's furniture from KayKit's [Furniture Bits](https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0) and [Dungeon Remastered](https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0). KayKit is made by Kay Lousberg, who gives these packs away under CC0. Thank you!
+- The other models are sculpted with [Sculta](https://github.com/wrong-nebula/sculta) or in the page's own code.
 - The letter shapes of the 3D names come from the [Pixel Game font](https://www.fontspace.com/pixel-game-font-f121080) by suhadidesign, which is free for personal, non-commercial use only. The font file itself isn't included.
 
 This is an unofficial fan project, not affiliated with the makers of Stardew Valley.
