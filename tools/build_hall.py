@@ -185,4 +185,25 @@ G.update({'boiler':boiler(),'boilerglow':glow()+[(P('box(.8,.06,.34)',(0,1.72,3.
    'batwing':[(P('extrude2d([(-.45,.35),(-.2,.6),(.45,.66),(.3,.35),(.18,.42),(.05,.12),(-.08,.32),(-.25,.05)],-.04,.04)',(0,0,0),[(90,0,0)]),mottled('5a4a78',5)),(P('box(.9,.1,.06)',(0,0,.62),[(0,-10,0)]),'3a2c50')],
    'solar':[ball('ffe14a',.2,(0,0,.36))]+[(P('cone(.09,.004,.24,segs=4,z0=0)',(.16*math.cos(j*.785),0,.36+.16*math.sin(j*.785)),[(0,90-j*45,0)]),'ffb627') for j in range(8)],
    'void':[ball('3a1f4a',.24,(0,0,.36))]+[(P('cone(.08,.004,.2,segs=4,z0=0)',(.18*math.cos(j*.785+.2),0,.36+.18*math.sin(j*.785+.2)),[(0,90-j*45-11,0)]),'8a3ac0') for j in range(8)]})
+# Bulletin Board
+def bulletin():
+    p=shell('f0d0a8',panel='a85a3f')
+    for s in(-1,1): # notices on the side walls, plants on the floor and flags along the front
+        p.append(slab(.06,1.5,1.1,(s*4.72,-.35,2.2),'c9995c',30+s,by=.01))
+        for k in range(5):p.append((P('box(.03,.34,.4)',(s*4.67,-.85+.27*k,2.4-.4*(k%2)),[(k*9-18,0,0)]),('fff4d6','ffe59a','cfe6f5','f8cfc4','fff4d6')[k]))
+        p+=pot(s*4.25,.6,1,'5fa348',s+2,'d8a24a')
+    for k in range(17):t=(k+.5)/17*2-1;p.append((P('extrude2d([(-.2,.0),(.2,.0),(0,-.44)],-.02,.02)',(t*4.5,FRONT+.35,H-.36-.34*(1-(t*2.0%1.0*2-1)**2)),[(90,0,0)]),('d8402f','ffd23f','3f8a7a','f4ead2','2f8fe0')[k%5]))
+    return p+rug('a83a34','e8b04a')+lamps()
+G.update({'bulletin':bulletin(),'bulletinglow':glow(),'cork':bay('c9995c','a85a3f','8a4634'),
+   'fern':[(P('torus(.2,.055,segs=12,rings=5) | rot(90,0,0)',(-.06,0,.55)),mottled('5fa348')),(P('cylinder(.055,.56,segs=6)',(.13,0,.28)),'4f8f3a'),ball('7fc058',.09,(-.02,0,.55),'',0)],
+   'truffle':[(P('icosphere(.34,subdiv=1) | scale(1.1,.9,.8)',(0,0,.28)),mottled('6a4030',7),knock(8,.13))],
+   'maki':[q for x,z in((-.24,.18),(.24,.18),(0,.52)) for q in((P('cylinder(.21,.32,segs=9) | rot(90,0,0)',(x,0,z)),'2f4a3a'),(P('cylinder(.17,.34,segs=9) | rot(90,0,0)',(x,0,z)),'fbf6ea'),(P('cylinder(.07,.36,segs=6) | rot(90,0,0)',(x,0,z)),'f0803a'))],
+   'friedegg':[(P('cylinder(.46,.05,segs=12)',(0,.05,.36),[(62,0,0)]),'cfd8e4'),(P('icosphere(.34,subdiv=1) | scale(1.05,.95,.16)',(0,0,.38),[(62,0,0)]),'fffaf0',knock(5,.05)),(P('icosphere(.14,subdiv=1) | scale(1,1,.7)',(0,-.07,.42),[(62,0,0)]),'ffb627')],
+   'urchin':[ball('5a2f78',.2,(0,0,.36))]+[(P('cone(.05,.004,.24,segs=4,z0=0)',(.15*math.cos(j*.6283),-.04*(j%2),.36+.15*math.sin(j*.6283)),[(0,90-j*36,0)]),tone('7a4aa8',.9+.2*(j%2))) for j in range(10)],
+   'feather':[(P('icosphere(.2,subdiv=1) | scale(.8,.16,2.1)',(0,0,.44),[(0,24,0)]),lambda x,y,z:tone('2f8a6a' if z>.4 else 'dfe8e0',.88+.2*level(noise(round(z*9))))),(P('box(.03,.03,.3)',(-.16,0,.06),[(0,24,0)]),'f4ead2')],
+   'aquamarine':gem('4fc8e0'),'nautilus':[(P(f'icosphere({.34-.06*j:.3f},subdiv=1) | scale(1,.55,1)',(.13*math.cos(j*1.6)*(j>0),-.05*j,.34+.13*math.sin(j*1.6)*(j>0))),mottled('f0c8a0' if j%2==0 else 'c8703a')) for j in range(4)],
+   'frozengeode':[(P('icosphere(.35,subdiv=1) | scale(1,.9,.95)',(0,0,.32)),lambda x,y,z:'c8f4ff' if noise(round(x*7),round(y*7),round(z*7))>.7 else tone('4f9ac8',.9+.2*noise(round(x*5),round(z*5))),knock(7,.08))],
+   'hay':[slab(.8,.5,.5,(0,0,.25),'e2b84f',5,by=.05)]+[slab(.08,.53,.53,(x,0,.25),'a8783a',6,by=.01) for x in(-.2,.2)],
+   'wine':[lathe('5a1f3a',[(0,0),(.17,0),(.18,.4),(.07,.56),(.07,.78),(0,.78)],segs=8),lathe('c98a4a',[(0,0),(.08,0),(.08,.1),(0,.1)],(0,0,.74),7),slab(.2,.03,.18,(0,-.17,.22),'fff4d6',3,by=0)],
+   'rabbitfoot':[(P('icosphere(.17,subdiv=1) | scale(.9,.8,2)',(0,0,.32),[(0,12,0)]),mottled('d8b48a')),ball('f4e4cc',.15,(-.07,-.05,.12),'1.2,1,.7'),lathe('f2c14e',[(0,0),(.12,0),(.12,.1),(0,.1)],(.08,0,.62),7)]})
 if __name__=='__main__':pack(G,'hall-data.js','HALLS','rooms and goods')
