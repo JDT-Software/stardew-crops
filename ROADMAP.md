@@ -130,7 +130,7 @@ Sources: [Calendar](https://stardewvalleywiki.com/Calendar), [Festivals](https:/
 
 - [x] **1. Read everything.** Make `needs()` keep the room, amount, quality and slots left, and count finished bundles per room. The fish and crop cards use `need`, so they must keep working.
   *Check:* print the rooms from a real save and compare with the game. Then check a fish card and a crop card that say "Still needed".
-- [ ] **2. Pick a spot.** Put a plain grey box where the building could go, with a path to it. Suggest two places.
+- [x] **2. Pick a spot.** Put a plain grey box where the building could go, with a path to it. Suggest two places.
   *Check:* wait for a choice before sculpting anything.
 - [ ] **3. The outside.** Our own old hall in the style of the barns, not a copy of the game's art. It should look more repaired as more rooms are finished.
 - [ ] **4. One room.** Build the way in and only the Pantry, cut open like the mines.
