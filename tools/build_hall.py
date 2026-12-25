@@ -167,4 +167,22 @@ def tank(): # a glassless aquarium: gravel, weed and blue water behind
 G.update({'fishtank':tankroom(),'fishtankglow':glow(),'tank':tank(),
    'lobster':crusty('c8402a'),'crayfish':crusty('7a3a34',legs=4),'crab':crusty('e8702a',long=False),'cockle':shellfish('b08a6a','8a6448'),'mussel':shellfish('3a4a6a','4f6488'),
    'shrimp':crusty('f09a8a',False),'snail':spiral('8a6a3a','5fa348'),'periwinkle':spiral('5f8fa0','8fc0c8',5),'oyster':shellfish('a8a49a','c8c4b8'),'clam':shellfish('f0dcc8','dcb8a0')})
+# Boiler Room
+def boiler():
+    p=shell('a8786a','6f6a68','4a4440',True,'7f6058')
+    for row in range(9): # a few bricks standing out of the wall
+        for k in range(5):
+            if noise(row,k)>.45:p.append(slab(.62,.06,.2,(-4.2+k*2.05+.7*noise(k,row),BACK-.02,.6+row*.58),'9a5a48',row+k,by=.03))
+    p+=[(P('cylinder(.78,5.2,segs=12) | rot(0,90,0)',(0,2.5,4.05)),lambda x,y,z:tone('8a4a36',.82+.3*level(noise(round(x*2),round(z*4)))))]
+    for x in(-2.62,-1.3,0,1.3,2.62):p.append((P('cylinder(.84,.14,segs=12) | rot(0,90,0)',(x,2.5,4.05)),'c98a4a'))
+    for x in(-.65,.65):p+=[(P('cylinder(.24,.1,segs=10) | rot(90,0,0)',(x,1.7,4.1)),'c9b48a'),(P('cylinder(.19,.12,segs=10) | rot(90,0,0)',(x,1.69,4.1)),'fff4d6'),(P('box(.03,.02,.17)',(x+.03,1.6,4.14),[(0,30*x,0)]),'c23a26')]
+    for s in(-1,1):p+=[(P('cylinder(.17,1.2,segs=8)',(s*1.95,2.5,5.2)),'c98a4a'),(P('cylinder(.15,1.5,segs=8) | rot(0,90,0)',(s*3.4,2.6,4.05)),'c98a4a'),(P('cylinder(.15,4.0,segs=8)',(s*4.18,2.6,2.0)),'c98a4a'),ball('c98a4a',.22,(s*4.18,2.6,4.05)),(P('torus(.24,.05,segs=10,rings=4) | rot(90,0,0)',(s*4.18,2.3,2.6)),'c23a26')]
+    for k in range(15):a=k*2.4;d=.13*math.sqrt(k);p.append((P(f'icosphere({.2-.004*k:.3f},subdiv=0)',(4.2+d*math.cos(a),-.35+d*math.sin(a),.5-.11*math.sqrt(k)*.9)),tone('3a3438',.8+.5*noise(k)),knock(k,.06)))
+    return p+barrel(-4.25,-.3,.95,5)+rug('4a4440','8a5a48')+lamps()
+G.update({'boiler':boiler(),'boilerglow':glow()+[(P('box(.8,.06,.34)',(0,1.72,3.62)),'ff9a3a')],'rack':bay('8a7468','5a5a62','4c4c54'),
+   'copper':bar('d8763a'),'iron':bar('b8bcc4'),'gold':bar('f2c14e'),'quartz':crystal('e8e8f4'),'earth':[(P('icosphere(.34,subdiv=0) | scale(1,.7,.9)',(0,0,.32)),mottled('b07a4a',6))],'tear':[lathe('9ae0f4',[(0,0),(.2,.04),(.3,.24),(.2,.48),(0,.8)],segs=8)],'firequartz':crystal('e8523a'),
+   'slime':[lathe('5fc048',[(0,0),(.36,0),(.38,.14),(.28,.36),(.1,.5),(0,.52)],segs=9),ball('a8f088',.08,(-.12,-.24,.3),'',0)],
+   'batwing':[(P('extrude2d([(-.45,.35),(-.2,.6),(.45,.66),(.3,.35),(.18,.42),(.05,.12),(-.08,.32),(-.25,.05)],-.04,.04)',(0,0,0),[(90,0,0)]),mottled('5a4a78',5)),(P('box(.9,.1,.06)',(0,0,.62),[(0,-10,0)]),'3a2c50')],
+   'solar':[ball('ffe14a',.2,(0,0,.36))]+[(P('cone(.09,.004,.24,segs=4,z0=0)',(.16*math.cos(j*.785),0,.36+.16*math.sin(j*.785)),[(0,90-j*45,0)]),'ffb627') for j in range(8)],
+   'void':[ball('3a1f4a',.24,(0,0,.36))]+[(P('cone(.08,.004,.2,segs=4,z0=0)',(.18*math.cos(j*.785+.2),0,.36+.18*math.sin(j*.785+.2)),[(0,90-j*45-11,0)]),'8a3ac0') for j in range(8)]})
 if __name__=='__main__':pack(G,'hall-data.js','HALLS','rooms and goods')
