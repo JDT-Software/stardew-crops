@@ -84,7 +84,7 @@ A small one, and a good way to try out the steps above. Everything else on the m
   4. Fish you haven't caught that bite today, bundle fish first, five at most
   5. The next mine chest you haven't reached
   *Check:* the same four days again, plus a rainy one.
-- [ ] **4. The panel.** Show the list in the same style as Crafting. With no save, show "Plug in your save" like Crafting does.
+- [x] **4. The panel.** Show the list in the same style as Crafting. With no save, show "Plug in your save" like Crafting does.
   *Check:* both screen sizes, with and without a save.
 - [ ] **5. The board itself.** Sculpt a wooden notice board with pinned papers and stand it by `SHOP`. Tapping it opens the panel.
   *Check:* it doesn't block the shed, the chests or the path.
