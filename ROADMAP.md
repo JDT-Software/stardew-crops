@@ -142,77 +142,94 @@ Sources: [Calendar](https://stardewvalleywiki.com/Calendar), [Festivals](https:/
 
 ## 4. Villagers
 
-**Goal:** a tavern you can walk into, with a seat for everyone in town. On the plate in front of each seat is something that person loves. Tap a seat for their birthday, loved gifts, and where to find them.
+**Goal:** a valley with people in it. A few are in a tavern, at the bar, at the pool table and by the fire. The rest are out on the map, doing something that fits the place. Tap someone and they tell you about the villagers they know: birthday, loved gifts and where to find them.
 
-**Where:** `hall.js` shows how to build a room you step into, with its own way in and out.
+**The look:** `docs/people/tavern.jpg` and `docs/people/outside.jpg` are mock-ups, and `docs/people/mockup.js` is the rough code behind them. Build the real thing properly, but keep that feel. The hearts and the "not talked to yet" on the card are made up.
 
-**No models of the villagers themselves,** and nothing made to look close to them. They're the game's own characters, so don't work from pictures of them. Don't copy the game's saloon either. Each card links to that person's page on the wiki, where you can see them.
+**The people are our own.** The villagers are the game's own characters, so don't model them or make anyone look close to them, and don't work from pictures of them. Our people never use a villager's name as their own: the smith talks about Clint, but isn't Clint. Don't copy the game's saloon either. Each card links to that villager's page on the wiki, where you can see them.
 
-**The people in the tavern are our own.** A badger runs the bar, and a few other animals of our own design sit around with a drink. They have no names from the game and don't stand in for anyone.
+**How it works:** tapping a person shows a speech bubble with one line, plus the names they know. One name opens its card straight away. With two or three, tap the one you want. Write the lines ourselves, and keep them true to the wiki.
 
-**Why a loved gift:** it tells you something useful before you even tap, no two people have the same one, and 21 of the 34 are models we already have. Sculpt the other 13 as plain objects from everyday life, not copies of the game's pictures.
+| Where | Who you tap | They know |
+|---|---|---|
+| Tavern | The barkeeper | Gus, Emily |
+| Tavern | The regular at the bar | Pam |
+| Tavern | The reader by the fire | Shane |
+| Tavern | The straw hat by the fire | Abigail |
+| Tavern | The pool player taking a shot | Sam |
+| Tavern | The pool player waiting | Sebastian |
+| Crafting shed | The smith | Clint |
+| Lake | The fisher on the jetty | Willy, Elliott |
+| Lake | The shell collector | Alex, Leo |
+| Mountain | The miner with a lantern | Linus, Dwarf |
+| Mountain | The carpenter sawing a plank | Robin, Demetrius, Maru |
+| Barns | The farmhand with hay | Marnie, Jas, Vincent |
+| Community Center | The letter carrier | Lewis, Penny, Harvey |
+| Community Center | The friend on the bench | George, Jodi, Kent |
+| Crop beds | The gardener with a watering can | Evelyn, Caroline |
+| Crop beds | The seed seller with a cart | Pierre, Haley |
+| Edge of the trees | The mushroom picker | Leah, Wizard, Krobus |
+| Edge of the trees | The traveller with a backpack | Sandy |
 
 - [ ] **1. One card.** Take one villager. Birthday and loved gifts are in the table below. Get their address and a short line on where they usually are from their own wiki page. Show the gifts as chips, link to their page, and open the card from search.
   *Check:* approve the card before doing the rest.
-- [ ] **2. The other 33, a season at a time.** Four commits, in the order of the table.
+- [ ] **2. The other 33, a season at a time.** Four commits, in the order of the table below.
   *Check:* pick three from each batch and compare them with the wiki.
-- [ ] **3. Pick a spot.** Put a plain box where the tavern could go, with a path to it. Suggest two places.
+- [ ] **3. The smith.** One small body that everyone will share, with its own hat, hair, clothes and pose. The first person is the smith in the crafting shed, holding the hammer that already moves, so the arm follows every strike. Tapping the smith opens Clint's card, and the rest of the shed still opens Crafting.
+  *Check:* this sets the style for everyone, so get it approved. The hand stays on the hammer for the whole swing.
+- [ ] **4. The lake.** The fisher on the jetty with a rod and float, and the shell collector on the bank. This is where the speech bubble with more than one name comes in.
+  *Check:* tapping them never starts the dive, and the jumping fish still works.
+- [ ] **5. Everyone else outside.** Three commits: the mountain and the barns, the Community Center and the crop beds, then the edge of the trees.
+  *Check:* nobody stands on a path, in a pen or inside a beam, and they can all be tapped at phone size.
+- [ ] **6. Pick a spot for the tavern.** Put a plain box where it could go, with a path to it. Suggest two places.
   *Check:* wait for a choice before sculpting anything.
-- [ ] **4. The outside.** Our own small tavern, in the style of the barns and the hall, with a sign and warm windows.
-- [ ] **5. The room, with one table.** Step inside to a wooden room with a bar, lamps, barrels and the badger. Put out one table with four seats, using gifts we already have: Haley, Pam, Lewis and Vincent. Tapping a seat opens the card.
-  *Check:* this sets the style, so get it approved before step 6.
-- [ ] **6. The other tables.** One long table for each birthday season, in that season's colour: 8 seats for spring, 9 for summer, 8 for fall and 9 for winter. Put out the 21 gifts we already have, without making new copies of the data. Leave an empty plate for the rest.
-  *Check:* every name can be read, and every seat tapped, at phone size.
-- [ ] **7. The 13 new gifts.** Use Sculta, at 150 triangles or fewer each. Three commits:
-  1. Orange, Peach, Cactus Fruit, Leek and Roasted Hazelnuts (in a bowl)
-  2. Pizza, Pumpkin Pie, Complete Breakfast and Goat Cheese
-  3. Coffee, Price Catalogue (a plain book), Duck Feather and Ostrich Egg
-  *Check:* a picture of each batch side by side.
-- [ ] **8. The regulars.** Three or four more animals of our own, with small idle movements: a sip, a nod, a look around. They hold still with reduced motion.
-  *Check:* triangles and frame rate at phone size.
-- [ ] **9. Whose birthday is it?** With a save plugged in, light a candle at the seat of anyone with a birthday today or tomorrow.
-  *Check:* it matches the Today board.
-- [ ] **10. Hook things up.** Crop cards say who loves a crop, so make those names tappable. Do the same for birthdays on the Today board. Gifts on a villager's card should fly to that crop, fish or gem if we have it.
-- [ ] **11. Your save.** Show hearts, and whether you've talked to them and given gifts this week.
-  *Check:* compare with the game's own social page.
-- [ ] **12. Finish.** Add the tavern to search, and to the bottom bar if it fits on a phone. Update the README and the welcome box.
+- [ ] **7. The outside.** Our own small tavern, in the style of the barns and the hall, with a sign and warm windows.
+- [ ] **8. The room and the bar.** Step inside, the way `hall.js` does it. Wooden walls, lamps, shelves of bottles, barrels, the barkeeper, and the regular on a stool.
+  *Check:* get the room approved before step 9.
+- [ ] **9. The fire and the pool table.** A stone fireplace with two armchairs, a rug and a sleeping cat. A pool table with two players.
+- [ ] **10. Make it feel alive.** The fire flickers, one player lines up a shot, someone sips, the barkeeper wipes the bar, heads turn. Outside, the float bobs and the saw moves. Everyone holds still with reduced motion.
+  *Check:* frame rate on a phone. Share the shapes, keep each person to 700 triangles or fewer, and don't move anyone who is off screen.
+- [ ] **11. Hook things up.** Crop cards say who loves a crop, so make those names tappable. Do the same for birthdays on the Today board. Gifts on a villager's card should fly to that crop, fish or gem if we have it. Searching a villager flies to the person who knows them.
+- [ ] **12. Your save.** Show hearts, and whether you've talked to them and given gifts this week. When a villager has a birthday today or tomorrow, the person who knows them has a small cake.
+  *Check:* compare with the game's own social page and the Today board.
+- [ ] **13. Finish.** Add the tavern to search, and to the bottom bar if it fits on a phone. Update the README and the welcome box, and delete `docs/people`.
 
-| Birthday | Villager | On their plate | Model | Everything they love |
-|---|---|---|---|---|
-| Spring 4 | Kent | Roasted Hazelnuts | **new** | Fiddlehead Risotto, Roasted Hazelnuts |
-| Spring 7 | Lewis | Hot Pepper | crop | Autumn's Bounty, Glazed Yams, Green Tea, Hot Pepper, Vegetable Medley |
-| Spring 10 | Vincent | Grape | crop | Cranberry Candy, Green Frog Egg, Ginger Ale, Grape, Pink Cake, Snail |
-| Spring 14 | Haley | Sunflower | crop | Coconut, Fruit Salad, Pink Cake, Sunflower |
-| Spring 18 | Pam | Parsnip | crop | Beer, Cactus Fruit, Glazed Yams, Mead, Pale Ale, Parsnip, Parsnip Soup, Piña Colada |
-| Spring 20 | Shane | Pizza | **new** | Beer, Hot Pepper, Pepper Poppers, Pizza |
-| Spring 26 | Pierre | Price Catalogue | **new** | Fried Calamari, Price Catalogue |
-| Spring 27 | Emily | Ruby | mines | Amethyst, Aquamarine, Cloth, Emerald, Jade, Parrot Egg, Ruby, Survival Burger, Topaz, Wool |
-| Summer 4 | Jas | Fairy Rose | crop | Ancient Doll, Fairy Box, Fairy Rose, Pink Cake, Plum Pudding, Strange Doll (green), Strange Doll (yellow) |
-| Summer 8 | Gus | Orange | **new** | Diamond, Escargot, Fish Taco, Orange, Tropical Curry |
-| Summer 10 | Maru | Cauliflower | crop | Battery Pack, Cauliflower, Cheese Cauliflower, Diamond, Dwarf Gadget, Gold Bar, Iridium Bar, Miner's Treat, Pepper Poppers, Radioactive Bar, Rhubarb Pie, Strawberry |
-| Summer 13 | Alex | Complete Breakfast | **new** | Complete Breakfast, Jack Be Nimble Jack Be Thick, Salmon Dinner |
-| Summer 17 | Sam | Cactus Fruit | **new** | Cactus Fruit, Maple Bar, Pizza, Tigerseye |
-| Summer 19 | Demetrius | Strawberry | crop | Bean Hotpot, Ice Cream, Rice Pudding, Strawberry |
-| Summer 22 | Dwarf | Aquamarine | mines | Amethyst, Aquamarine, Emerald, Jade, Lava Eel, Lemon Stone, Omni Geode, Ruby, Topaz |
-| Summer 24 | Willy | Catfish | fishing | Catfish, Diamond, Gold Bar, Iridium Bar, Jewels Of The Sea, Mead, Octopus, Pumpkin, Sea Cucumber, Sturgeon, The Art O' Crabbing |
-| Summer 26 | Leo | Ostrich Egg | **new** | Duck Feather, Mango, Ostrich Egg, Parrot Egg, Poi |
-| Fall 2 | Penny | Melon | crop | All books, Diamond, Emerald, Melon, Poppy, Poppyseed Muffin, Red Plate, Roots Platter, Sandfish, Tom Kha Soup |
-| Fall 5 | Elliott | Duck Feather | **new** | Crab Cakes, Duck Feather, Lobster, Pomegranate, Squid Ink, Tom Kha Soup |
-| Fall 11 | Jodi | Diamond | mines | Chocolate Cake, Crispy Bass, Diamond, Eggplant Parmesan, Fried Eel, Pancakes, Rhubarb Pie, Vegetable Medley |
-| Fall 13 | Abigail | Amethyst | mines | Amethyst, Banana Pudding, Blackberry Cobbler, Chocolate Cake, Monster Compendium, Pufferfish, Pumpkin, Spicy Eel |
-| Fall 15 | Sandy | Daffodil | spring flower | Crocus, Daffodil, Mango Sticky Rice, Sweet Pea |
-| Fall 18 | Marnie | Pumpkin Pie | **new** | Diamond, Farmer's Lunch, Pink Cake, Pumpkin Pie |
-| Fall 21 | Robin | Peach | **new** | Goat Cheese, Peach, Spaghetti, Woody's Secret |
-| Fall 24 | George | Leek | **new** | Fried Mushroom, Leek |
-| Winter 1 | Krobus | Pumpkin | crop | Diamond, Iridium Bar, Monster Compendium, Monster Musk, Pumpkin, Void Egg, Void Mayonnaise, Wild Horseradish |
-| Winter 3 | Linus | Yam | crop | Blueberry Tart, Cactus Fruit, Coconut, Dish O' The Sea, The Alleyway Buffet, Yam |
-| Winter 7 | Caroline | Summer Spangle | crop | Fish Taco, Green Tea, Summer Spangle, Tropical Curry |
-| Winter 10 | Sebastian | Frozen Tear | mines | Green Frog Egg, Frozen Tear, Obsidian, Pumpkin Soup, Sashimi, Void Egg |
-| Winter 14 | Harvey | Coffee | **new** | Coffee, Pickles, Super Meal, Truffle Oil, Wine |
-| Winter 17 | Wizard | Super Cucumber | fishing | Book of Mysteries, Purple Mushroom, Solar Essence, Super Cucumber, Void Essence |
-| Winter 20 | Evelyn | Tulip | crop | Beet, Chocolate Cake, Diamond, Fairy Rose, Raisins, Stuffing, Tulip |
-| Winter 23 | Leah | Goat Cheese | **new** | Goat Cheese, Poppyseed Muffin, Salad, Stir Fry, Truffle, Vegetable Medley, Wine |
-| Winter 26 | Clint | Emerald | mines | Amethyst, Aquamarine, Artichoke Dip, Emerald, Fiddlehead Risotto, Gold Bar, Iridium Bar, Jade, Omni Geode, Ruby, Topaz |
+| Birthday | Villager | Where | Everything they love |
+|---|---|---|---|
+| Spring 4 | Kent | Community Center | Fiddlehead Risotto, Roasted Hazelnuts |
+| Spring 7 | Lewis | Community Center | Autumn's Bounty, Glazed Yams, Green Tea, Hot Pepper, Vegetable Medley |
+| Spring 10 | Vincent | Barns | Cranberry Candy, Green Frog Egg, Ginger Ale, Grape, Pink Cake, Snail |
+| Spring 14 | Haley | Crop beds | Coconut, Fruit Salad, Pink Cake, Sunflower |
+| Spring 18 | Pam | Tavern | Beer, Cactus Fruit, Glazed Yams, Mead, Pale Ale, Parsnip, Parsnip Soup, Piña Colada |
+| Spring 20 | Shane | Tavern | Beer, Hot Pepper, Pepper Poppers, Pizza |
+| Spring 26 | Pierre | Crop beds | Fried Calamari, Price Catalogue |
+| Spring 27 | Emily | Tavern | Amethyst, Aquamarine, Cloth, Emerald, Jade, Parrot Egg, Ruby, Survival Burger, Topaz, Wool |
+| Summer 4 | Jas | Barns | Ancient Doll, Fairy Box, Fairy Rose, Pink Cake, Plum Pudding, Strange Doll (green), Strange Doll (yellow) |
+| Summer 8 | Gus | Tavern | Diamond, Escargot, Fish Taco, Orange, Tropical Curry |
+| Summer 10 | Maru | Mountain | Battery Pack, Cauliflower, Cheese Cauliflower, Diamond, Dwarf Gadget, Gold Bar, Iridium Bar, Miner's Treat, Pepper Poppers, Radioactive Bar, Rhubarb Pie, Strawberry |
+| Summer 13 | Alex | Lake | Complete Breakfast, Jack Be Nimble Jack Be Thick, Salmon Dinner |
+| Summer 17 | Sam | Tavern | Cactus Fruit, Maple Bar, Pizza, Tigerseye |
+| Summer 19 | Demetrius | Mountain | Bean Hotpot, Ice Cream, Rice Pudding, Strawberry |
+| Summer 22 | Dwarf | Mountain | Amethyst, Aquamarine, Emerald, Jade, Lava Eel, Lemon Stone, Omni Geode, Ruby, Topaz |
+| Summer 24 | Willy | Lake | Catfish, Diamond, Gold Bar, Iridium Bar, Jewels Of The Sea, Mead, Octopus, Pumpkin, Sea Cucumber, Sturgeon, The Art O' Crabbing |
+| Summer 26 | Leo | Lake | Duck Feather, Mango, Ostrich Egg, Parrot Egg, Poi |
+| Fall 2 | Penny | Community Center | All books, Diamond, Emerald, Melon, Poppy, Poppyseed Muffin, Red Plate, Roots Platter, Sandfish, Tom Kha Soup |
+| Fall 5 | Elliott | Lake | Crab Cakes, Duck Feather, Lobster, Pomegranate, Squid Ink, Tom Kha Soup |
+| Fall 11 | Jodi | Community Center | Chocolate Cake, Crispy Bass, Diamond, Eggplant Parmesan, Fried Eel, Pancakes, Rhubarb Pie, Vegetable Medley |
+| Fall 13 | Abigail | Tavern | Amethyst, Banana Pudding, Blackberry Cobbler, Chocolate Cake, Monster Compendium, Pufferfish, Pumpkin, Spicy Eel |
+| Fall 15 | Sandy | Edge of the trees | Crocus, Daffodil, Mango Sticky Rice, Sweet Pea |
+| Fall 18 | Marnie | Barns | Diamond, Farmer's Lunch, Pink Cake, Pumpkin Pie |
+| Fall 21 | Robin | Mountain | Goat Cheese, Peach, Spaghetti, Woody's Secret |
+| Fall 24 | George | Community Center | Fried Mushroom, Leek |
+| Winter 1 | Krobus | Edge of the trees | Diamond, Iridium Bar, Monster Compendium, Monster Musk, Pumpkin, Void Egg, Void Mayonnaise, Wild Horseradish |
+| Winter 3 | Linus | Mountain | Blueberry Tart, Cactus Fruit, Coconut, Dish O' The Sea, The Alleyway Buffet, Yam |
+| Winter 7 | Caroline | Crop beds | Fish Taco, Green Tea, Summer Spangle, Tropical Curry |
+| Winter 10 | Sebastian | Tavern | Green Frog Egg, Frozen Tear, Obsidian, Pumpkin Soup, Sashimi, Void Egg |
+| Winter 14 | Harvey | Community Center | Coffee, Pickles, Super Meal, Truffle Oil, Wine |
+| Winter 17 | Wizard | Edge of the trees | Book of Mysteries, Purple Mushroom, Solar Essence, Super Cucumber, Void Essence |
+| Winter 20 | Evelyn | Crop beds | Beet, Chocolate Cake, Diamond, Fairy Rose, Raisins, Stuffing, Tulip |
+| Winter 23 | Leah | Edge of the trees | Goat Cheese, Poppyseed Muffin, Salad, Stir Fry, Truffle, Vegetable Medley, Wine |
+| Winter 26 | Clint | Crafting shed | Amethyst, Aquamarine, Artichoke Dip, Emerald, Fiddlehead Risotto, Gold Bar, Iridium Bar, Jade, Omni Geode, Ruby, Topaz |
 
 Everyone also loves a Golden Pumpkin, Magic Rock Candy, Pearl, Prismatic Shard, Rabbit's Foot and Stardrop Tea, except where their own taste differs: one of these is hated by Penny (Rabbit's Foot) and one by Haley (Prismatic Shard).
 
