@@ -132,7 +132,7 @@ Sources: [Calendar](https://stardewvalleywiki.com/Calendar), [Festivals](https:/
   *Check:* print the rooms from a real save and compare with the game. Then check a fish card and a crop card that say "Still needed".
 - [x] **2. Pick a spot.** Put a plain grey box where the building could go, with a path to it. Suggest two places.
   *Check:* wait for a choice before sculpting anything.
-- [ ] **3. The outside.** Our own old hall in the style of the barns, not a copy of the game's art. It should look more repaired as more rooms are finished.
+- [x] **3. The outside.** Our own old hall in the style of the barns, not a copy of the game's art. It should look more repaired as more rooms are finished.
 - [ ] **4. One room.** Build the way in and only the Pantry, cut open like the mines.
   *Check:* this sets the style, so get it approved before step 5.
 - [ ] **5. The other five rooms.** One commit for each room.
