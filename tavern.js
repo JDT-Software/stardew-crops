@@ -40,7 +40,7 @@ API.start=kit=>{
   }
   function barkeeper(){ // behind the bar, on the step
     const p=People.make({body:'Knight',head:'Rogue',skin:'#74492f',hair:'#241a18',top:'#2f8a8b',trim:'#f1e6c8',belt:'#7a4a2b',pants:'#4a3b33',pin:'#e0b24a'});
-    kit.standAt({name:'The barkeeper',line:'Gus runs the saloon in town. Emily works there most evenings.',knows:['Gus','Emily'],turn:0.1,tilt:0.1,far:6.4,spot:V(1.35,1.9,-2.05),hat:0.05},p,1,[1.3,0.3,-2.44],0.02,people);
+    kit.standAt({name:'The barkeeper',line:'Gus runs the saloon in town. Emily works there most evenings.',knows:['Gus','Emily'],turn:-0.24,tilt:0.1,far:6.4,spot:V(1.35,1.9,-2.05),hat:0.05},p,1,[1.3,0.3,-2.44],0.02,people);
     root.add(p.g);const B=p.bones,{reach,level,bring}=Folk.hands,arm=reach(p),names=['upperarmr','lowerarmr','wristr','handr'],own=names.map(n=>B[n].quaternion.clone()),to=V();
     wear(B.head,'bandana');const rag=level(B.handslotr,g=>wear(g,'rag'),0);p.play('Idle');p.mixer.setTime(0);names.forEach((n,i)=>own[i].copy(B[n].quaternion));
     live(p,t=>{ // wipes the bar for a while, then has a rest

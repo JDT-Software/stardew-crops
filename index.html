@@ -36,7 +36,7 @@ button[aria-pressed=true]{background:#ffd54f}
 #card{left:50%;top:50%;transform:translate(-50%,-100%);display:none;width:280px;max-width:calc(100% - 24px);padding:0;background:#4a2a14;color:#fff4d6;border-color:#ffb627;box-shadow:0 0 0 3px #3b2212,0 10px 24px rgba(0,0,0,.45);font-size:17px;line-height:1.05}
 #say{position:fixed;width:max-content;z-index:3;transform:translate(-50%,-100%);max-width:min(420px,calc(100vw - 76px));box-sizing:border-box;padding:6px 12px;background:#fff4d6;color:#2a1608;border:3px solid #3b2212;font-size:19px;line-height:1.1;text-align:center;pointer-events:none}#say[hidden]{display:none}#say div{display:flex;gap:6px;justify-content:center;margin-top:5px}#say button{pointer-events:auto;min-height:40px;padding:0 14px;font-size:19px;background:#ffd54f}#say button[aria-pressed=true]{background:#ffb627}
 #say:after{content:'';position:absolute;left:calc(50% + var(--tip,0px));bottom:-11px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#3b2212}
-@media(max-width:620px){#card.told:has(.loves) .mid{max-height:42vh!important}}
+body.low #card{width:calc(100% - 24px);box-sizing:border-box}body.low #bar{visibility:hidden}body.low #say{max-width:calc(100vw - 24px);font-size:18px}body.low #say:after{bottom:auto;top:-11px;border-bottom:8px solid #3b2212;border-top:0}
 #card{transform-origin:0 0}
 .drop{position:fixed;z-index:3;width:18px;height:18px;margin:-9px;border-radius:50%;background:#ffd21f;border:2px solid #a86b00;box-shadow:inset 0 0 0 3px #ffe97a;pointer-events:none}
 #card.below{transform:translate(-50%,0)}
@@ -195,7 +195,7 @@ button[aria-pressed=true]{background:#ffd54f}
 <script src="hall-data.js?v=2"></script>
 <script src="hall.js?v=5"></script>
 <script src="tavern-data.js?v=3"></script>
-<script src="tavern.js?v=5"></script>
+<script src="tavern.js?v=6"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -1571,8 +1571,26 @@ const card=document.getElementById('card');
 let picked=null,cardW=0,cardH=0,foot=76;
 let tracking=null; // the building or animal the camera has gone to: {side, l: its lettering, a: the animal if it is one}
 const anchor=new THREE.Vector3();
+// On a phone, a card up close sits along the bottom, with what someone says right on top of it. ledge: how far down the screen is left to look at
+const TOP=62; // the buttons along the top end here
+let ledge=0,lowNow=false;
+const isLow=()=>innerWidth<=620&&!!(tracking||picked&&picked.flat)&&(!indoors()||Tavern.isOpen())&&!Workshop.isOpen()&&!!(picked||tracking&&tracking.folk);
+const tallest=()=>Math.max(90,innerHeight-foot-(innerWidth<=620?200:88)); // the most a card's middle may take when it isn't along the bottom
+function dock(){ // once a frame: is it down there, and how tall may it be
+  const on=isLow(),mid=card.querySelector('.mid');if(on!==lowNow){lowNow=on;document.body.classList.toggle('low',on);if(picked){cardW=card.offsetWidth;cardH=card.offsetHeight;}}
+  if(!on){if(mid&&mid.dataset.was!=null){mid.style.maxHeight=tallest()+'px';delete mid.dataset.was;delete mid.dataset.most;cardH=card.offsetHeight;}return;}
+  ledge=innerHeight-14;
+  if(!picked||!mid)return;
+  const talks=tracking&&tracking.folk,most=Math.max(84,Math.round(innerHeight*(talks?0.34:0.42))-(card.offsetHeight-mid.offsetHeight));
+  if(mid.dataset.most!=most){mid.dataset.was=1;mid.dataset.most=most;mid.style.setProperty('max-height',most+'px','important');}
+  cardW=card.offsetWidth;cardH=card.offsetHeight;ledge-=cardH;
+}
+const roomy=()=>Math.max(1,0.36/((ledge-TOP)/innerHeight)); // stand further back when there is little left to look at
+function reframe(){dock();speak();if(lowNow&&tracking&&tracking.far){nav('stay');glide.to.far=tracking.far*roomy();glide.to.at.copy(tracking.at);}}
 function follow(){
+  dock();
   if(!picked)return;
+  if(lowNow){card.style.display='block';card.classList.remove('below');card.style.left=innerWidth/2+'px';card.style.top=innerHeight-14+'px';return;}
   if(tracking){ // up close, the card keeps to one side so it never covers the name
     const phone=innerWidth<=620;card.style.display='block';card.classList.remove('below');
     card.style.left=(phone?innerWidth/2:innerWidth-cardW/2-78)+'px';card.style.top=(phone?innerHeight-foot:Math.min(innerHeight-foot,innerHeight/2+cardH/2))+'px';return;
@@ -1597,10 +1615,16 @@ function speak(){
   const o=tracking&&tracking.folk;if(!o){if(!say.hidden)say.hidden=true;return;}
   if(say.hidden||say.who!==o){ // one name opens its card straight away, so only two or more get buttons
     say.who=o;say.textContent=o.line;say.hidden=false;
-    if(o.knows.length>1){const row=document.createElement('div');for(const n of o.knows){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{picked={flat:true};aboutVillager(Villagers.find(n));};row.appendChild(b);}say.appendChild(row);whose();}
+    if(o.knows.length>1){const row=document.createElement('div');for(const n of o.knows){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{picked={flat:true};aboutVillager(Villagers.find(n));reframe();};row.appendChild(b);}say.appendChild(row);whose();}
+  }
+  if(lowNow){ // along the bottom, or on top of the card
+    const h=say.offsetHeight,at=picked?ledge-7:ledge,half=say.offsetWidth/2;o.at(anchor).project(camera);say.style.left=innerWidth/2+'px';say.style.top=at+'px';say.style.setProperty('--tip',Math.max(-half+20,Math.min(half-20,anchor.x*innerWidth/2))+'px');ledge=at-h-8;return;
   }
   o.at(anchor).project(camera);const half=say.offsetWidth/2+10,x=(anchor.x+1)/2*innerWidth,y=(1-anchor.y)/2*innerHeight,px=Math.min(innerWidth-half-(innerWidth<=620?52:0),Math.max(half,x));
-  say.style.left=px+'px';say.style.top=Math.max(say.offsetHeight+(innerWidth<=620?66:12),y)+'px';say.style.setProperty('--tip',Math.max(-half+30,Math.min(half-30,x-px))+'px');
+  let left=px,top=Math.max(say.offsetHeight+(innerWidth<=620?66:12),y);
+  const corner=(indoors()?exit_:document.getElementById('about')).getBoundingClientRect();
+  if(left-half<corner.right&&top-say.offsetHeight<corner.bottom+8){left=corner.right+half;if(picked&&left+half>card.getBoundingClientRect().left){left=px;top=corner.bottom+12+say.offsetHeight;}} // never over the button in the corner
+  say.style.left=left+'px';say.style.top=top+'px';say.style.setProperty('--tip',Math.max(-half+30,Math.min(half-30,x-left))+'px');
 }
 let about_=''; // whose card is open
 const whose=()=>{for(const b of say.querySelectorAll('button'))b.setAttribute('aria-pressed',b.textContent===about_);};
@@ -1634,7 +1658,7 @@ function about(n){ // bundles, gifts and anything your own save has to say about
 const people_=names=>names.split(', ').every(n=>Villagers.find(n))?`<span class="links">${names.split(', ').map(n=>`<button data-who="${n}">${n}</button>`).join('')}</span>`:names+'.'; // names you can tap
 function fill(tint,title,rows,note,word,total,loss){
   card.innerHTML=`<header style="background:${tint}"><span>${title}</span><button aria-label="Close">×</button></header>
-    <div class="mid" style="max-height:${Math.max(90,innerHeight-foot-(innerWidth<=620?200:88))}px"><dl>${rows.map(([k,x])=>`<div><dt>${k}</dt><dd>${x}</dd></div>`).join('')}</dl>${note?`<p>${note}</p>`:''}</div>
+    <div class="mid" style="max-height:${tallest()}px"><dl>${rows.map(([k,x])=>`<div><dt>${k}</dt><dd>${x}</dd></div>`).join('')}</dl>${note?`<p>${note}</p>`:''}</div>
     ${word?`<div class="total${loss?' loss':''}"><span>${word}</span><span>${total}</span></div>`:''}`;
   card.querySelector('button').onclick=dismiss;card.classList.toggle('told',!!(tracking&&tracking.folk)); // leaves room for whoever is talking
   card.style.display='block';cardW=card.offsetWidth;cardH=card.offsetHeight;follow();popIn();
@@ -1666,7 +1690,7 @@ function clearView(a,side,far,at){
 function track(to,side,turn,tilt,far,at){
   Workshop.close();nav('stay');tracking={back:()=>visit(side),...to};visiting=side;mark();
   if(turn!=null)glide.to.turn=turn;
-  Object.assign(glide.to,{tilt:Math.PI/2-tilt,far:fitted(far)});glide.to.at.copy(at);
+  Object.assign(glide.to,{tilt:Math.PI/2-tilt,far:fitted(far)});glide.to.at.copy(at);tracking.far=glide.to.far;tracking.at=at.clone();
 }
 const spotOf=(a,v)=>v.copy(a.g.position).setY(a.g.position.y+(a.k.neck[1]+0.55)*a.k.size); // the point the camera keeps in view
 function showAnimal(a){
@@ -2047,6 +2071,11 @@ function frame(){
 let slideX=0,slideY=-0.1;
 function lens(){camera.setViewOffset(innerWidth,innerHeight,slideX,slideY*innerHeight,innerWidth,innerHeight);}
 function slide(dt){
+  if(lowNow&&tracking){ // look at the middle of what is left above the card
+    const k=still.matches?1:1-Math.exp(-dt*7),y=0.5-(TOP+ledge)/2/innerHeight;slideX-=slideX*k;slideY+=(y-slideY)*k;lens();
+    if(glide&&tracking.far&&!tracking.eased&&ledge<innerHeight-14){tracking.eased=true;glide.to.far=tracking.far*roomy();}
+    return;
+  }
   const phone=innerWidth<=620,shop=Workshop.isOpen(),deep=indoors(),close=tracking,x=phone?0:shop?-200:close?110:0,y=shop?(phone?0.3:-0.05):deep?(close&&phone?0.24:cover/2):tracking?(phone?picked&&picked.i>=0?Math.max(0.2,0.45-(innerHeight-foot-cardH)/2/innerHeight):0.2:-0.03):-0.1,k=still.matches?1:1-Math.exp(-dt*7);
   if(Math.abs(x-slideX)<0.5&&Math.abs(y-slideY)<0.001)return;
   slideX+=(x-slideX)*k;slideY+=(y-slideY)*k;lens();
