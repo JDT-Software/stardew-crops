@@ -91,6 +91,7 @@ button[aria-pressed=true]{background:#ffd54f}
 #card dl:empty{display:none}#card dl:empty+p{padding-top:7px}#card .wants{display:grid;gap:5px;margin:5px 0}#card .want{background:#63391c;padding:4px 6px;display:grid;gap:3px}#card .wants .ask{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:19px;color:#fff4d6;text-align:left}#card .wants em{font-style:normal;color:#ffd54f;text-align:right}
 #card .wants button.ask{min-height:38px;width:100%;padding:0 8px;color:#2a1608;border:2px solid #2a1608}#card .wants button.ask em{color:#7a3c10}#card .wants .got{box-shadow:inset 5px 0 0 #3fae52;padding-left:11px}#card .wants .in{display:flex;flex-wrap:wrap;gap:4px}#card .wants .in button{min-height:36px;font-size:17px;border:2px solid #2a1608;background:#ffe9b8}#card .wants i{display:inline-block;width:12px;height:12px;margin-right:6px;border:2px solid #2a1608;vertical-align:-1px}
 #card:has(.wants){width:320px}#card:has(.wants) .mid{max-height:min(56vh,430px)!important}@media(max-width:620px){#card:has(.wants) .mid{max-height:42vh!important}}
+#card .hearts{display:flex;flex-wrap:wrap;gap:3px;margin:2px 0 3px}#card .hearts i{width:18px;height:16px;background:#8a5a36;clip-path:polygon(14% 0,36% 0,50% 16%,64% 0,86% 0,100% 16%,100% 48%,50% 100%,0 48%,0 16%)}#card .hearts .full{background:#ff5a5f}#card .hearts .shut{background:#2e1a0e}#card .stand{display:block;color:#ffe08a;margin-bottom:5px}
 #card .loves{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0 7px}#card .loves>*{min-height:30px;padding:0 8px;box-sizing:border-box;display:inline-flex;align-items:center;font-size:17px}#card .loves span{background:#63391c;color:#fff4d6}#card .loves button,#card .links button{background:#ffe9b8;border-width:2px}#card .links{display:inline-flex;flex-wrap:wrap;gap:4px;margin:3px 0 4px;vertical-align:middle}#card .links button{min-height:30px;padding:0 8px;font-size:17px}#card .links span{align-self:center}#card .page{display:flex;align-items:center;justify-content:center;min-height:40px;margin-top:7px;background:#ffe9b8;border:2px solid #2a1608;color:#2a1608;font-size:18px;text-decoration:none}#card:has(.loves){width:320px}#card:has(.loves) .mid{max-height:min(60vh,460px,100vh - 318px)!important}
 #dark{position:fixed;inset:0;z-index:4;pointer-events:none;background:#120b0a;opacity:0}
 .tray{left:50%;bottom:14px;transform:translateX(-50%);z-index:2;width:min(860px,calc(100% - 28px));box-sizing:border-box;padding:10px;display:grid;gap:8px;background:#4a2a14;color:#fff4d6;border-color:#ffb627;font-size:19px;line-height:1.1}
@@ -181,10 +182,10 @@ button[aria-pressed=true]{background:#ffd54f}
 </script>
 <script src="farm-data.js?v=2"></script>
 <script src="crop-data.js?v=1"></script>
-<script src="workshop.js?v=13"></script>
-<script src="today.js?v=5"></script>
+<script src="workshop.js?v=14"></script>
+<script src="today.js?v=6"></script>
 <script src="villagers.js?v=2"></script>
-<script src="people.js?v=6"></script>
+<script src="people.js?v=7"></script>
 <script src="folk.js?v=7"></script>
 <script src="scenery-data.js?v=5"></script>
 <script src="fish-data.js?v=2"></script>
@@ -193,7 +194,7 @@ button[aria-pressed=true]{background:#ffd54f}
 <script src="hall-data.js?v=2"></script>
 <script src="hall.js?v=5"></script>
 <script src="tavern-data.js?v=3"></script>
-<script src="tavern.js?v=4"></script>
+<script src="tavern.js?v=5"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -1273,9 +1274,24 @@ function standAt(o,person,k,at,floor=0.02,list=folk){ // a plain box around them
   const s=new THREE.Mesh(disc,dark);s.scale.setScalar(1.2);s.position.y=floor;person.g.add(s);
   o.at=v=>person.bones.head.getWorldPosition(v).setY(v.y+(1.2+(o.hat||0))*k);
 }
+// a birthday today or tomorrow in your save: whoever knows that villager has a cake out. Where it goes, seen from the front: steps to the right, steps closer, and how high if not on the ground
+const treats=[],CAKES={'The fisher':[-1.1,0.5,G+0.5],'The smith':[-1.35,0.55,'feet'],'The farmhand':[1.25,0.75]},ONBAR=[0.5,1.075,-1.62];
+function cakes(){
+  for(const c of treats)c.parent.removeFromParent();treats.length=0;
+  for(const {name} of Today.birthdays(Workshop.save)){
+    const m=[...folk,...Tavern.people].find(m=>m.userData.folk.knows.includes(name));if(!m||treats.some(c=>c.userData.folk===m.userData.folk))continue;
+    const o=m.userData.folk,inside=!folk.includes(m),bar=inside&&Tavern.WHERE[name]==='bar',g=new THREE.Group(),at=inside?m.parent.position.clone():m.parent.getWorldPosition(new THREE.Vector3()),[side,near,high]=CAKES[o.name]||[-1.35,0.55];
+    const x=at.x+Math.cos(o.turn)*side+Math.sin(o.turn)*near,z=at.z-Math.sin(o.turn)*side+Math.cos(o.turn)*near;
+    if(bar)g.position.set(...ONBAR);else g.position.set(x,high==='feet'?at.y:high!=null?high:inside?0.02:landY(x,z),z);
+    const cake=new THREE.Mesh(piece('cake','GEAR'),carvedPaint);g.add(cake);
+    if(!bar){cake.position.y=0.8;g.add(new THREE.Mesh(piece('cakestand','GEAR'),carvedPaint));const s=new THREE.Mesh(disc,dark);s.scale.setScalar(0.62);s.position.y=0.03;g.add(s);}
+    if(!inside)g.scale.setScalar(1.25);
+    const hit=new THREE.Mesh(new THREE.BoxGeometry(1,1.6,1).translate(0,0.8,0),reach);hit.visible=false;hit.userData={folk:o,name};g.add(hit);treats.push(hit);(inside?Tavern.root:scene).add(g);
+  }
+}
 const wear=(bone,name)=>{const m=new THREE.Mesh(piece(name,'GEAR'),carvedPaint);bone.add(m);return m;};
 let arrived=null; // only once, whoever asks first
-const arrive=()=>arrived||(arrived=People.load().then(()=>{hire();Folk.arrive({THREE,scene,standAt,wear,landY,LAKE,HALL,out,G,shade:()=>{renderer.shadowMap.needsUpdate=true;}});}).catch(()=>{}));
+const arrive=()=>arrived||(arrived=People.load().then(()=>{hire();Folk.arrive({THREE,scene,standAt,wear,landY,LAKE,HALL,out,G,shade:()=>{renderer.shadowMap.needsUpdate=true;}});cakes();}).catch(()=>{}));
 let smithy=null; // the smith, once the people have loaded
 const HIT=17.3,UP=11; // frames of the chop: the hammer flat on the bar, and held high
 function hire(){
@@ -1852,7 +1868,7 @@ function goInn(){ // up to the door, and through it in the dark
 }
 function enterTavern(){
   document.body.classList.add('diving');Object.assign(controls,HOLD,{minPolarAngle:1.2,maxPolarAngle:1.62,minAzimuthAngle:-0.5,maxAzimuthAngle:0.5,enableZoom:true});
-  camera.far=200;camera.updateProjectionMatrix();visiting=0;mark();Tavern.show();measure();jumpTo(Tavern.at(),0.25,1.35,snug.far+3);nav('home');exit_.textContent='Back to the farm';
+  camera.far=200;camera.updateProjectionMatrix();visiting=0;mark();Tavern.show();Tavern.ready().then(cakes);measure();jumpTo(Tavern.at(),0.25,1.35,snug.far+3);nav('home');exit_.textContent='Back to the farm';
 }
 const backToTavern=()=>backToFarm(TAVERN.x,TAVERN.z+6,1.1,22);
 function goIn(){ // up to the door, and through it in the dark
@@ -2002,7 +2018,7 @@ const place_=(id,name)=>{
   return foe?{what:'Dropped by '+foe.name,go:()=>dig(foe)}:null;
 };
 Hall.start({...KIT,piece,merge:mergeGeometries,place:place_,have:(id,q)=>Workshop.have(id,q),names:Workshop.ITEM,hints:Workshop.HINT,chest:n=>land(()=>Workshop.open({chest:n})),cropName:id=>crops_[id],crop:id=>models[id],unsign(l){l.parent.remove(l);signs.splice(signs.indexOf(l),1);l.geometry.dispose();}});}
-Tavern.start({...KIT,piece,merge:mergeGeometries,standAt,meet,people:arrive,talking:()=>!!tracking});
+Tavern.start({...KIT,piece,treats:()=>treats.filter(t=>t.parent.parent===Tavern.root),merge:mergeGeometries,standAt,meet,people:arrive,talking:()=>!!tracking});
 Mines.start({...KIT,weld,nub,curl,cone,tube,block,chunk,beam,turned,post,rail,crate,barrel,lantern,L,plume,eye,both,coat,speckle,vary,tone,outline,HONEY,PALE,DARK,shine,hen:henInHat,span:()=>halfView(),moved(){}});
 {const m=clump(Mines.cart()),h=henInHat();m.rotation.y=Math.PI/2;h.scale.setScalar(0.66);h.position.set(0,0.86,0);m.castShadow=true;trolley.g.add(m,h);trolley.hen=h;const base=new THREE.Group();base.position.set(PIT.x,G+0.15,PIT.z);base.rotation.y=PIT.turn;base.add(trolley.g);scene.add(base);trolley.g.position.z=-1.6;trolley.g.visible=false;}
 Fishing.fromSave();
@@ -2127,7 +2143,7 @@ canvas.addEventListener('pointerup',e=>{
   if(Mines.isOpen()){if(!Mines.tap(ray.ray)&&tracking)dismiss();return;}
   if(diving)return;
   if(visiting===4&&trolley.out>0.9&&ray.ray.distanceToPoint(trolley.g.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,0.7,0)))<1.2){descend();return;}
-  const someone=ray.intersectObjects(folk)[0];
+  const someone=ray.intersectObjects([...folk,...treats])[0];
   if(!someone&&visiting===3&&leaper.m.visible&&ray.ray.distanceToPoint(leaper.m.position)<1.5){fish();return;}
   const name3d=ray.intersectObjects(signs.filter(m=>m.visible&&m.parent===scene),false)[0]; // the names can be tapped too
   const pet=ray.intersectObjects(pets)[0],crop=ray.intersectObjects(picks)[0];
@@ -2138,7 +2154,7 @@ canvas.addEventListener('pointerup',e=>{
     return;
   }
   const bench=ray.intersectObjects(shopParts)[0],pinned=notice&&ray.intersectObject(notice)[0];
-  if(someone&&(!crop||someone.distance<crop.distance)&&(!bench||someone.distance<bench.distance+0.6)){meet(someone.object.userData.folk);return;}
+  if(someone&&(!crop||someone.distance<crop.distance)&&(!bench||someone.distance<bench.distance+0.6)){meet(someone.object.userData.folk,someone.object.userData.name);return;}
   if(pinned&&(!crop||pinned.distance<crop.distance)&&(!bench||pinned.distance<bench.distance)){Workshop.open({today:true});return;}
   if(bench&&(!crop||bench.distance<crop.distance)){const n=bench.object.userData.chest;Workshop.open(n>=0?{chest:n}:undefined);return;}
   if(Workshop.isOpen()&&visiting===2)Workshop.close();
@@ -2198,11 +2214,22 @@ card.addEventListener('click',e=>{
   const b=!diving&&e.target.closest('[data-who],[data-gift]');if(!b)return;
   if(b.dataset.who)showVillager(Villagers.find(b.dataset.who));else findGift(b.dataset.gift)();
 });
+// how you stand with a villager in your save. Hearts are 250 points each, up to 10, or 14 once you live together. The last two of someone you can marry stay shut until a bouquet
+const TOGETHER={Dating:'Dating',Engaged:'Engaged',Married:'Married',Divorced:'Divorced'};
+function standing(p,save){
+  if(!save||!save.friends)return{rows:[],note:''};
+  const f=save.friends[p.name];if(!f)return{rows:[],note:'<span class="stand">You haven’t met yet.</span>'};
+  const [points,gifts,status,share]=f,wed=status==='Married',all=wed?14:10,open=wed?14:p.marry&&!/Dating|Engaged/.test(status)?8:10,n=Math.min(open,Math.max(0,Math.floor(points/250)));
+  const heart=k=>`<i class="${k<n?'full':k<open?'':'shut'}"></i>`;
+  return{rows:[['Hearts',n+' of '+all],['Gifts this week',wed?gifts:Math.min(2,gifts)+' of 2'],['You are',wed&&share?'Roommates':TOGETHER[status]||'Friends']],
+    note:`<span class="hearts" role="img" aria-label="${n} of ${all} hearts">${Array.from({length:all},(_,k)=>heart(k)).join('')}</span><span class="stand">From your save, ${save.day}.</span>`};
+}
 function aboutVillager(p){
   about_=p.name;whose();const gift=g=>findGift(g)?`<button data-gift="${g}">${g} ›</button>`:`<span>${g}</span>`;
   const all=Villagers.EVERYONE.filter(g=>!p.hates.includes(g));
-  fill(p.color,p.name,[['Birthday',p.born.season+' '+p.born.day],['Lives',p.home],['Can marry',p.marry?'Yes':'No']],
-    `<b>Loves:</b><span class="loves">${p.loves.map(gift).join('')}</span><b>Also loves:</b> ${all.join(', ')}.${p.hates.length?`<br><b>Hates:</b> ${p.hates.join(', ')}, which most people love.`:''}<br><b>Usually:</b> ${p.where}<a class="page" href="https://stardewvalleywiki.com/${encodeURIComponent(p.name)}" target="_blank" rel="noopener">See ${p.name} on the wiki</a>`);
+  const save=Workshop.save,soon=Today.birthdays(save).find(b=>b.name===p.name),yours=standing(p,save);
+  fill(p.color,p.name,[['Birthday',p.born.season+' '+p.born.day+(soon?', '+soon.when+'!':'')],['Lives',p.home],['Can marry',p.marry?'Yes':'No'],...yours.rows],
+    `${yours.note}<b>Loves:</b><span class="loves">${p.loves.map(gift).join('')}</span><b>Also loves:</b> ${all.join(', ')}.${p.hates.length?`<br><b>Hates:</b> ${p.hates.join(', ')}, which most people love.`:''}<br><b>Usually:</b> ${p.where}<a class="page" href="https://stardewvalleywiki.com/${encodeURIComponent(p.name)}" target="_blank" rel="noopener">See ${p.name} on the wiki</a>`);
 }
 Workshop.onvisit=(kind,name)=>{if(!diving)flyTo[kind](name);};
 // ---------- search: type a name, and the camera goes there ----------
@@ -2255,7 +2282,7 @@ Workshop.onvisit=(kind,name)=>{if(!diving)flyTo[kind](name);};
 function size(){renderer.setSize(innerWidth,innerHeight,false);canvas.style.width='100%';canvas.style.height='100%';camera.aspect=innerWidth/innerHeight;
   camera.fov=Math.max(46,Math.min(74,2*Math.atan(0.32/camera.aspect)*180/Math.PI));lens();foot=(bar.offsetHeight||44)+30;if(indoors()){if(Fishing.isOpen())Fishing.refresh();measure();if(!tracking)nav('home');}if(!size.done){frame();size.done=1;}}
 addEventListener('resize',size);size();highlight(-1);
-Workshop.onsave=s=>{stock(s);mend(s);Fishing.fromSave();if(Mines.isOpen())Mines.refresh();if(Hall.isOpen())Hall.refresh();};Workshop.onview=shopView;Workshop.away=indoors;stock(Workshop.save);mend(Workshop.save);
+Workshop.onsave=s=>{cakes();if(card.style.display==='block'&&about_&&(card.querySelector('header span')||{}).textContent===about_)aboutVillager(Villagers.find(about_));stock(s);mend(s);Fishing.fromSave();if(Mines.isOpen())Mines.refresh();if(Hall.isOpen())Hall.refresh();};Workshop.onview=shopView;Workshop.away=indoors;stock(Workshop.save);mend(Workshop.save);
 if(window.FARM)new GLTFLoader().parse(Uint8Array.from(atob(window.FARM),c=>c.charCodeAt(0)).buffer,'',g=>{if(phone)Promise.race([arrive(),new Promise(ok=>setTimeout(ok,6000))]).then(()=>ready(g));else ready(g);},failed);else failed(); // a phone shows the map with everyone already on it, but never waits longer than this
 </script>
 </body>

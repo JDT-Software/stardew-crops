@@ -57,5 +57,9 @@ function list(save){ // what to show, in order: [{group, name, tag, now, note, g
   }
   return[...out,...planting(today),...fish(save,today,now),...chest(save)];
 }
-const API=window.Today={FESTIVALS,BIRTHDAYS,crops:[],list}; // index.html fills in crops: [{name, season, last, love}]
+const birthdays=save=>{ // whose birthday it is today and tomorrow: [{name, when}]
+  const season=save&&SEASONS.find(s=>s.toLowerCase()===save.season),today={season,day:save&&save.date};if(!season||!today.day)return[];
+  return[['today',birthday(today)],['tomorrow',birthday(after(today))]].filter(([,b])=>b).map(([when,b])=>({name:b.name,when}));
+};
+const API=window.Today={birthdays,FESTIVALS,BIRTHDAYS,crops:[],list}; // index.html fills in crops: [{name, season, last, love}]
 })();

@@ -50,7 +50,7 @@ const People=window.People={
   ready:()=>!!raw,
   load(){ // the same promise every time, so it is only fetched once
     if(wait)return wait;const fetched=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src+' did not load'));document.head.appendChild(s);});
-    return wait=Promise.all([fetched('people-data.js?v=4'),fetched('gear-data.js?v=5')]).then(unpack);
+    return wait=Promise.all([fetched('people-data.js?v=4'),fetched('gear-data.js?v=6')]).then(unpack);
   },
   make({body,head=body,...look}){
     const {THREE}=kit,all=PEOPLE.bones.map(([name,,at,turn])=>{const b=new THREE.Bone();b.name=name;b.position.fromArray(at);b.quaternion.fromArray(turn);return b;}),g=new THREE.Group();

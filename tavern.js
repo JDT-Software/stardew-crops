@@ -106,7 +106,7 @@ API.start=kit=>{
       tongues.forEach((m,n)=>{const {w,tall}=m.userData,k=0.86+0.17*Math.sin(time*8+n*2.1)+0.1*Math.sin(time*15+n*5);m.scale.set(w*(1.12-k*0.12),tall*k,w);m.rotation.z=Math.sin(time*5+n*1.7)*0.08;});
       blaze.intensity=12*(0.88+0.09*Math.sin(time*10)+0.06*Math.sin(time*21));if(puss)puss.scale.y=0.95*(1+0.025*Math.sin(time*1.7));lamps.forEach((l,n)=>l.intensity=9*(0.97+0.03*Math.sin(time*5+n*2)));
     },
-    tap(ray){const hit=ray.intersectObjects(people)[0];if(hit)kit.meet(hit.object.userData.folk);return !!hit;}});
+    tap(ray){const hit=ray.intersectObjects([...people,...kit.treats()])[0];if(hit)kit.meet(hit.object.userData.folk,hit.object.userData.name);return !!hit;}});
   return API;
 };
 })();

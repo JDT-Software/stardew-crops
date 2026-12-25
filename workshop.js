@@ -1,5 +1,5 @@
 // The Workshop: reads a Stardew Valley save in the browser and works out what you can craft.
-// Nothing is uploaded. Only a short list of what is in your chests is remembered, in this browser.
+// Nothing is uploaded. Only a short summary (chests, progress, hearts) is remembered, in this browser.
 (()=>{
 // crafting recipes for game version 1.6.15: name | ingredient id and count pairs | how many you get | where it is learned
 // ids starting BC are machines; -4 is any fish and -777 any wild seeds
@@ -204,6 +204,10 @@ function needs(root){
   }
   return{need:out.every(q=>q.last)?out:out.filter(q=>!q.last),rooms}; // the Missing Bundle only turns up once the rest are done
 }
+function friendsOf(player){ // {name: [points, gifts this week, how you stand, share a house]}. The game forgets who you talked to before it saves, so that isn't in here
+  const list=kid(player,'friendshipData');if(!list)return null;
+  return Object.fromEntries([...list.children].map(e=>{const f=kid(kid(e,'value'),'Friendship');return[say(kid(e,'key'),'string'),[+say(f,'Points')||0,+say(f,'GiftsThisWeek')||0,say(f,'Status'),say(f,'RoommateMarriage')==='true']];}));
+}
 function readSave(text){
   const doc=new DOMParser().parseFromString(text.replace(/^\uFEFF/,''),'text/xml'),root=doc.documentElement;
   if(root.tagName==='Farmer')throw new Error('That is SaveGameInfo, which only holds your character. Pick the bigger file next to it, named after your farm.');
@@ -224,7 +228,7 @@ function readSave(text){
   const caught=[...(kid(player,'fishCaught')||{children:[]}).children].map(e=>say(kid(e,'key'),'string').replace(/^\(O\)/,''));
   const list=kid(player,'craftingRecipes'),jobs=kid(player,'professions'),season=say(root,'currentSeason');
   return{farm:say(player,'farmName'),day:(season[0]||'').toUpperCase()+season.slice(1)+' '+say(root,'dayOfMonth')+', Year '+say(root,'year'),date:+say(root,'dayOfMonth')||null,year:+say(root,'year')||null, // as numbers too. A save remembered from before these were added has neither
-    version:say(root,'gameVersion'),
+    version:say(root,'gameVersion'),friends:friendsOf(player),
     chests,bag:itemsOf(kid(player,'items')),known:[...(list?list.children:[])].map(e=>say(kid(e,'key'),'string')),trapper:[...(jobs?jobs.children:[])].some(e=>e.textContent==='7'),placed,season,graded:true,rain:say(root,'isRaining')==='true',caught,...needs(root),
     deepest:Math.max(+say(player,'deepestMineLevel')||0,+say(root,'mine_lowestLevelReached')||0),kills:Object.fromEntries([...(kid(kid(player,'stats'),'specificMonstersKilled')||{children:[]}).children].map(e=>[say(kid(e,'key'),'string'),+say(kid(e,'value'),'int')||0])),
     museum:[...new Set([...root.getElementsByTagName('museumPieces')].flatMap(m=>[...m.children].map(e=>say(kid(e,'value'),'string').replace(/^\(O\)/,''))).filter(Boolean))]};

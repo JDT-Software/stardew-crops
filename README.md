@@ -121,7 +121,7 @@ docker compose up -d --build
 
 - The save is read in your browser. The public site never uploads it.
 - The helper only ever reads your saves. In Docker, the folder is mounted read-only.
-- Your browser remembers a short list of what is in your chests, so the page can show it next time.
+- Your browser remembers a short summary, like what is in your chests, your progress and your hearts with villagers, so the page can show it next time.
 - If you fork this repo, never commit a save file. `.gitignore` leaves them out.
 
 ## Controls
