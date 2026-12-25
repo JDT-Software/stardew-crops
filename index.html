@@ -178,7 +178,7 @@ button[aria-pressed=true]{background:#ffd54f}
 <script src="crop-data.js?v=1"></script>
 <script src="workshop.js?v=13"></script>
 <script src="today.js?v=4"></script>
-<script src="villagers.js?v=1"></script>
+<script src="villagers.js?v=2"></script>
 <script src="scenery-data.js?v=4"></script>
 <script src="fish-data.js?v=2"></script>
 <script src="fishing.js?v=4"></script>
@@ -2083,8 +2083,8 @@ const flyTo={ // from the Today board, by name
 // a villager's card. They have no spot on the farm yet, so it opens over the middle of it
 function showVillager(p){
   nav('home');picked={flat:true};
-  const born=Today.BIRTHDAYS.find(b=>b.name===p.name),all=Villagers.EVERYONE.filter(g=>!p.hates.includes(g));
-  fill(p.color,p.name,[['Birthday',born?born.season+' '+born.day:''],['Lives',p.address],['Can marry',p.marry?'Yes':'No']],
+  const all=Villagers.EVERYONE.filter(g=>!p.hates.includes(g));
+  fill(p.color,p.name,[['Birthday',p.born.season+' '+p.born.day],['Lives',p.home],['Can marry',p.marry?'Yes':'No']],
     `<b>Loves:</b><span class="loves">${p.loves.map(g=>`<span>${g}</span>`).join('')}</span><b>Also loves:</b> ${all.join(', ')}.${p.hates.length?`<br><b>Hates:</b> ${p.hates.join(', ')}, which most people love.`:''}<br><b>Usually:</b> ${p.where}<a class="page" href="https://stardewvalleywiki.com/${encodeURIComponent(p.name)}" target="_blank" rel="noopener">See ${p.name} on the wiki</a>`);
 }
 Workshop.onvisit=(kind,name)=>{if(!diving)flyTo[kind](name);};
