@@ -87,7 +87,7 @@ button[aria-pressed=true]{background:#ffd54f}
 @media(max-width:620px){#shop .head{top:var(--up,0px)}#shop{left:0;right:0;top:auto;bottom:0;width:100%;max-width:none;height:64%;border-width:4px 0 0}#shop:has(.plug){height:auto;bottom:0}#shop:has(.plug) .body{padding-bottom:max(18px,env(safe-area-inset-bottom))}.shopping #bar{display:none}#bar{gap:5px;padding:0 6px}}@media(max-width:380px){#bar{gap:3px;padding:0 4px}#bar button{padding:4px 3px}}
 .tray .fish i{display:inline-block;width:13px;height:13px;margin-right:7px;border:2px solid #2a1608;vertical-align:-1px}.tray .next{background:#ffd54f}#pit .mid>button{width:48px;padding:0}#pit .hour{grid-template-columns:88px 1fr}
 #card .dip{margin:6px 0 2px;min-height:40px;padding:2px 16px;font-size:20px;background:#ffd54f;border:2px solid #2a1608}
-#rooms .room{display:grid;gap:2px;text-align:center;font-size:20px}#rooms b{font-weight:400;font-size:27px;color:#ffd54f}#rooms .ways{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}#rooms .ways button{padding:3px 4px;line-height:.95;background:#ffe9b8}#rooms .ways [aria-pressed=true]{background:#ffd54f}@media(max-width:620px){#rooms .ways{grid-template-columns:repeat(3,1fr)}#rooms .room{font-size:18px;min-height:4.4em;align-content:center}}
+#inn>div{display:grid;gap:2px;text-align:center;font-size:20px}#inn b{font-weight:400;font-size:27px;color:#ffd54f}#rooms .room{display:grid;gap:2px;text-align:center;font-size:20px}#rooms b{font-weight:400;font-size:27px;color:#ffd54f}#rooms .ways{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}#rooms .ways button{padding:3px 4px;line-height:.95;background:#ffe9b8}#rooms .ways [aria-pressed=true]{background:#ffd54f}@media(max-width:620px){#rooms .ways{grid-template-columns:repeat(3,1fr)}#rooms .room{font-size:18px;min-height:4.4em;align-content:center}}
 #card dl:empty{display:none}#card dl:empty+p{padding-top:7px}#card .wants{display:grid;gap:5px;margin:5px 0}#card .want{background:#63391c;padding:4px 6px;display:grid;gap:3px}#card .wants .ask{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:19px;color:#fff4d6;text-align:left}#card .wants em{font-style:normal;color:#ffd54f;text-align:right}
 #card .wants button.ask{min-height:38px;width:100%;padding:0 8px;color:#2a1608;border:2px solid #2a1608}#card .wants button.ask em{color:#7a3c10}#card .wants .got{box-shadow:inset 5px 0 0 #3fae52;padding-left:11px}#card .wants .in{display:flex;flex-wrap:wrap;gap:4px}#card .wants .in button{min-height:36px;font-size:17px;border:2px solid #2a1608;background:#ffe9b8}#card .wants i{display:inline-block;width:12px;height:12px;margin-right:6px;border:2px solid #2a1608;vertical-align:-1px}
 #card:has(.wants){width:320px}#card:has(.wants) .mid{max-height:min(56vh,430px)!important}@media(max-width:620px){#card:has(.wants) .mid{max-height:42vh!important}}
@@ -146,6 +146,7 @@ button[aria-pressed=true]{background:#ffd54f}
 <div class="box tray" id="dive" hidden></div>
 <div class="box tray" id="pit" hidden></div>
 <div class="box tray" id="rooms" hidden></div>
+<div class="box tray" id="inn" hidden><div><b>The tavern</b><span>Tap someone to hear who they know.</span></div></div>
 <div id="dark" aria-hidden="true"></div>
 <div id="splash" aria-hidden="true"></div>
 <dialog id="hello" aria-labelledby="hello-title">
@@ -184,13 +185,15 @@ button[aria-pressed=true]{background:#ffd54f}
 <script src="today.js?v=4"></script>
 <script src="villagers.js?v=2"></script>
 <script src="people.js?v=6"></script>
-<script src="folk.js?v=5"></script>
+<script src="folk.js?v=6"></script>
 <script src="scenery-data.js?v=5"></script>
 <script src="fish-data.js?v=2"></script>
 <script src="fishing.js?v=4"></script>
 <script src="mines.js?v=4"></script>
 <script src="hall-data.js?v=2"></script>
 <script src="hall.js?v=5"></script>
+<script src="tavern-data.js?v=1"></script>
+<script src="tavern.js?v=1"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -1264,14 +1267,15 @@ const fireLight=phone?null:new THREE.PointLight('#ff8a3a',0,9,1.6);if(fireLight)
 const hotBar=new THREE.Mesh(new THREE.BoxGeometry(0.62,0.09,0.17),lit('#ff8a2a'));hotBar.position.set(0.05,1.21,0.1);forge.add(hotBar);
 // people you can tap: {name, line: what they say, knows: villagers, at(v): above their head, turn, tilt, far: where the camera goes, spot}
 const folk=[],reach=new THREE.MeshBasicMaterial();
-function standAt(o,person,k,at,floor=0.02){ // a plain box around them is what you tap, so a phone needn't be exact
-  const m=new THREE.Mesh(new THREE.BoxGeometry(1.5,2.4,1.5).translate(0,1.2,0),reach);m.visible=false;m.userData.folk=o;person.g.add(m);folk.push(m);
+function standAt(o,person,k,at,floor=0.02,list=folk){ // a plain box around them is what you tap, so a phone needn't be exact
+  const m=new THREE.Mesh(new THREE.BoxGeometry(1.5,2.4,1.5).translate(0,1.2,0),reach);m.visible=false;m.userData.folk=o;person.g.add(m);list.push(m);
   person.g.scale.setScalar(k);person.g.position.set(...at);person.mesh.castShadow=false; // the big shadow map stands still, so they get a soft round one like the animals
   const s=new THREE.Mesh(disc,dark);s.scale.setScalar(1.2);s.position.y=floor;person.g.add(s);
   o.at=v=>person.bones.head.getWorldPosition(v).setY(v.y+(1.2+(o.hat||0))*k);
 }
 const wear=(bone,name)=>{const m=new THREE.Mesh(piece(name,'GEAR'),carvedPaint);bone.add(m);return m;};
-const arrive=()=>People.load().then(()=>{hire();Folk.arrive({THREE,scene,standAt,wear,landY,LAKE,HALL,out,G,shade:()=>{renderer.shadowMap.needsUpdate=true;}});}).catch(()=>{});
+let arrived=null; // only once, whoever asks first
+const arrive=()=>arrived||(arrived=People.load().then(()=>{hire();Folk.arrive({THREE,scene,standAt,wear,landY,LAKE,HALL,out,G,shade:()=>{renderer.shadowMap.needsUpdate=true;}});}).catch(()=>{}));
 let smithy=null; // the smith, once the people have loaded
 const HIT=17.3,UP=11; // frames of the chop: the hammer flat on the bar, and held high
 function hire(){
@@ -1764,7 +1768,7 @@ const ready=gltf=>{
       o.m.rotation.z+=8*step;o.m.scale.setScalar(Math.max(0.01,Math.min(1,(1.1-o.age)*3)));
       if(o.age>1.1){scene.remove(o.m);coins.splice(n,1);}
     }
-    const under=Fishing.isOpen()?Fishing:Mines.isOpen()?Mines:Hall.isOpen()?Hall:null;
+    const under=[Fishing,Mines,Hall,Tavern].find(w=>w.isOpen())||null;
     if(phone&&under!==Mines&&(visiting===4||heading!==null))Mines.warm(heading===null?4:8,heading??0); // the floors you will arrive at get ready while the cart waits, or the screen goes dark
     if(under){if(move)glint.value=t/1000%3600;under.step(t,dt);if(under===Mines&&!tracking)keepLevel();}else{weather(t,dt);roam(t,dt);lids(dt);smith(t,dt);if(window.Folk)Folk.step(t,camera,still.matches);leap(dt);roll(dt);}
     turnSigns(t);steer(dt);renderer.render(under?under.root:scene,camera);follow();speak();
@@ -1791,9 +1795,10 @@ function visit(side){
 }
 // ---------- fishing: down through the lake and back up ----------
 let cover=0; // how much of the screen the fishing panel takes
-const indoors=()=>Fishing.isOpen()||Mines.isOpen()||Hall.isOpen(); // in a world of its own, away from the farm
-const tray=()=>Hall.isOpen()?rooms_:Mines.isOpen()?pit:dive;
-const measure=()=>{const h=tray().offsetHeight;cover=h/innerHeight;foot=h+26;overview.far=15.5*Math.max(1,0.7/(1-cover));const wide=Math.tan(camera.fov*Math.PI/360)*camera.aspect;shaft.far=Math.max(11.4*Math.max(1,0.72/(1-cover)),7.3/wide);inside.far=2.3+Math.max(3.7/Math.tan(camera.fov*Math.PI/360)/(1-cover),5.1/wide);};
+const indoors=()=>[Fishing,Mines,Hall,Tavern].some(w=>w.isOpen()); // in a world of its own, away from the farm
+const tray=()=>Tavern.isOpen()?inn_:Hall.isOpen()?rooms_:Mines.isOpen()?pit:dive;
+const measure=()=>{const h=tray().offsetHeight;cover=h/innerHeight;foot=h+26;overview.far=15.5*Math.max(1,0.7/(1-cover));const wide=Math.tan(camera.fov*Math.PI/360)*camera.aspect;shaft.far=Math.max(11.4*Math.max(1,0.72/(1-cover)),7.3/wide);inside.far=2.3+Math.max(3.7/Math.tan(camera.fov*Math.PI/360)/(1-cover),5.1/wide);snug.far=Tavern.far?Tavern.far(Math.tan(camera.fov*Math.PI/360),wide,cover):12;};
+const snug={turn:0.06,tilt:Math.PI/2-0.16,far:12}; // the tavern
 const inside={turn:0.08,tilt:Math.PI/2-0.07,far:12}; // the Community Center
 const shaft={turn:0.05,tilt:Math.PI/2-0.05,far:12},shaftAt=()=>new THREE.Vector3(0,Mines.y()+2.35,0);
 const overview={turn:0,tilt:Math.PI/2-0.02,far:15.5};
@@ -1827,10 +1832,25 @@ function hallView(){ // up to the front of the Community Center
 let hallDoor=null;
 function tavernView(){ // up to the front of the tavern, over the water
   if(indoors()||diving)return;
+  if(visiting===6){goInn();return;} // again, and you go in
   Workshop.close();nav('stay');tracking=null;picked=null;card.style.display='none';visiting=6;mark();
   const wide=Math.tan(camera.fov*Math.PI/360)*camera.aspect,[x,z]=out(TAVERN,0,2);
   Object.assign(glide.to,{turn:TAVERN.turn-0.2,tilt:Math.PI/2-0.2,far:Math.min(30,Math.max(17,6.6/wide))});glide.to.at.set(x,3.6,z);
+  if(!innDoor){const [a,b]=out(TAVERN,0,5.6);innDoor=solidSign('Step\ninside',2,{unit:0.05,least:0.5,slim:true});Object.assign(innDoor.userData,{tavern:true,face:TAVERN.turn,base:G+0.95,see:()=>visiting===6?1:0});innDoor.position.set(a,G+0.95,b);}
+  pop(innDoor);
 }
+let innDoor=null;
+function goInn(){ // up to the door, and through it in the dark
+  if(indoors()||diving)return;
+  const go=()=>blackout(enterTavern);
+  if(still.matches){go();return;}
+  visiting=0;const [x,z]=out(TAVERN,0,4.2);nav('stay');Object.assign(glide.to,{turn:TAVERN.turn,tilt:Math.PI/2-0.08,far:4});glide.to.at.set(x,1.8,z);diving=true;setTimeout(()=>{diving=false;go();},480);
+}
+function enterTavern(){
+  document.body.classList.add('diving');Object.assign(controls,HOLD,{minPolarAngle:1.2,maxPolarAngle:1.62,minAzimuthAngle:-0.5,maxAzimuthAngle:0.5,enableZoom:true});
+  camera.far=200;camera.updateProjectionMatrix();visiting=0;mark();Tavern.show();measure();jumpTo(Tavern.at(),0.25,1.35,snug.far+3);nav('home');exit_.textContent='Back to the farm';
+}
+const backToTavern=()=>backToFarm(TAVERN.x,TAVERN.z+6,1.1,22);
 function goIn(){ // up to the door, and through it in the dark
   if(indoors()||diving)return;
   const go=()=>blackout(enterHall);
@@ -1895,13 +1915,14 @@ function surface(){
   if(diving)return;
   if(Mines.isOpen()){dismiss();blackout(()=>{Mines.hide();backToFarm(PIT.x,PIT.z+4,1.05,14);});return;}
   if(Hall.isOpen()){dismiss();blackout(()=>{Hall.hide();backToHall();});return;}
+  if(Tavern.isOpen()){dismiss();blackout(()=>{Tavern.hide();backToTavern();});return;}
   if(!Fishing.isOpen())return;
   dismiss();plunge(false,()=>{Fishing.hide();if(cameFrom!==null){const at=cameFrom;cameFrom=null;enterMine(at);}else backToFarm(LAKE.x,LAKE.z+1,0.95,14);});
 }
 function goHome(){ // the house button: from the lake or the mines it brings you all the way back to the whole farm
   if(diving)return;
   const wet=Fishing.isOpen();if(!indoors()){nav('home');return;}
-  const up=()=>{for(const w of[Mines,Hall,Fishing])if(w.isOpen())w.hide();backToFarm(CENTRE.x,CENTRE.z,Math.PI/2-TILT,HOME);nav('home');};
+  const up=()=>{for(const w of[Mines,Hall,Tavern,Fishing])if(w.isOpen())w.hide();backToFarm(CENTRE.x,CENTRE.z,Math.PI/2-TILT,HOME);nav('home');};
   cameFrom=null;dismiss();if(wet)plunge(false,up);else blackout(up);
 }
 // ---------- the mines: a cart rolls out to fetch you, then it's down in the lift ----------
@@ -1953,7 +1974,7 @@ function keepLevel(){const y=shaftAt().y,d=y-controls.target.y;controls.target.y
 }
 const halfView=()=>Math.tan(camera.fov*Math.PI/360)*camera.position.distanceTo(controls.target);
 card.addEventListener('click',e=>{if(!e.target.closest('.dip')||!Mines.isOpen()||diving)return;cameFrom=Mines.stop();dismiss();plunge(true,()=>{Mines.hide();Fishing.set({water:'h'});enterWater();});});
-const rooms_=document.getElementById('rooms'),dive=document.getElementById('dive'),pit=document.getElementById('pit'),exit_=document.getElementById('surface');
+const rooms_=document.getElementById('rooms'),inn_=document.getElementById('inn'),dive=document.getElementById('dive'),pit=document.getElementById('pit'),exit_=document.getElementById('surface');
 exit_.onclick=surface;
 addEventListener('keydown',e=>{if(Mines.isOpen()&&!tracking&&!/INPUT/.test(e.target.tagName)&&/^(Arrow|Page)(Up|Down)$/.test(e.key))Mines.ride(Mines.stop()+(/Down/.test(e.key)?1:-1));
   if(e.key==='Escape'&&(indoors())){if(tracking)dismiss();else surface();}});
@@ -1977,6 +1998,7 @@ const place_=(id,name)=>{
   return foe?{what:'Dropped by '+foe.name,go:()=>dig(foe)}:null;
 };
 Hall.start({...KIT,piece,merge:mergeGeometries,place:place_,have:(id,q)=>Workshop.have(id,q),names:Workshop.ITEM,hints:Workshop.HINT,chest:n=>land(()=>Workshop.open({chest:n})),cropName:id=>crops_[id],crop:id=>models[id],unsign(l){l.parent.remove(l);signs.splice(signs.indexOf(l),1);l.geometry.dispose();}});}
+Tavern.start({...KIT,piece,merge:mergeGeometries,standAt,meet,people:arrive,talking:()=>!!tracking});
 Mines.start({...KIT,weld,nub,curl,cone,tube,block,chunk,beam,turned,post,rail,crate,barrel,lantern,L,plume,eye,both,coat,speckle,vary,tone,outline,HONEY,PALE,DARK,shine,hen:henInHat,span:()=>halfView(),moved(){}});
 {const m=clump(Mines.cart()),h=henInHat();m.rotation.y=Math.PI/2;h.scale.setScalar(0.66);h.position.set(0,0.86,0);m.castShadow=true;trolley.g.add(m,h);trolley.hen=h;const base=new THREE.Group();base.position.set(PIT.x,G+0.15,PIT.z);base.rotation.y=PIT.turn;base.add(trolley.g);scene.add(base);trolley.g.position.z=-1.6;trolley.g.visible=false;}
 Fishing.fromSave();
@@ -2018,7 +2040,7 @@ function nav(kind){
   const to=glide?glide.to:{turn:polar.theta,tilt:polar.phi,far:polar.radius,at:controls.target.clone()};
   const deep=indoors();
   if(deep)to.turn=Math.max(-0.58,Math.min(0.58,to.turn));
-  if(kind==='home'&&deep){if(tracking){dismiss();return;}Object.assign(to,Hall.isOpen()?inside:Mines.isOpen()?shaft:overview);to.at.copy(Hall.isOpen()?Hall.at():Mines.isOpen()?shaftAt():deepAt());}
+  if(kind==='home'&&deep){if(tracking){dismiss();return;}Object.assign(to,Tavern.isOpen()?snug:Hall.isOpen()?inside:Mines.isOpen()?shaft:overview);to.at.copy(Tavern.isOpen()?Tavern.at():Hall.isOpen()?Hall.at():Mines.isOpen()?shaftAt():deepAt());}
   else if(kind==='home'){Workshop.close();if(tracking){tracking=null;picked=null;card.style.display='none';}visiting=0;mark();const now=polar.theta;to.turn=Math.round(now/(Math.PI*2))*Math.PI*2;to.tilt=Math.PI/2-TILT;to.far=HOME;to.at.copy(CENTRE);}
   glide={to};
 }
@@ -2097,6 +2119,7 @@ canvas.addEventListener('pointerup',e=>{
 
   if(Fishing.isOpen()){if(!Fishing.tap(ray.ray)&&tracking)dismiss();return;}
   if(Hall.isOpen()){if(!Hall.tap(ray.ray)&&tracking)dismiss();return;}
+  if(Tavern.isOpen()){if(!Tavern.tap(ray)&&tracking)dismiss();return;}
   if(Mines.isOpen()){if(!Mines.tap(ray.ray)&&tracking)dismiss();return;}
   if(diving)return;
   if(visiting===4&&trolley.out>0.9&&ray.ray.distanceToPoint(trolley.g.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,0.7,0)))<1.2){descend();return;}
@@ -2133,10 +2156,10 @@ canvas.addEventListener('pointerup',e=>{
 // ---------- getting about: search and the Today board both fly you to things with these ----------
 // where you are decides how you get there: out of the mines or the lake first, or straight in
 const leave=()=>{cameFrom=null;if(tracking)dismiss();picked=null;card.style.display='none';Workshop.close();};
-const land=then=>{leave();if(Mines.isOpen())blackout(()=>{Mines.hide();backToFarm(PIT.x,PIT.z+4,1.05,14);then();});else if(Hall.isOpen())blackout(()=>{Hall.hide();backToHall();then();});else if(Fishing.isOpen())plunge(false,()=>{Fishing.hide();backToFarm(LAKE.x,LAKE.z+1,0.95,14);then();});else then();};
-const swim=f=>{if(Fishing.isOpen()){Fishing.go(f);return;}leave();plunge(true,()=>{for(const w of[Mines,Hall])if(w.isOpen())w.hide();enterWater();Fishing.go(f);});};
-const dig=o=>{if(Mines.isOpen()){Mines.find(o);return;}leave();const from=Math.max(0,(o.kind==='treasure'?o.floor:o.best)/5-2);heading=from;blackout(()=>{for(const w of[Fishing,Hall])if(w.isOpen())w.hide();enterMine(from);Mines.find(o);});}; // in two stops above, so you still ride down to it
-const visitHall=(room,name)=>{if(Hall.isOpen()){Hall.find(room,name);return;}leave();blackout(()=>{for(const w of[Fishing,Mines])if(w.isOpen())w.hide();enterHall(room);Hall.find(room,name);});}; // a room of the Community Center, and one of its bundles
+const land=then=>{leave();if(Mines.isOpen())blackout(()=>{Mines.hide();backToFarm(PIT.x,PIT.z+4,1.05,14);then();});else if(Hall.isOpen())blackout(()=>{Hall.hide();backToHall();then();});else if(Tavern.isOpen())blackout(()=>{Tavern.hide();backToTavern();then();});else if(Fishing.isOpen())plunge(false,()=>{Fishing.hide();backToFarm(LAKE.x,LAKE.z+1,0.95,14);then();});else then();};
+const swim=f=>{if(Fishing.isOpen()){Fishing.go(f);return;}leave();plunge(true,()=>{for(const w of[Mines,Hall,Tavern])if(w.isOpen())w.hide();enterWater();Fishing.go(f);});};
+const dig=o=>{if(Mines.isOpen()){Mines.find(o);return;}leave();const from=Math.max(0,(o.kind==='treasure'?o.floor:o.best)/5-2);heading=from;blackout(()=>{for(const w of[Fishing,Hall,Tavern])if(w.isOpen())w.hide();enterMine(from);Mines.find(o);});}; // in two stops above, so you still ride down to it
+const visitHall=(room,name)=>{if(Hall.isOpen()){Hall.find(room,name);return;}leave();blackout(()=>{for(const w of[Fishing,Mines,Tavern])if(w.isOpen())w.hide();enterHall(room);Hall.find(room,name);});}; // a room of the Community Center, and one of its bundles
 const flyTo={ // from the Today board, by name
   crop(name){const now=Workshop.save?SEASONS.findIndex(s=>s.toLowerCase()===Workshop.save.season):-1,spots=DATA.flatMap((list,r)=>list.flatMap(([n],i)=>n===name?[[r,i]]:[])),to=spots.find(([r])=>r===now)||spots[0];if(to)land(()=>{show(...to);jump(...to);});}, // this season's field, if it grows in more than one
   fish(name){const f=window.FISH&&Fishing.FISH.find(f=>f.name===name);if(f)swim(f);},

@@ -78,7 +78,7 @@ function farmhand(){ // forks hay off a stack
 }
 const reach=(p,b=['upperarmr','lowerarmr','wristr','handr'])=>{p.play('2H_Ranged_Aiming');p.mixer.setTime(0.8);const q=b.map(n=>p.bones[n].quaternion.clone());return()=>b.forEach((n,i)=>p.bones[n].quaternion.copy(q[i]));}; // one arm held out in front, to go with another animation
 function level(bone,name,turn){ // something held upright however the hand turns. Tip it forward with the first number, sideways with the second
-  const g=new k.THREE.Group(),q=new k.THREE.Quaternion(),e=new k.THREE.Euler(0,0,0,'YXZ'),r=new k.THREE.Quaternion();bone.add(g);k.wear(g,name);
+  const g=new k.THREE.Group(),q=new k.THREE.Quaternion(),e=new k.THREE.Euler(0,0,0,'YXZ'),r=new k.THREE.Quaternion();bone.add(g);if(typeof name==='function')name(g);else k.wear(g,name);
   return Object.assign(g,{hold(tip=0,side=0,spin=0){bone.getWorldQuaternion(q).invert();g.quaternion.copy(q).multiply(r.setFromEuler(e.set(tip,turn+spin,side)));}});
 }
 function carrier(){ // reads the address on a letter, then looks up at the door
@@ -138,6 +138,7 @@ function traveller(){ // checks the map, then looks about for the way
   step(0);near(p.g.position,70,step);
 }
 window.Folk={
+  hands:{reach,level,extra}, // the tavern's people use these too
   arrive(kit){k=kit;fisher();collector();miner();carpenter();farmhand();carrier();friend();gardener();seller();picker();traveller();kit.shade();},
   step(t,camera,still){if(!still)for(const b of busy)if(camera.position.distanceTo(b.at)<b.far)b.step(t/1000);}
 };

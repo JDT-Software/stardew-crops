@@ -177,6 +177,8 @@ Then open <http://localhost:8000>. Three.js loads from a CDN, so you need to be 
 | `mines.js` | The mines: every monster, ore and chest by floor, the scene and the lift |
 | `hall.js` | The inside of the Community Center: its rooms and what each bundle still needs |
 | `hall-data.js` | The rooms, shelves and goods, packed as text. Generated, so don't edit it by hand |
+| `tavern.js` | The inside of the tavern: the room, the bar and who is in |
+| `tavern-data.js` | The tavern's room and furniture, packed as text. Generated, so don't edit it by hand |
 | `fish-data.js` | The fish models, packed as text. Generated, so don't edit it by hand |
 | `scenery-data.js` | The fences, gates, lampposts, path bricks, flowers, notice board, Community Center and tavern, packed as text. Generated, so don't edit it by hand |
 | `helper/` | The program that watches your saves and serves the page (.NET) |
@@ -188,6 +190,7 @@ Then open <http://localhost:8000>. Three.js loads from a CDN, so you need to be 
 | `tools/build_gear.py` | Sculpts the people's hats and tools with Sculta and writes `gear-data.js` |
 | `tools/build_people.py` | Packs [KayKit Adventurers](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0) (CC0) into `people-data.js`. The script says which files to download |
 | `tools/build_hall.py` | Sculpts the inside of the Community Center with Sculta and writes `hall-data.js` |
+| `tools/build_tavern.py` | Sculpts the inside of the tavern with Sculta, adds furniture from KayKit's [Furniture Bits](https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0) and [Dungeon Remastered](https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0) (both CC0), and writes `tavern-data.js`. The script says which files to download |
 | `tools/pack.py` | Shared by the scripts above: runs Sculta and packs the result |
 
 Good places to start tinkering in `index.html`:
