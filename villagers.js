@@ -29,7 +29,16 @@ Abigail|Pierre’s General Store|yes|Amethyst; Banana Pudding; Blackberry Cobble
 Sandy|Oasis|no|Crocus; Daffodil; Mango Sticky Rice; Sweet Pea||In the Oasis, the shop in the desert, from 9am to 11:50pm. You need the bus running to get there.
 Marnie|Marnie’s Ranch|no|Diamond; Farmer’s Lunch; Pink Cake; Pumpkin Pie||Behind the counter at the ranch from 9am to 4pm, closed on Monday and Tuesday. In the saloon in the evening.
 Robin|24 Mountain Road|no|Goat Cheese; Peach; Spaghetti; Woody’s Secret||In the carpenter’s shop from 9am to 5pm, then out on the mountain. Closed on Tuesday for the exercise class at Pierre’s, and closes early on Friday.
-George|1 River Road|no|Fried Mushroom; Leek||At home, watching TV or at the kitchen table. At the clinic on the 23rd of every season.`.split('\n').map(l=>{
+George|1 River Road|no|Fried Mushroom; Leek||At home, watching TV or at the kitchen table. At the clinic on the 23rd of every season.
+Krobus|Krobus’ Shop|no|Diamond; Iridium Bar; Monster Compendium; Monster Musk; Pumpkin; Void Egg; Void Mayonnaise; Wild Horseradish||In the Sewers, day and night. You need the Rusty Key to get in. Can move in with you as a roommate.
+Linus|Tent|no|Blueberry Tart; Cactus Fruit; Coconut; Dish O’ The Sea; The Alleyway Buffet; Yam||Around the tent and campfire, just west of the Mines.
+Caroline|Pierre’s General Store|no|Fish Taco; Green Tea; Summer Spangle; Tropical Curry||In the sunroom at home from 10am to noon, then in the town square with Jodi from 1:30pm to 4pm. On Tuesday, at the exercise class at home.
+Sebastian|24 Mountain Road|yes|Frog Egg; Frozen Tear; Obsidian; Pumpkin Soup; Sashimi; Void Egg||In his basement room, mostly on the computer. By the lake next to the house from about 7:30pm to 9:30pm.
+Harvey|Medical Clinic|yes|Coffee; Pickles; Super Meal; Truffle Oil; Wine||At the clinic in the morning, then around the park west of the town square until 5:30pm. Checkups are on Tuesday and Thursday. Upstairs from noon in the rain.
+Wizard|Wizard’s Tower|no|Book of Mysteries; Purple Mushroom; Solar Essence; Super Cucumber; Void Essence||In the tower, far west in Cindersap Forest, open from 6am to 11pm.
+Evelyn|1 River Road|no|Beet; Chocolate Cake; Diamond; Fairy Rose; Raisins; Stuffing; Tulip||At home until 1pm, then tending the flowers southeast of the town square until 4:30pm.
+Leah|Leah’s Cottage|yes|Goat Cheese; Poppyseed Muffin; Salad; Stir Fry; Truffle; Vegetable Medley; Wine||Sculpting in the cottage in the morning, by the river from noon, then drawing on the pier at the forest pond from 3pm.
+Clint|Blacksmith|no|Amethyst; Aquamarine; Artichoke Dip; Emerald; Fiddlehead Risotto; Gold Bar; Iridium Bar; Jade; Omni Geode; Ruby; Topaz||Behind the counter of the blacksmith’s from 9am to 5pm, at the anvil until 7pm, then in the saloon.`.split('\n').map(l=>{
   const [name,home,marry,loves,hates,where]=l.split('|'),born=Today.BIRTHDAYS.find(b=>b.name===name);
   return{name,home,born,color:COLOR[born.season],marry:marry==='yes',loves:loves.split('; '),hates:hates?hates.split('; '):[],where};
 });
