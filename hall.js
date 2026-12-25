@@ -13,6 +13,15 @@ const ROOMS={
 };
 const GOODS=Object.assign({},...Object.values(ROOMS).map(r=>r.goods)),NAMES=Object.keys(ROOMS);
 const SAYS={};'174 Large Egg|176 Egg|180 Egg (brown)|182 Large Egg (brown)|442 Duck Egg|184 Milk|186 Large Milk|436 Goat Milk|438 Large Goat Milk|440 Wool|424 Cheese|426 Goat Cheese|344 Jelly|613 Apple|634 Apricot|635 Orange|636 Peach|637 Pomegranate|638 Cherry|259 Fiddlehead Fern|430 Truffle|228 Maki Roll|194 Fried Egg|444 Duck Feather|392 Nautilus Shell|536 Frozen Geode|178 Hay|348 Wine|446 Rabbit’s Foot|90 Cactus Fruit|78 Cave Carrot|80 Quartz|715 Lobster|716 Crayfish|717 Crab|718 Cockle|719 Mussel|720 Shrimp|721 Snail|722 Periwinkle|723 Oyster|372 Clam|-4 Any fish|-5 Any egg|-6 Any milk'.split('|').forEach(l=>{const n=l.indexOf(' ');SAYS[l.slice(0,n)]=l.slice(n+1);});
+// what a game that isn't remixed asks for, from the wiki's Bundles page, for when there is no save: name|slots to fill|item number, x how many, * for gold quality
+const STANDARD=Object.fromEntries(Object.entries({
+  'Crafts Room':'Spring Foraging|4|16 18 20 22;Summer Foraging|3|398 396 402;Fall Foraging|4|404 406 408 410;Winter Foraging|4|412 414 416 418;Construction|4|388x99 388x99 390x99 709x10;Exotic Foraging|5|88 90 78 420 422 724 725 726 257',
+  Pantry:'Spring Crops|4|24 188 190 192;Summer Crops|4|256 260 258 254;Fall Crops|4|270 272 276 280;Quality Crops|3|24x5* 254x5* 276x5* 270x5*;Animal|5|186 182 174 438 440 442;Artisan|6|432 428 426 424 340 344 613 634 635 636 637 638',
+  'Bulletin Board':'Chef’s|6|724 259 430 376 228 194;Dye|6|420 397 421 444 62 266;Field Research|4|422 392 702 536;Fodder|3|262x10 178x10 613x3;Enchanter’s|4|725 348 446 637',
+  'Fish Tank':'River Fish|4|145 143 706 699;Lake Fish|4|136 142 700 698;Ocean Fish|4|131 130 150 701;Night Fishing|3|140 132 148;Crab Pot|5|715 716 717 718 719 720 721 722 723 372;Specialty Fish|4|128 156 164 734',
+  'Boiler Room':'Blacksmith’s|3|334 335 336;Geologist’s|4|80 86 84 82;Adventurer’s|2|766x99 767x10 768 769',
+  Vault:'2,500g|1|-1x2500;5,000g|1|-1x5000;10,000g|1|-1x10000;25,000g|1|-1x25000',
+}).map(([room,l])=>[room,l.split(';').map(b=>{const [name,left,items]=b.split('|');return{name:name.replace('’',"'"),left:+left,plain:true,items:items.split(' ').map(i=>{const [id,n]=i.replace('*','').split('x');return{id,n:+n||1,quality:i.endsWith('*')?2:0,given:false};})};})]));
 const FINE={1:'silver',2:'gold',4:'iridium'};
 const API=window.Hall={ROOMS,isOpen:()=>false};
 
@@ -24,7 +33,7 @@ API.start=kit=>{
   const colours=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true}),shadow=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true,color:'#43322a'}),shine=new THREE.MeshBasicMaterial({vertexColors:true});
   const BAY={w:2.5,far:-2.86,shelf:[0.93,0.1],high:0.68},WIDE=10.1,TALL=6.75; // WIDE and TALL: from one room to the next
   let open=false,time=0,room='Pantry',held=null;const made={}; // made: what stands in each room so far
-  const corner=n=>[ROOMS[n].at[0]*WIDE,ROOMS[n].at[1]*TALL],bundles=n=>{const s=kit.save(),r=s&&s.rooms&&s.rooms[n];return r&&r.bundles||null;};
+  const corner=n=>[ROOMS[n].at[0]*WIDE,ROOMS[n].at[1]*TALL],bundles=n=>{const s=kit.save(),r=s&&s.rooms;return r?r[n]&&r[n].bundles||null:STANDARD[n];};
   const spots=n=>({1:[1],2:[2],3:[3],4:[2,2],5:[3,2],6:[3,3]})[n].flatMap((many,row,all)=>Array.from({length:many},(_,k)=>[(k-(many-1)/2)*2.72,all.length===2&&!row?2.85:0.12]));
   function good(q){const crop=kit.crop(q.id);return +q.id===-1?piece('gold'+(q.n<4000?1:q.n<8000?2:q.n<20000?3:4),'HALLS'):crop?piece(crop,'CROPS'):GOODS[q.id]?piece(GOODS[q.id],'HALLS'):window.FISH&&FISH.index[q.id]?piece(q.id,'FISH'):piece('parcel','HALLS');}
   function fit(q,x,y,w,high=BAY.high){ // the item, sized to its place and standing on the shelf
@@ -41,8 +50,8 @@ API.start=kit=>{
       const b=list[n];shelves.push(piece(R.shelf,'HALLS').clone().translate(x,y,BAY.far));if(!b)return;
       const done=b.left<=0,show=done?b.items.filter(q=>q.given):b.items,rows=show.length>3?2:1,each=Math.ceil(show.length/rows);
       show.forEach((q,k)=>{const row=rows===1?1:k/each|0,many=row&&rows>1?show.length-each:each,wide=(BAY.w-0.3)/Math.max(many,2),at=x+(k%each-(many-1)/2)*wide,safe=R.shelf==='safe';
-        (q.given?given:missing).push(safe?fit(q,x,y+0.1,2.05,0.8+Math.min(1,q.n/25000)*0.6):fit(q,at,y+BAY.shelf[row]+(tank?0.12:0),Math.min(tank?0.95:0.72,wide*0.86),tank?0.55:BAY.high));});
-      const sign=kit.solidSign(b.name+'\n',done?2:1,{gold:done?'Done':b.left+' left',unit:0.0145,fit:2.35,far:1,slim:true,to:root});
+        (q.given||b.plain?given:missing).push(safe?fit(q,x,y+0.1,2.05,0.8+Math.min(1,q.n/25000)*0.6):fit(q,at,y+BAY.shelf[row]+(tank?0.12:0),Math.min(tank?0.95:0.72,wide*0.86),tank?0.55:BAY.high));});
+      const sign=kit.solidSign(b.name+'\n',done?2:1,{gold:done?'Done':!b.plain?b.left+' left':R.shelf==='safe'?'':b.left<b.items.length?'Any '+b.left:b.left+' items',unit:0.0145,fit:2.35,far:1,slim:true,to:root});
       Object.assign(sign.userData,{face:0,base:Y+y+1.86,see:()=>open?1:0});sign.position.set(X+x,Y+y+1.86,BAY.far+0.42);bays.push({n,b,x,y,sign});
     });
     for(const [l,m] of[[shelves,colours],[given,colours],[missing,shadow]])if(l.length){add(merge(l),m).userData.own=true;l.forEach(s=>s.dispose());}
@@ -52,9 +61,9 @@ API.start=kit=>{
   function panel(){
     const list=bundles(room),save=kit.save(),done=l=>l.filter(b=>b.left<=0).length,gives=ROOMS[room].gives;
     if(!box.firstElementChild){box.innerHTML='<div class="room"><b></b><span></span></div><div class="ways"></div>';box.addEventListener('click',e=>{const b=e.target.closest('[data-room]');if(b)go(b.dataset.room);});}
-    box.querySelector('b').textContent=room+(list?`: ${done(list)} of ${list.length} done`:'');
-    box.querySelector('span').textContent=!save?'Open Crafting and plug in your save to see what is still missing.':!save.rooms?'Load your save again to see what is still missing.':!list?'There are no bundles for this room in your save.':done(list)===list.length?`Every bundle is done, so ${gives}.`:`Dark shapes are missing. Finish every bundle and ${gives}.`;
-    box.querySelector('.ways').innerHTML=NAMES.map(n=>{const l=bundles(n);return `<button data-room="${n}" aria-pressed="${n===room}">${n}${l?`<small>${done(l)===l.length?'Done':done(l)+' of '+l.length}</small>`:''}</button>`;}).join('');
+    box.querySelector('b').textContent=room+(!list?'':list[0]&&list[0].plain?`: ${list.length} bundles`:`: ${done(list)} of ${list.length} done`);
+    box.querySelector('span').textContent=!save||!save.rooms?`Standard bundles. Remixed games differ. ${save?'Load your save again':'Plug in your save under Crafting'} to see yours.`:!list?'There are no bundles for this room in your save.':done(list)===list.length?`Every bundle is done, so ${gives}.`:`Dark shapes are missing. Finish every bundle and ${gives}.`;
+    box.querySelector('.ways').innerHTML=NAMES.map(n=>{const l=bundles(n);return `<button data-room="${n}" aria-pressed="${n===room}">${n}${l?`<small>${l[0]&&l[0].plain?l.length+' bundles':done(l)===l.length?'Done':done(l)+' of '+l.length}</small>`:''}</button>`;}).join('');
   }
   // ---------- the card: what a bundle still needs, and where you have it ----------
   const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),num=v=>v.toLocaleString('en-US');
@@ -65,7 +74,7 @@ API.start=kit=>{
       const name=called(q.id),fine=FINE[q.quality]||'',ask=[q.n>1?num(q.n):'',fine].filter(Boolean).join(' '),key=q.id+'/'+q.quality;
       if(q.id==='-1')return`<span class="want"><span class="ask"><span>${num(q.n)}g</span></span>Pay it at the Vault.</span>`;
       const h=kit.have(q.id,q.quality)||{n:0,spots:[],sure:true},left=Math.max(0,h.n-(used[key]||0)),ok=left>=q.n&&h.sure;used[key]=(used[key]||0)+q.n; // two slots for the same thing need twice as many
-      const at=kit.place(q.id,name),hint=at&&at.what||kit.hints[q.id]||'',rest=!h.sure&&h.n?`Load your save again to check for ${fine} ones.`:ok?`You have ${q.n>1?'enough':'it'}:`:left?`You have ${num(left)} of ${num(q.n)}${left<h.n?' left over':''}:`:used[key]>q.n&&h.n?'You have none to spare.':hint?hint+'.':'You don’t have it yet.';
+      const at=kit.place(q.id,name),hint=kit.hints[q.id]||at&&at.what||'',rest=!h.sure&&h.n?`Load your save again to check for ${fine} ones.`:ok?`You have ${q.n>1?'enough':'it'}:`:left?`You have ${num(left)} of ${num(q.n)}${left<h.n?' left over':''}:`:used[key]>q.n&&h.n?'You have none to spare.':hint?hint+'.':b.plain?'':'You don’t have it yet.';
       const inside=left&&h.sure?`<span class="in">${h.spots.slice(0,3).map(s=>`<button data-chest="${s.chest}"><i style="background:${esc(s.color)}"></i>${esc(s.name)}${s.n>1?' ×'+num(s.n):''}</button>`).join('')}</span>`:'';
       const line=`<span>${esc(name)}</span><em>${ask}${at?' ›':''}</em>`;
       return`<span class="want${ok?' got':''}">${at?`<button class="ask" data-see="${esc(q.id)}">${line}</button>`:`<span class="ask">${line}</span>`}${rest}${inside}</span>`;
@@ -73,7 +82,7 @@ API.start=kit=>{
   }
   function tell(b){
     const b_=b.b,given=b_.items.filter(q=>q.given),slots=given.length+b_.left,done=b_.left<=0,open_=b_.items.length-given.length,list=done?[]:wants(b_);
-    kit.card(done?'#ffd54f':'#ffb59a',esc(b_.name),[],`${done?'':`${open_>b_.left?`<b>Any ${b_.left} of these:</b>`:'<b>Still missing:</b>'}<span class="wants">${list.join('')}</span>`}${given.length?`<b>Given:</b> ${given.map(q=>esc(q.id==='-1'?num(q.n)+'g':called(q.id))).join(', ')}.`:''}`,done?'Bundle done':'Still to give',done?'':`${b_.left} of ${slots}`);
+    kit.card(done?'#ffd54f':'#ffb59a',esc(b_.name),[],`${done||b_.plain&&room==='Vault'?'':`${open_>b_.left?`<b>Any ${b_.left} of these:</b>`:b_.plain?'<b>All of these:</b>':'<b>Still missing:</b>'}<span class="wants">${list.join('')}</span>`}${given.length?`<b>Given:</b> ${given.map(q=>esc(q.id==='-1'?num(q.n)+'g':called(q.id))).join(', ')}.`:''}${b_.plain?`Finish the whole ${esc(room)} and ${ROOMS[room].gives}.`:''}`,done?'Bundle done':b_.plain?room==='Vault'?'To pay':'Slots to fill':'Still to give',done?'':b_.plain?room==='Vault'?esc(b_.name):b_.left:`${b_.left} of ${slots}`);
   }
   document.getElementById('card').addEventListener('click',e=>{
     const b=open&&held&&e.target.closest('[data-see],[data-chest]');if(!b)return;
