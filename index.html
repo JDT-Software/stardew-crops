@@ -91,7 +91,7 @@ button[aria-pressed=true]{background:#ffd54f}
 #card dl:empty{display:none}#card dl:empty+p{padding-top:7px}#card .wants{display:grid;gap:5px;margin:5px 0}#card .want{background:#63391c;padding:4px 6px;display:grid;gap:3px}#card .wants .ask{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:19px;color:#fff4d6;text-align:left}#card .wants em{font-style:normal;color:#ffd54f;text-align:right}
 #card .wants button.ask{min-height:38px;width:100%;padding:0 8px;color:#2a1608;border:2px solid #2a1608}#card .wants button.ask em{color:#7a3c10}#card .wants .got{box-shadow:inset 5px 0 0 #3fae52;padding-left:11px}#card .wants .in{display:flex;flex-wrap:wrap;gap:4px}#card .wants .in button{min-height:36px;font-size:17px;border:2px solid #2a1608;background:#ffe9b8}#card .wants i{display:inline-block;width:12px;height:12px;margin-right:6px;border:2px solid #2a1608;vertical-align:-1px}
 #card:has(.wants){width:320px}#card:has(.wants) .mid{max-height:min(56vh,430px)!important}@media(max-width:620px){#card:has(.wants) .mid{max-height:42vh!important}}
-#card .loves{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0 7px}#card .loves>*{min-height:30px;padding:0 8px;box-sizing:border-box;display:inline-flex;align-items:center;font-size:17px}#card .loves span{background:#63391c;color:#fff4d6}#card .page{display:flex;align-items:center;justify-content:center;min-height:40px;margin-top:7px;background:#ffe9b8;border:2px solid #2a1608;color:#2a1608;font-size:18px;text-decoration:none}#card:has(.loves){width:320px}#card:has(.loves) .mid{max-height:min(60vh,460px,100vh - 318px)!important}
+#card .loves{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0 7px}#card .loves>*{min-height:30px;padding:0 8px;box-sizing:border-box;display:inline-flex;align-items:center;font-size:17px}#card .loves span{background:#63391c;color:#fff4d6}#card .loves button,#card .links button{background:#ffe9b8;border-width:2px}#card .links{display:inline-flex;flex-wrap:wrap;gap:4px;margin:3px 0 4px;vertical-align:middle}#card .links button{min-height:30px;padding:0 8px;font-size:17px}#card .links span{align-self:center}#card .page{display:flex;align-items:center;justify-content:center;min-height:40px;margin-top:7px;background:#ffe9b8;border:2px solid #2a1608;color:#2a1608;font-size:18px;text-decoration:none}#card:has(.loves){width:320px}#card:has(.loves) .mid{max-height:min(60vh,460px,100vh - 318px)!important}
 #dark{position:fixed;inset:0;z-index:4;pointer-events:none;background:#120b0a;opacity:0}
 .tray{left:50%;bottom:14px;transform:translateX(-50%);z-index:2;width:min(860px,calc(100% - 28px));box-sizing:border-box;padding:10px;display:grid;gap:8px;background:#4a2a14;color:#fff4d6;border-color:#ffb627;font-size:19px;line-height:1.1}
 .tray[hidden]{display:none}
@@ -182,7 +182,7 @@ button[aria-pressed=true]{background:#ffd54f}
 <script src="farm-data.js?v=2"></script>
 <script src="crop-data.js?v=1"></script>
 <script src="workshop.js?v=13"></script>
-<script src="today.js?v=4"></script>
+<script src="today.js?v=5"></script>
 <script src="villagers.js?v=2"></script>
 <script src="people.js?v=6"></script>
 <script src="folk.js?v=7"></script>
@@ -193,7 +193,7 @@ button[aria-pressed=true]{background:#ffd54f}
 <script src="hall-data.js?v=2"></script>
 <script src="hall.js?v=5"></script>
 <script src="tavern-data.js?v=3"></script>
-<script src="tavern.js?v=3"></script>
+<script src="tavern.js?v=4"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -1580,17 +1580,20 @@ function speak(){
   const o=tracking&&tracking.folk;if(!o){if(!say.hidden)say.hidden=true;return;}
   if(say.hidden||say.who!==o){ // one name opens its card straight away, so only two or more get buttons
     say.who=o;say.textContent=o.line;say.hidden=false;
-    if(o.knows.length>1){const row=document.createElement('div');for(const n of o.knows){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{picked={flat:true};aboutVillager(Villagers.find(n));for(const q of row.children)q.setAttribute('aria-pressed',q===b);};row.appendChild(b);}say.appendChild(row);}
+    if(o.knows.length>1){const row=document.createElement('div');for(const n of o.knows){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{picked={flat:true};aboutVillager(Villagers.find(n));};row.appendChild(b);}say.appendChild(row);whose();}
   }
   o.at(anchor).project(camera);const half=say.offsetWidth/2+10,x=(anchor.x+1)/2*innerWidth,y=(1-anchor.y)/2*innerHeight,px=Math.min(innerWidth-half-(innerWidth<=620?52:0),Math.max(half,x));
   say.style.left=px+'px';say.style.top=Math.max(say.offsetHeight+(innerWidth<=620?66:12),y)+'px';say.style.setProperty('--tip',Math.max(-half+30,Math.min(half-30,x-px))+'px');
 }
-function meet(o){ // over to a person, who tells you about someone they know
-  if(tracking&&tracking.folk===o)return;
-  const lake=tracking&&tracking.folk?tracking.lake:visiting===3,from=tracking&&tracking.folk?tracking.from:{turn:polar.setFromVector3(arm.copy(camera.position).sub(controls.target)).theta,tilt:polar.phi,far:polar.radius,at:controls.target.clone()};
+let about_=''; // whose card is open
+const whose=()=>{for(const b of say.querySelectorAll('button'))b.setAttribute('aria-pressed',b.textContent===about_);};
+function meet(o,name,home){ // over to a person, who tells you about someone they know. Name one to open that card, and say where closing it should take you
+  if(tracking&&tracking.folk===o){if(name)aboutVillager(Villagers.find(name));return;}
+  about_='';
+  const lake=home?false:tracking&&tracking.folk?tracking.lake:visiting===3,from=home||(tracking&&tracking.folk?tracking.from:{turn:polar.setFromVector3(arm.copy(camera.position).sub(controls.target)).theta,tilt:polar.phi,far:polar.radius,at:controls.target.clone()});
   const back=()=>{tracking=null;if(lake){lakeView();return;}nav('stay');Object.assign(glide.to,from);}; // closing the card puts you back where you were
   track({folk:o,from,lake,back},0,o.turn,o.tilt,o.far,o.spot);
-  if(o.knows.length===1){picked={flat:true};aboutVillager(Villagers.find(o.knows[0]));}else{picked=null;card.style.display='none';}
+  const one=name||o.knows.length===1&&o.knows[0];if(one){picked={flat:true};aboutVillager(Villagers.find(one));}else{picked=null;card.style.display='none';}
 }
 function show(r,i){
   const l=plants[r+'_'+i],tall=H(DATA[r][i][1]),[x,z]=spot(r,i);pop(l);
@@ -1607,10 +1610,11 @@ function show(r,i){
 }
 function about(n){ // bundles, gifts and anything your own save has to say about it
   const m=MORE[n],save=Workshop.save,want=save&&save.need?[...new Set(save.need.filter(q=>q.id===m.id).map(q=>q.bundle))]:[],own=save&&Workshop.made&&Workshop.made.stock[m.id];
-  const gifts=[m.love&&`<b>Loved by:</b> ${m.love}.`,m.rest&&!m.love&&`<b>Loved by:</b> no one${/dislike/.test(m.rest)?'':', but '+m.rest}.`,m.hate&&`<b>Hated by:</b> ${m.hate}.`].filter(Boolean).join('<br>');
+  const gifts=[m.love&&`<b>Loved by:</b> ${people_(m.love)}`,m.rest&&!m.love&&`<b>Loved by:</b> no one${/dislike/.test(m.rest)?'':', but '+m.rest}.`,m.hate&&`<b>Hated by:</b> ${people_(m.hate)}`].filter(Boolean).join('<br>');
   const bundles=(m.bundles||'none').replace(/\*( \([^)]*\))?/g,(_,q)=>q?q.replace(')',', remixed)'):' (remixed)');
   return[`<b>Bundles:</b> ${want.length?want.join(', ')+'. Still needed':bundles}.`,gifts,m.tip,own&&`You have ${own.n.toLocaleString('en-US')}.`].filter(Boolean).join('<br>');
 }
+const people_=names=>names.split(', ').every(n=>Villagers.find(n))?`<span class="links">${names.split(', ').map(n=>`<button data-who="${n}">${n}</button>`).join('')}</span>`:names+'.'; // names you can tap
 function fill(tint,title,rows,note,word,total,loss){
   card.innerHTML=`<header style="background:${tint}"><span>${title}</span><button aria-label="Close">×</button></header>
     <div class="mid" style="max-height:${Math.max(90,innerHeight-foot-(innerWidth<=620?200:88))}px"><dl>${rows.map(([k,x])=>`<div><dt>${k}</dt><dd>${x}</dd></div>`).join('')}</dl>${note?`<p>${note}</p>`:''}</div>
@@ -2161,17 +2165,44 @@ const swim=f=>{if(Fishing.isOpen()){Fishing.go(f);return;}leave();plunge(true,()
 const dig=o=>{if(Mines.isOpen()){Mines.find(o);return;}leave();const from=Math.max(0,(o.kind==='treasure'?o.floor:o.best)/5-2);heading=from;blackout(()=>{for(const w of[Fishing,Hall,Tavern])if(w.isOpen())w.hide();enterMine(from);Mines.find(o);});}; // in two stops above, so you still ride down to it
 const visitHall=(room,name)=>{if(Hall.isOpen()){Hall.find(room,name);return;}leave();blackout(()=>{for(const w of[Fishing,Mines,Tavern])if(w.isOpen())w.hide();enterHall(room);Hall.find(room,name);});}; // a room of the Community Center, and one of its bundles
 const flyTo={ // from the Today board, by name
+  villager(name){const p=Villagers.find(name);if(p)showVillager(p);},
   crop(name){const now=Workshop.save?SEASONS.findIndex(s=>s.toLowerCase()===Workshop.save.season):-1,spots=DATA.flatMap((list,r)=>list.flatMap(([n],i)=>n===name?[[r,i]]:[])),to=spots.find(([r])=>r===now)||spots[0];if(to)land(()=>{show(...to);jump(...to);});}, // this season's field, if it grows in more than one
   fish(name){const f=window.FISH&&Fishing.FISH.find(f=>f.name===name);if(f)swim(f);},
   chest(name){const o=Mines.TREASURE.find(o=>o.name===name);if(o)dig(o);}};
-// a villager's card. They have no spot on the farm yet, so it opens over the middle of it
-function showVillager(p){
-  nav('home');picked={flat:true};aboutVillager(p);
+// where a gift comes from, if it is anywhere here: a field, the water, the mines, an animal or a monster. Gives back the way to it
+const FROM={Wool:'sheep',Cloth:'sheep','Goat Cheese':'goat',Truffle:'pig','Truffle Oil':'pig','Duck Feather':'duck','Ostrich Egg':'ostrich','Void Egg':'voidhen'};
+function findGift(name){
+  const like=t=>t.replace(/[’']/g,'').toLowerCase(),is=n=>like(n)===like(name),crop=Object.keys(MORE).find(is),fish_=window.FISH&&Fishing.FISH.find(f=>is(f.name)),find=Mines.FINDS.find(o=>is(o.name));
+  if(crop)return()=>flyTo.crop(crop);
+  if(fish_)return()=>swim(fish_);
+  if(find)return()=>dig(find);
+  const a=animals.find(({kind})=>kind===FROM[name]);
+  if(a)return()=>land(()=>{hop(a);showAnimal(a);});
+  const foe=Mines.MONSTERS.find(o=>(o.drops||'').split(', ').some(d=>is(d.replace(/ (often|sometimes|rarely|always|\d.*)$/,''))));
+  return foe?()=>dig(foe):null;
 }
+// over to whoever knows a villager, with that villager's card open. If the people didn't load, the card opens over the middle of the farm
+function showVillager(p){
+  if(diving)return;
+  const wait=Promise.race([arrive(),new Promise(ok=>setTimeout(ok,6000))]),here=folk.find(m=>m.userData.folk.knows.includes(p.name)),spot=Tavern.WHERE&&Tavern.WHERE[p.name];
+  const alone=()=>{nav('home');picked={flat:true};aboutVillager(p);};
+  if(spot){
+    const sit=()=>{const o=Tavern.people.find(m=>m.userData.folk.knows.includes(p.name));measure();if(o)meet(o.userData.folk,p.name,{...snug,at:Tavern.at()});else{picked={flat:true};aboutVillager(p);}};
+    if(Tavern.isOpen()){Tavern.look(spot);sit();return;}
+    leave();blackout(()=>{for(const w of[Fishing,Mines,Hall])if(w.isOpen())w.hide();enterTavern();Tavern.look(spot);wait.then(()=>Tavern.ready()).then(()=>{if(Tavern.isOpen()&&!tracking)sit();});});return;
+  }
+  const go=()=>land(()=>{const o=folk.find(m=>m.userData.folk.knows.includes(p.name));if(o)meet(o.userData.folk,p.name,{turn:0,tilt:Math.PI/2-TILT,far:HOME,at:CENTRE.clone()});else alone();});
+  if(here)go();else wait.then(go);
+}
+card.addEventListener('click',e=>{
+  const b=!diving&&e.target.closest('[data-who],[data-gift]');if(!b)return;
+  if(b.dataset.who)showVillager(Villagers.find(b.dataset.who));else findGift(b.dataset.gift)();
+});
 function aboutVillager(p){
+  about_=p.name;whose();const gift=g=>findGift(g)?`<button data-gift="${g}">${g} ›</button>`:`<span>${g}</span>`;
   const all=Villagers.EVERYONE.filter(g=>!p.hates.includes(g));
   fill(p.color,p.name,[['Birthday',p.born.season+' '+p.born.day],['Lives',p.home],['Can marry',p.marry?'Yes':'No']],
-    `<b>Loves:</b><span class="loves">${p.loves.map(g=>`<span>${g}</span>`).join('')}</span><b>Also loves:</b> ${all.join(', ')}.${p.hates.length?`<br><b>Hates:</b> ${p.hates.join(', ')}, which most people love.`:''}<br><b>Usually:</b> ${p.where}<a class="page" href="https://stardewvalleywiki.com/${encodeURIComponent(p.name)}" target="_blank" rel="noopener">See ${p.name} on the wiki</a>`);
+    `<b>Loves:</b><span class="loves">${p.loves.map(gift).join('')}</span><b>Also loves:</b> ${all.join(', ')}.${p.hates.length?`<br><b>Hates:</b> ${p.hates.join(', ')}, which most people love.`:''}<br><b>Usually:</b> ${p.where}<a class="page" href="https://stardewvalleywiki.com/${encodeURIComponent(p.name)}" target="_blank" rel="noopener">See ${p.name} on the wiki</a>`);
 }
 Workshop.onvisit=(kind,name)=>{if(!diving)flyTo[kind](name);};
 // ---------- search: type a name, and the camera goes there ----------
@@ -2189,7 +2220,7 @@ Workshop.onvisit=(kind,name)=>{if(!diving)flyTo[kind](name);};
     for(const o of Mines.MONSTERS)add(o.name,'Monster','#ffb59a',(o.drops||'').split(', ').map(w=>w.replace(/ (often|sometimes|rarely|always|\d.*)$/,'')).map(w=>[w,'Drops '+w.toLowerCase()]),()=>dig(o));
     for(const o of Mines.TREASURE)add(o.name,'Mine chest, floor '+o.floor,'#ffd54f',[],()=>dig(o));
     add('Today','Notice board','#e6b878',['Notice board','Calendar','Festivals','Birthdays'].map(w=>[w,'On the notice board']),()=>land(()=>Workshop.open({today:true})));
-    for(const p of Villagers.PEOPLE)add(p.name,'Villager',p.color,[],()=>land(()=>showVillager(p)));
+    for(const p of Villagers.PEOPLE)add(p.name,'Villager',p.color,[],()=>showVillager(p));
     add('Community Center','Bundles','#c5e59a',[['Junimo','Community Center'],['Bundles','Community Center']],()=>land(hallView));
     for(const [room,l] of Hall.list()){add(room,'Community Center','#c5e59a',[],()=>visitHall(room));for(const b of l)add(b.name+' bundle',room+(b.plain?'':b.left>0?', '+b.left+' left':', done'),'#c5e59a',b.items.map(w=>[w,'Takes '+w.toLowerCase()]),()=>visitHall(room,b.name));}
     const save=Workshop.save,made=Workshop.made; // your own chests and recipes, once a save is plugged in

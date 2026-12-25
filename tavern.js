@@ -8,7 +8,7 @@ API.start=kit=>{
   const lamps=[[-4.4,-0.6],[0.8,-0.5],[4.6,0.5]].map(([x,z])=>{const l=new THREE.PointLight('#ffcf98',9,11,1.2);l.position.set(x,3.1,z);return l;}),sun=new THREE.DirectionalLight('#fff0dc',1.3);
   sun.position.set(-3,6,9);const blaze=new THREE.PointLight('#ff8a3a',12,7,1.3);blaze.position.set(-4.75,0.9,-2.3);root.add(blaze,new THREE.HemisphereLight('#fff1e0','#5a4436',1.45),sun,...lamps);
   const colours=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true}),shine=new THREE.MeshBasicMaterial({vertexColors:true});
-  const people=[],busy=[],box=document.getElementById('inn');let open=false,time=0,built=false,called=false,puss=null;const tongues=[];
+  const people=[],busy=[],box=document.getElementById('inn');let open=false,time=0,built=false,puss=null;const tongues=[];
   // ---------- the furniture: name, x, y, z, size, turn ----------
   const FIRE=-4.75,READER=[-6.05,0,-0.75,1,0.75],GUEST=[-3.4,0,-0.75,1,-0.7],TABLE=[4.55,0,1.5,1,0.1],CUE=new THREE.Vector3(3.5,0.835,1.5);
   const BAR=1.075,things=[['barrellarge',4.75,0,-3.45,0.95,0.3],['kegdecorated',5.75,0,-2.2,0.8,-0.35],
@@ -87,14 +87,17 @@ API.start=kit=>{
     live(p,t=>{look(t*0.75%1.06,'Y',Math.sin(t*0.5)*0.3-0.1);arm();p.g.updateMatrixWorld(true);stick.hold(0,0.02);}); // from the ball to the shot and back
   }
   const LATE=[0,1.3,2.6,4.2,0.5,3.7]; // everyone starts at a moment of their own
-  const come=()=>{if(called)return;called=true;kit.people().then(()=>{if(window.PEOPLE&&window.Folk&&window.TAVERNS){barkeeper();regular();reader();guest();shooter();waiting();busy.forEach(({f},n)=>f(LATE[n]));}}).catch(()=>{});};
+  let coming=null;
+  const come=()=>coming||(coming=kit.people().then(()=>{if(window.PEOPLE&&window.Folk&&window.TAVERNS){barkeeper();regular();reader();guest();shooter();waiting();busy.forEach(({f},n)=>f(LATE[n]));}}).catch(()=>{}));
   // where you can look: the middle of it, and how much room it needs to each side and up. A phone is too narrow for the whole room
   const SPOTS={room:['Whole room',0,2.15,-1.5,6.9,2.75],bar:['The bar',0.35,2.15,-1.5,2.7,2.6],fire:['The fire',-4.7,1.85,-1,2.5,2.4],pool:['The pool table',4.25,1.7,0.6,2.6,2.3]},narrow=()=>innerWidth<=620;
   let spot='room';const here=()=>SPOTS[spot==='room'&&narrow()?'bar':spot],ways=box.querySelector('.ways');
   const mark=()=>{for(const b of ways.children)b.setAttribute('aria-pressed',SPOTS[b.dataset.spot]===here());};
   ways.innerHTML=Object.entries(SPOTS).map(([k,[name]])=>`<button data-spot="${k}">${name}</button>`).join('');
   ways.addEventListener('click',e=>{const b=e.target.closest('button');if(b){spot=b.dataset.spot;mark();kit.stepBack();}}); // stepBack takes the camera there
-  Object.assign(API,{root,people,at:()=>V(...here().slice(1,4)),
+  // whose knower sits where, so you can be taken there before anyone has loaded
+  const WHERE={Gus:'bar',Emily:'bar',Pam:'bar',Shane:'fire',Abigail:'fire',Sam:'pool',Sebastian:'pool'};
+  Object.assign(API,{root,people,WHERE,ready:()=>come(),look(to){spot=narrow()?to:'room';mark();},at:()=>V(...here().slice(1,4)),
     far:(tall,wide,cover)=>2.6+Math.max(here()[5]/tall/(1-cover),here()[4]/wide),
     show(){open=true;spot='room';mark();if(!built)build();come();box.hidden=false;},hide(){open=false;box.classList.remove('hooked');box.hidden=true;},isOpen:()=>open,
     step(t,dt){

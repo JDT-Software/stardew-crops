@@ -53,7 +53,7 @@ function list(save){ // what to show, in order: [{group, name, tag, now, note, g
   }
   for(const [when,b] of[['Today',birthday(today)],['Tomorrow',birthday(next)]])if(b){
     const loved=[...new Set(API.crops.filter(c=>c.love.split(', ').includes(b.name)).map(c=>c.name))];
-    out.push({group:'Birthdays',name:b.name,tag:when,now:when==='Today',note:loved.length?'Loves':'',crops:loved});
+    out.push({group:'Birthdays',name:b.name,go:'villager',tag:when,now:when==='Today',note:loved.length?'Loves':'',crops:loved});
   }
   return[...out,...planting(today),...fish(save,today,now),...chest(save)];
 }
