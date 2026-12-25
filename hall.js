@@ -93,7 +93,9 @@ API.start=kit=>{
   function pick(b){held=b;kit.pop(b.sign);const [X,Y]=corner(room);kit.closeUp(b.sign,new THREE.Vector3(X+b.x,Y+b.y+1.15,BAY.far),4.4,release);box.classList.add('hooked');tell(b);}
   const at=()=>{const [X,Y]=corner(room);return new THREE.Vector3(X,Y+2.5,-1.4);};
   Object.assign(API,{root,go,made,at,room:()=>room,bays:()=>made[room].bays,
-    show(){open=true;build(room);panel();box.hidden=false;lamps.forEach((l,k)=>l.position.set(at().x+(k*2-1)*4.2,at().y+0.9,-0.4));},hide(){open=false;held=null;box.classList.remove('hooked');box.hidden=true;},
+    list:()=>NAMES.map(n=>[n,(bundles(n)||[]).map(b=>({name:b.name,left:b.left,plain:b.plain,items:b.items.filter(q=>q.id!=='-1').map(q=>called(q.id))}))]), // for search
+    find(name,bundle){if(room!==name||held)go(name);const b=made[room].bays.find(b=>b.b.name===bundle);if(b)pick(b);},
+    show(to){open=true;if(ROOMS[to])room=to;build(room);panel();box.hidden=false;lamps.forEach((l,k)=>l.position.set(at().x+(k*2-1)*4.2,at().y+0.9,-0.4));},hide(){open=false;held=null;box.classList.remove('hooked');box.hidden=true;},
     refresh(){const was=held;for(const n in made)build(n);panel();if(was){const b=made[room].bays.find(b=>b.b.name===was.b.name);if(b)pick(b);else release();}},isOpen:()=>open,
     step(t,dt){
       if(!open)return;const next=NAMES.find(n=>!made[n]);if(next)build(next); // the other rooms, one a frame
