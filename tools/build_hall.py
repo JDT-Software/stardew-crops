@@ -206,4 +206,14 @@ G.update({'bulletin':bulletin(),'bulletinglow':glow(),'cork':bay('c9995c','a85a3
    'hay':[slab(.8,.5,.5,(0,0,.25),'e2b84f',5,by=.05)]+[slab(.08,.53,.53,(x,0,.25),'a8783a',6,by=.01) for x in(-.2,.2)],
    'wine':[lathe('5a1f3a',[(0,0),(.17,0),(.18,.4),(.07,.56),(.07,.78),(0,.78)],segs=8),lathe('c98a4a',[(0,0),(.08,0),(.08,.1),(0,.1)],(0,0,.74),7),slab(.2,.03,.18,(0,-.17,.22),'fff4d6',3,by=0)],
    'rabbitfoot':[(P('icosphere(.17,subdiv=1) | scale(.9,.8,2)',(0,0,.32),[(0,12,0)]),mottled('d8b48a')),ball('f4e4cc',.15,(-.07,-.05,.12),'1.2,1,.7'),lathe('f2c14e',[(0,0),(.12,0),(.12,.1),(0,.1)],(.08,0,.62),7)]})
+# Vault
+def vault():
+    p=shell('a8a8b4','74747e','54545e',True,'6a6a78')
+    for s in(-1,1):p+=[slab(.1,1.6,.14,(s*4.7,-.3,1.7+k*.7),'c9a24a',20+k,by=.01) for k in range(3)]
+    for x,y,k,q in((-4.2,.1,.95,1),(-4.25,-.68,.65,2),(4.22,.1,.9,3),(4.2,-.66,.62,4)):p+=sack(x,y,k,q,'f2c14e')
+    for x in(-3.6,-2.2,0,2.2,3.6):
+        for z in(.5,2.62,5.2):p.append((P('icosphere(.09,subdiv=0)',(x,BACK-.1,z)),'c9a24a'))
+    return p+rug('6a2438','d8a83a')+lamps()
+G.update({'vault':vault(),'vaultglow':glow(),'safe':bay('3a3a46','8a8a98','74747e',False)+[(P('box(.12,.74,1.5)',(1.36,-.62,.86),[(0,0,-20)]),'8a8a98'),(P('torus(.16,.04,segs=8,rings=4) | rot(0,90,0)',(1.26,-.7,.9),[(0,0,-20)]),'c9a24a')],
+   'gold1':coins(0),'gold2':coins(1),'gold3':coins(2),'gold4':coins(3)})
 if __name__=='__main__':pack(G,'hall-data.js','HALLS','rooms and goods')

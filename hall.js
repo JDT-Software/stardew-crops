@@ -9,6 +9,7 @@ const ROOMS={
   'Bulletin Board':{model:'bulletin',shelf:'cork',at:[1,1],holds:5,gives:'you gain two hearts with villagers you can’t date',goods:{259:'fern',430:'truffle',228:'maki',194:'friedegg',397:'urchin',444:'feather',62:'aquamarine',392:'nautilus',536:'frozengeode',178:'hay',348:'wine',446:'rabbitfoot'}},
   'Fish Tank':{model:'fishtank',shelf:'tank',at:[-1,0],holds:6,gives:'the glittering boulder by the mines is gone',goods:{715:'lobster',716:'crayfish',717:'crab',718:'cockle',719:'mussel',720:'shrimp',721:'snail',722:'periwinkle',723:'oyster',372:'clam'}},
   'Boiler Room':{model:'boiler',shelf:'rack',at:[0,0],holds:3,gives:'the minecarts run again',goods:{334:'copper',335:'iron',336:'gold',80:'quartz',86:'earth',84:'tear',82:'firequartz',766:'slime',767:'batwing',768:'solar',769:'void'}},
+  Vault:{model:'vault',shelf:'safe',at:[1,0],holds:4,gives:'the bus to the desert is repaired',goods:{}},
 };
 const GOODS=Object.assign({},...Object.values(ROOMS).map(r=>r.goods)),NAMES=Object.keys(ROOMS);
 const API=window.Hall={ROOMS,isOpen:()=>false};
