@@ -169,6 +169,7 @@ Then open <http://localhost:8000>. Three.js loads from a CDN, so you need to be 
 | `villagers.js` | The villagers: what each one loves and where to find them |
 | `people.js` | The people: puts heads, bodies, colours and animations together |
 | `people-data.js` | The people's models and animations, packed as text and loaded after the farm. Generated, so don't edit it by hand |
+| `gear-data.js` | What the people wear and hold, packed the same way |
 | `crop-data.js` | The crop models, packed as text. Generated, so don't edit it by hand |
 | `farm-data.js` | The soil beds and columns, packed as text. Generated, so don't edit it by hand |
 | `fishing.js` | The underwater world: every fish's facts, the scene and its panel |
@@ -183,6 +184,7 @@ Then open <http://localhost:8000>. Three.js loads from a CDN, so you need to be 
 | `tools/build_model.py` | Sculpts the soil beds and columns and writes `farm-data.js` |
 | `tools/build_fish.py` | Sculpts the fish with Sculta and writes `fish-data.js` |
 | `tools/build_scenery.py` | Sculpts the fences, gates, lampposts, path bricks, flowers, notice board and Community Center with Sculta and writes `scenery-data.js` |
+| `tools/build_gear.py` | Sculpts the people's goggles and tools with Sculta and writes `gear-data.js` |
 | `tools/build_people.py` | Packs [KayKit Adventurers](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0) (CC0) into `people-data.js`. The script says which files to download |
 | `tools/build_hall.py` | Sculpts the inside of the Community Center with Sculta and writes `hall-data.js` |
 | `tools/pack.py` | Shared by the scripts above: runs Sculta and packs the result |
