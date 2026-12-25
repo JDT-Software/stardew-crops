@@ -36,6 +36,7 @@ button[aria-pressed=true]{background:#ffd54f}
 #card{left:50%;top:50%;transform:translate(-50%,-100%);display:none;width:280px;max-width:calc(100% - 24px);padding:0;background:#4a2a14;color:#fff4d6;border-color:#ffb627;box-shadow:0 0 0 3px #3b2212,0 10px 24px rgba(0,0,0,.45);font-size:17px;line-height:1.05}
 #say{position:fixed;width:max-content;z-index:3;transform:translate(-50%,-100%);max-width:min(420px,calc(100vw - 76px));box-sizing:border-box;padding:6px 12px;background:#fff4d6;color:#2a1608;border:3px solid #3b2212;font-size:19px;line-height:1.1;text-align:center;pointer-events:none}#say[hidden]{display:none}#say div{display:flex;gap:6px;justify-content:center;margin-top:5px}#say button{pointer-events:auto;min-height:40px;padding:0 14px;font-size:19px;background:#ffd54f}#say button[aria-pressed=true]{background:#ffb627}
 #say:after{content:'';position:absolute;left:calc(50% + var(--tip,0px));bottom:-11px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#3b2212}
+@media(max-width:620px){#card.told:has(.loves) .mid{max-height:42vh!important}}
 #card{transform-origin:0 0}
 .drop{position:fixed;z-index:3;width:18px;height:18px;margin:-9px;border-radius:50%;background:#ffd21f;border:2px solid #a86b00;box-shadow:inset 0 0 0 3px #ffe97a;pointer-events:none}
 #card.below{transform:translate(-50%,0)}
@@ -182,8 +183,8 @@ button[aria-pressed=true]{background:#ffd54f}
 <script src="workshop.js?v=13"></script>
 <script src="today.js?v=4"></script>
 <script src="villagers.js?v=2"></script>
-<script src="people.js?v=3"></script>
-<script src="folk.js?v=1"></script>
+<script src="people.js?v=4"></script>
+<script src="folk.js?v=2"></script>
 <script src="scenery-data.js?v=4"></script>
 <script src="fish-data.js?v=2"></script>
 <script src="fishing.js?v=4"></script>
@@ -1605,7 +1606,7 @@ function fill(tint,title,rows,note,word,total,loss){
   card.innerHTML=`<header style="background:${tint}"><span>${title}</span><button aria-label="Close">×</button></header>
     <div class="mid" style="max-height:${Math.max(90,innerHeight-foot-(innerWidth<=620?200:88))}px"><dl>${rows.map(([k,x])=>`<div><dt>${k}</dt><dd>${x}</dd></div>`).join('')}</dl>${note?`<p>${note}</p>`:''}</div>
     ${word?`<div class="total${loss?' loss':''}"><span>${word}</span><span>${total}</span></div>`:''}`;
-  card.querySelector('button').onclick=dismiss;
+  card.querySelector('button').onclick=dismiss;card.classList.toggle('told',!!(tracking&&tracking.folk)); // leaves room for whoever is talking
   card.style.display='block';cardW=card.offsetWidth;cardH=card.offsetHeight;follow();popIn();
 }
 function dismiss(){ // put the card away and, if the camera had gone in close, step back out
@@ -1741,7 +1742,7 @@ const ready=gltf=>{
     const move=!still.matches;
     const k=move?Math.min(1,Math.max(0,(t-start)/1200)):1,e=1-Math.pow(1-k,3);
     if(!grown){for(const b of bars){const s=Math.max(0.001,e);b.g.scale.y=s;b.g.position.y=0.3*(1-s);}renderer.shadowMap.needsUpdate=true;if(k===1)grown=true;}
-    if(!called&&grown&&!tuning&&t-start>3000){called=true;People.load().then(()=>{hire();Folk.arrive({THREE,scene,standAt,wear,landY,LAKE,G});}).catch(()=>{});} // the people come last, so the farm is never slower to appear. Without them it still works
+    if(!called&&grown&&!tuning&&t-start>3000){called=true;People.load().then(()=>{hire();Folk.arrive({THREE,scene,standAt,wear,landY,LAKE,G,shade:()=>{renderer.shadowMap.needsUpdate=true;}});}).catch(()=>{});} // the people come last, so the farm is never slower to appear. Without them it still works
     beamPaint.forEach((m,r)=>m.opacity=(0.35+0.65*bright[r])*(move?0.9+0.1*Math.sin(t/900+r*2):1)); // a slow, gentle pulse
     for(const c of crops){const h=H(DATA[c.r][c.i][1]);let up=0,turn=0;
       if(c.start){

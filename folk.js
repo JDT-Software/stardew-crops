@@ -43,8 +43,39 @@ function collector(){ // picks shells off the far bank and puts them in a pail
   };
   step(5);near(p.g.position,70,step);
 }
+const smooth=x=>x*x*(3-2*x);
+// a small turn of one bone on top of its animation. The mixer leaves a bone alone when its pose hasn't changed, so the last turn is undone first or they would pile up
+function extra(p,bone){const own=bone.quaternion.clone();return(f,axis,turn)=>{bone.quaternion.copy(own);p.mixer.setTime(f);own.copy(bone.quaternion);bone['rotate'+axis](turn);};}
+function miner(){ // by the campfire at the mine, holding up a lantern
+  const {THREE,scene,G}=k,p=People.make({body:'Rogue',head:'Knight',skin:'#d8a077',hair:'#4a2a1a',top:'#5b6f8f',collar:'#c9553f',belt:'#4a3226',straps:'#4a3226',pants:'#5a4632',boots:'#33302e',gloves:'#8a5a36'}),B=p.bones,size=1.35;
+  const x=-12.5,z=-35.7,y=k.landY(x,z),turn=0.35,arm=['upperarmr','lowerarmr','wristr','handr'];
+  p.play('2H_Ranged_Aiming');p.mixer.setTime(0.8);const hold=arm.map(n=>B[n].quaternion.clone());p.play('Idle');
+  k.standAt({name:'The miner',line:'Linus camps just west of the Mines. The Dwarf is inside, behind a rock.',knows:['Linus','Dwarf'],turn:0.62,tilt:0.16,far:6.6,spot:V(x+0.2,y+1.7,z),hat:0.1},p,size,[x,y,z]);
+  p.g.rotation.y=turn;scene.add(p.g);k.wear(B.head,'helmet');
+  const lamp=new THREE.Group(),q=new THREE.Quaternion(),e=new THREE.Euler();B.handslotr.add(lamp);k.wear(lamp,'lantern');k.wear(lamp,'glow').material=new THREE.MeshBasicMaterial({vertexColors:true});
+  const step=t=>{p.mixer.setTime(t*0.8);arm.forEach((n,i)=>B[n].quaternion.copy(hold[i]));B.upperarmr.rotateX(Math.sin(t*0.9)*0.05);p.g.updateMatrixWorld(true);
+    B.handslotr.getWorldQuaternion(q).invert();lamp.quaternion.copy(q).multiply(new THREE.Quaternion().setFromEuler(e.set(Math.sin(t*1.8)*0.09,turn,Math.sin(t*1.3+1)*0.07)));};
+  step(0);near(p.g.position,70,step);
+}
+function carpenter(){ // saws through a plank, takes a breather, and starts again
+  const {scene}=k,p=People.make({body:'Mage',head:'Barbarian',skin:'#e0a884',hair:'#8f7a68',top:'#4f7a4a',trim:'#e9dfc4',belt:'#8a5a36',book:'#8a5a36',pants:'#46587a',boots:'#5a3a26',tie:'#e9dfc4'}),B=p.bones,size=1.35;
+  const x=-21.8,z=-35.2,y=k.landY(x,z),turn=0.75;
+  k.standAt({name:'The carpenter',line:'Robin runs the carpenter’s shop. Demetrius and Maru have a lab there.',knows:['Robin','Demetrius','Maru'],turn:0.42,tilt:0.22,far:7,spot:V(x+0.5,y+1.5,z+0.5),hat:0.1},p,size,[x,y,z]);
+  p.g.rotation.y=turn;scene.add(p.g);k.wear(B.head,'cap');k.wear(B.handslotr,'saw');k.wear(p.g,'trestle').castShadow=true;p.play('1H_Melee_Attack_Stab');const pose=extra(p,B.head);
+  const step=t=>{const c=t%7,go=c<5.2?smooth(Math.min(1,c*2,(5.2-c)*2)):0;pose((13.5+go*1.7*Math.sin(c*6.2))/30,'Y',(1-go)*Math.sin((c-5.2)*1.7)*0.35);}; // these frames move the hand level, to and fro
+  step(0);near(p.g.position,70,step);
+}
+function farmhand(){ // forks hay off a stack
+  const {scene}=k,p=People.make({body:'Rogue',head:'Rogue',skin:'#e3b08a',hair:'#2f2622',top:'#c9503f',collar:'#f1dfb8',belt:'#6b4024',straps:'#4a6a94',pants:'#4a6a94',boots:'#7a4a2b',gloves:'#d9b27c'}),B=p.bones,size=1.35;
+  const x=-31.5,z=10,y=k.landY(x,z),turn=0.1;
+  k.standAt({name:'The farmhand',line:'Marnie runs the ranch, and Jas lives there too. Vincent lives in town.',knows:['Marnie','Jas','Vincent'],turn:0.95,tilt:0.2,far:7.2,spot:V(x,y+1.6,z+0.7),hat:0.1},p,size,[x,y,z]);
+  p.g.rotation.y=turn;scene.add(p.g);k.wear(B.head,'straw');k.wear(B.handslotr,'fork');const load=k.wear(B.handslotr,'forkful'),pile=k.wear(p.g,'stack');pile.castShadow=true;pile.position.set(-0.25,0,2.15);
+  p.play('2H_Melee_Attack_Stab');const LONG=1.6,pose=extra(p,B.spine);
+  const step=t=>{const c=t%5,f=Math.min(LONG-0.001,c*0.8);pose(f,'X',f>=LONG-0.01?Math.sin((c-2)*2)*0.03:0);const on=f>0.6?Math.max(0,Math.min(1,(4.9-c)*4)):0;load.visible=on>0;load.scale.setScalar(Math.max(0.01,on));}; // in, and out again with a forkful
+  step(3);near(p.g.position,70,step);
+}
 window.Folk={
-  arrive(kit){k=kit;fisher();collector();},
+  arrive(kit){k=kit;fisher();collector();miner();carpenter();farmhand();kit.shade();},
   step(t,camera,still){if(!still)for(const b of busy)if(camera.position.distanceTo(b.at)<b.far)b.step(t/1000);}
 };
 })();
