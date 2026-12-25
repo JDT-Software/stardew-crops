@@ -90,7 +90,7 @@ A small one, and a good way to try out the steps above. Everything else on the m
   *Check:* it doesn't block the shed, the chests or the path.
 - [x] **6. Make the lines tappable.** A crop, fish or chest should fly you there. The search code already does this (`land`, `swim` and `dig`), so move those out and share them. Add "Today" to search.
   *Check:* tap one of each kind.
-- [ ] **7. Live updates.** When the helper sends a new save, the board updates by itself. Update the README.
+- [x] **7. Live updates.** When the helper sends a new save, the board updates by itself. Update the README.
 
 **Festivals**
 
