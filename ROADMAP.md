@@ -186,7 +186,7 @@ Sources: [Calendar](https://stardewvalleywiki.com/Calendar), [Festivals](https:/
   *Check:* the file is about 1 MB (store positions and normals as small whole numbers), and a picture of all five standing side by side.
 - [x] **4. The smith.** The first person, in the crafting shed. Use the `1H_Melee_Attack_Chop` animation, with the hammer in the hand instead of the one that moves by itself now. Stop the swing when it meets the hot bar, and set off the sparks at that moment. Tapping the smith opens Clint's card, and the rest of the shed still opens Crafting.
   *Check:* this sets the style for everyone, so get it approved. The hammer never goes through the anvil.
-- [ ] **5. The lake.** The fisher on the jetty with a rod and float (sitting legs from `Sit_Chair_Idle`, arms from `2H_Ranged_Aiming`), and the shell collector on the bank. This is where the speech bubble with more than one name comes in.
+- [x] **5. The lake.** The fisher on the jetty with a rod and float (sitting legs from `Sit_Chair_Idle`, arms from `2H_Ranged_Aiming`), and the shell collector on the bank. This is where the speech bubble with more than one name comes in.
   *Check:* tapping them never starts the dive, and the jumping fish still works.
 - [ ] **6. Everyone else outside.** Three commits: the mountain and the barns, the Community Center and the crop beds, then the edge of the trees.
   *Check:* nobody stands on a path, in a pen or inside a beam, and they can all be tapped at phone size.
