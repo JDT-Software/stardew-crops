@@ -184,7 +184,7 @@ Sources: [Calendar](https://stardewvalleywiki.com/Calendar), [Festivals](https:/
   *Check:* pick three from each batch and compare them with the wiki.
 - [x] **3. Pack the people.** A script in `tools/` that takes the five characters and only the animations we use, and writes `people-data.js`. Leave out the weapons, capes and the other animations. Load it after the farm is on screen, so the first view isn't slower.
   *Check:* the file is about 1 MB (store positions and normals as small whole numbers), and a picture of all five standing side by side.
-- [ ] **4. The smith.** The first person, in the crafting shed. Use the `1H_Melee_Attack_Chop` animation, with the hammer in the hand instead of the one that moves by itself now. Stop the swing when it meets the hot bar, and set off the sparks at that moment. Tapping the smith opens Clint's card, and the rest of the shed still opens Crafting.
+- [x] **4. The smith.** The first person, in the crafting shed. Use the `1H_Melee_Attack_Chop` animation, with the hammer in the hand instead of the one that moves by itself now. Stop the swing when it meets the hot bar, and set off the sparks at that moment. Tapping the smith opens Clint's card, and the rest of the shed still opens Crafting.
   *Check:* this sets the style for everyone, so get it approved. The hammer never goes through the anvil.
 - [ ] **5. The lake.** The fisher on the jetty with a rod and float (sitting legs from `Sit_Chair_Idle`, arms from `2H_Ranged_Aiming`), and the shell collector on the bank. This is where the speech bubble with more than one name comes in.
   *Check:* tapping them never starts the dive, and the jumping fish still works.
