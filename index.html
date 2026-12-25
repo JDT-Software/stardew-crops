@@ -85,6 +85,9 @@ button[aria-pressed=true]{background:#ffd54f}
 .tray .fish i{display:inline-block;width:13px;height:13px;margin-right:7px;border:2px solid #2a1608;vertical-align:-1px}.tray .next{background:#ffd54f}#pit .mid>button{width:48px;padding:0}#pit .hour{grid-template-columns:88px 1fr}
 #card .dip{margin:6px 0 2px;min-height:40px;padding:2px 16px;font-size:20px;background:#ffd54f;border:2px solid #2a1608}
 #rooms .room{display:grid;gap:2px;text-align:center;font-size:20px}#rooms b{font-weight:400;font-size:27px;color:#ffd54f}#rooms .ways{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}#rooms .ways button{padding:3px 4px;line-height:.95;background:#ffe9b8}#rooms .ways [aria-pressed=true]{background:#ffd54f}@media(max-width:620px){#rooms .ways{grid-template-columns:repeat(3,1fr)}#rooms .room{font-size:18px;min-height:4.4em;align-content:center}}
+#card dl:empty{display:none}#card dl:empty+p{padding-top:7px}#card .wants{display:grid;gap:5px;margin:5px 0}#card .want{background:#63391c;padding:4px 6px;display:grid;gap:3px}#card .wants .ask{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:19px;color:#fff4d6;text-align:left}#card .wants em{font-style:normal;color:#ffd54f;text-align:right}
+#card .wants button.ask{min-height:38px;width:100%;padding:0 8px;color:#2a1608;border:2px solid #2a1608}#card .wants button.ask em{color:#7a3c10}#card .wants .got{box-shadow:inset 5px 0 0 #3fae52;padding-left:11px}#card .wants .in{display:flex;flex-wrap:wrap;gap:4px}#card .wants .in button{min-height:36px;font-size:17px;border:2px solid #2a1608;background:#ffe9b8}#card .wants i{display:inline-block;width:12px;height:12px;margin-right:6px;border:2px solid #2a1608;vertical-align:-1px}
+#card:has(.wants){width:320px}#card:has(.wants) .mid{max-height:min(56vh,430px)!important}@media(max-width:620px){#card:has(.wants) .mid{max-height:42vh!important}}
 #dark{position:fixed;inset:0;z-index:4;pointer-events:none;background:#120b0a;opacity:0}
 .tray{left:50%;bottom:14px;transform:translateX(-50%);z-index:2;width:min(860px,calc(100% - 28px));box-sizing:border-box;padding:10px;display:grid;gap:8px;background:#4a2a14;color:#fff4d6;border-color:#ffb627;font-size:19px;line-height:1.1}
 .tray[hidden]{display:none}
@@ -172,14 +175,14 @@ button[aria-pressed=true]{background:#ffd54f}
 </script>
 <script src="farm-data.js?v=2"></script>
 <script src="crop-data.js?v=1"></script>
-<script src="workshop.js?v=11"></script>
+<script src="workshop.js?v=12"></script>
 <script src="today.js?v=4"></script>
 <script src="scenery-data.js?v=4"></script>
 <script src="fish-data.js?v=2"></script>
 <script src="fishing.js?v=4"></script>
 <script src="mines.js?v=4"></script>
 <script src="hall-data.js?v=2"></script>
-<script src="hall.js?v=2"></script>
+<script src="hall.js?v=3"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -1902,7 +1905,18 @@ const KIT={THREE,camera,money,still,phone,solidSign,pop,rough,clump,chestShape,b
   card(...a){picked={};const h=tray().offsetHeight;foot=h?h+26:18;fill(...a);}};
 Fishing.start(KIT);
 {const models=Object.fromEntries(Object.entries(MORE).map(([n,m])=>[m.id,n.replace(' ','')]));
-Hall.start({...KIT,piece,merge:mergeGeometries,crop:id=>models[id],unsign(l){l.parent.remove(l);signs.splice(signs.indexOf(l),1);l.geometry.dispose();}});}
+// where the wiki shows an item: {what, go}. An animal gives it, a monster drops it, or it has a place of its own
+const GIVES={174:'hen',176:'hen',180:'hen',182:'hen',442:'duck',444:'duck',184:'cow',186:'cow',424:'cow',436:'goat',438:'goat',426:'goat',440:'sheep',428:'sheep',430:'pig',432:'pig',446:'rabbit'},crops_=Object.fromEntries(Object.entries(MORE).map(([n,m])=>[m.id,n]));
+const MADE={424:'Cheese Press, from cow’s milk',426:'Cheese Press, from goat’s milk',428:'Loom, from wool',432:'Oil Maker, from truffles'};
+const place_=(id,name)=>{
+  const crop=crops_[id],fish_=window.FISH&&Fishing.FISH.find(f=>f.id===id),find=Mines.FINDS.find(o=>o.id===id),kind=GIVES[id],foe=!['390','334','335','336'].includes(id)&&Mines.MONSTERS.find(o=>(o.drops||'').split(', ').some(d=>d.replace(/ [\d.]+%.*$/,'')===name));
+  if(crop)return{what:'Grows in the fields',go:()=>flyTo.crop(crop)};
+  if(fish_)return{what:'Fish: '+(fish_.where||Fishing.WATERS.filter(([k])=>fish_.waters[k]).map(w=>w[1]).join(', ')),go:()=>swim(fish_)};
+  if(find)return{what:'In the mines',go:()=>dig(find)};
+  if(kind){const a=animals.find(a=>a.kind===kind);if(a)return{what:MADE[id]||'From a '+BEASTS[kind].name.toLowerCase(),go:()=>land(()=>{hop(a);showAnimal(a);})};}
+  return foe?{what:'Dropped by '+foe.name,go:()=>dig(foe)}:null;
+};
+Hall.start({...KIT,piece,merge:mergeGeometries,place:place_,have:(id,q)=>Workshop.have(id,q),names:Workshop.ITEM,hints:Workshop.HINT,chest:n=>land(()=>Workshop.open({chest:n})),cropName:id=>crops_[id],crop:id=>models[id],unsign(l){l.parent.remove(l);signs.splice(signs.indexOf(l),1);l.geometry.dispose();}});}
 Mines.start({...KIT,weld,nub,curl,cone,tube,block,chunk,beam,turned,post,rail,crate,barrel,lantern,L,plume,eye,both,coat,speckle,vary,tone,outline,HONEY,PALE,DARK,shine,hen:henInHat,span:()=>halfView(),moved(){}});
 {const m=clump(Mines.cart()),h=henInHat();m.rotation.y=Math.PI/2;h.scale.setScalar(0.66);h.position.set(0,0.86,0);m.castShadow=true;trolley.g.add(m,h);trolley.hen=h;const base=new THREE.Group();base.position.set(PIT.x,G+0.15,PIT.z);base.rotation.y=PIT.turn;base.add(trolley.g);scene.add(base);trolley.g.position.z=-1.6;trolley.g.visible=false;}
 Fishing.fromSave();
@@ -1931,7 +1945,7 @@ function frame(){
 let slideX=0,slideY=-0.1;
 function lens(){camera.setViewOffset(innerWidth,innerHeight,slideX,slideY*innerHeight,innerWidth,innerHeight);}
 function slide(dt){
-  const phone=innerWidth<=620,shop=Workshop.isOpen(),deep=indoors(),close=tracking&&!Hall.isOpen(),x=phone?0:shop?-200:close?110:0,y=shop?(phone?0.3:-0.05):deep?(close&&phone?0.24:cover/2):tracking?(phone?picked&&picked.i>=0?Math.max(0.2,0.45-(innerHeight-foot-cardH)/2/innerHeight):0.2:-0.03):-0.1,k=still.matches?1:1-Math.exp(-dt*7);
+  const phone=innerWidth<=620,shop=Workshop.isOpen(),deep=indoors(),close=tracking,x=phone?0:shop?-200:close?110:0,y=shop?(phone?0.3:-0.05):deep?(close&&phone?0.24:cover/2):tracking?(phone?picked&&picked.i>=0?Math.max(0.2,0.45-(innerHeight-foot-cardH)/2/innerHeight):0.2:-0.03):-0.1,k=still.matches?1:1-Math.exp(-dt*7);
   if(Math.abs(x-slideX)<0.5&&Math.abs(y-slideY)<0.001)return;
   slideX+=(x-slideX)*k;slideY+=(y-slideY)*k;lens();
 }

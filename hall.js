@@ -12,6 +12,8 @@ const ROOMS={
   Vault:{model:'vault',shelf:'safe',at:[1,0],holds:4,gives:'the bus to the desert is repaired',goods:{}},
 };
 const GOODS=Object.assign({},...Object.values(ROOMS).map(r=>r.goods)),NAMES=Object.keys(ROOMS);
+const SAYS={};'174 Large Egg|176 Egg|180 Egg (brown)|182 Large Egg (brown)|442 Duck Egg|184 Milk|186 Large Milk|436 Goat Milk|438 Large Goat Milk|440 Wool|424 Cheese|426 Goat Cheese|344 Jelly|613 Apple|634 Apricot|635 Orange|636 Peach|637 Pomegranate|638 Cherry|259 Fiddlehead Fern|430 Truffle|228 Maki Roll|194 Fried Egg|444 Duck Feather|392 Nautilus Shell|536 Frozen Geode|178 Hay|348 Wine|446 Rabbit’s Foot|90 Cactus Fruit|78 Cave Carrot|80 Quartz|715 Lobster|716 Crayfish|717 Crab|718 Cockle|719 Mussel|720 Shrimp|721 Snail|722 Periwinkle|723 Oyster|372 Clam|-4 Any fish|-5 Any egg|-6 Any milk'.split('|').forEach(l=>{const n=l.indexOf(' ');SAYS[l.slice(0,n)]=l.slice(n+1);});
+const FINE={1:'silver',2:'gold',4:'iridium'};
 const API=window.Hall={ROOMS,isOpen:()=>false};
 
 API.start=kit=>{
@@ -24,7 +26,7 @@ API.start=kit=>{
   let open=false,time=0,room='Pantry',held=null;const made={}; // made: what stands in each room so far
   const corner=n=>[ROOMS[n].at[0]*WIDE,ROOMS[n].at[1]*TALL],bundles=n=>{const s=kit.save(),r=s&&s.rooms&&s.rooms[n];return r&&r.bundles||null;};
   const spots=n=>({1:[1],2:[2],3:[3],4:[2,2],5:[3,2],6:[3,3]})[n].flatMap((many,row,all)=>Array.from({length:many},(_,k)=>[(k-(many-1)/2)*2.72,all.length===2&&!row?2.85:0.12]));
-  function good(q){const crop=kit.crop(q.id);return +q.id<0?piece('gold'+(q.n<4000?1:q.n<8000?2:q.n<20000?3:4),'HALLS'):crop?piece(crop,'CROPS'):GOODS[q.id]?piece(GOODS[q.id],'HALLS'):window.FISH&&FISH.index[q.id]?piece(q.id,'FISH'):piece('parcel','HALLS');}
+  function good(q){const crop=kit.crop(q.id);return +q.id===-1?piece('gold'+(q.n<4000?1:q.n<8000?2:q.n<20000?3:4),'HALLS'):crop?piece(crop,'CROPS'):GOODS[q.id]?piece(GOODS[q.id],'HALLS'):window.FISH&&FISH.index[q.id]?piece(q.id,'FISH'):piece('parcel','HALLS');}
   function fit(q,x,y,w,high=BAY.high){ // the item, sized to its place and standing on the shelf
     const g=good(q).clone();g.computeBoundingBox();const b=g.boundingBox,k=Math.min(w/(b.max.x-b.min.x),high/(b.max.y-b.min.y),0.6/(b.max.z-b.min.z));
     return g.translate(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2).scale(k,k,k).translate(x,y,BAY.far+0.05);
@@ -54,13 +56,36 @@ API.start=kit=>{
     box.querySelector('span').textContent=!save?'Open Crafting and plug in your save to see what is still missing.':!save.rooms?'Load your save again to see what is still missing.':!list?'There are no bundles for this room in your save.':done(list)===list.length?`Every bundle is done, so ${gives}.`:`Dark shapes are missing. Finish every bundle and ${gives}.`;
     box.querySelector('.ways').innerHTML=NAMES.map(n=>{const l=bundles(n);return `<button data-room="${n}" aria-pressed="${n===room}">${n}${l?`<small>${done(l)===l.length?'Done':done(l)+' of '+l.length}</small>`:''}</button>`;}).join('');
   }
-  function release(){held=null;kit.stepBack();}
-  function go(name){if(!ROOMS[name])return;held=null;room=name;build(name);panel();kit.stepBack();} // stepBack takes the camera to where the room is
-  function pick(b){held=b;kit.pop(b.sign);const [X,Y]=corner(room);kit.closeUp(b.sign,new THREE.Vector3(X+b.x,Y+b.y+1.15,BAY.far),4.4,release);}
+  // ---------- the card: what a bundle still needs, and where you have it ----------
+  const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),num=v=>v.toLocaleString('en-US');
+  const called=id=>{const f=window.FISH&&Fishing.FISH.find(f=>f.id===id),s=window.Workshop.made&&window.Workshop.made.stock[id];return SAYS[id]||kit.cropName(id)||f&&f.name||kit.names[id]||s&&s.name||(/^\d+$/.test(id)?'Item '+id:id.replace(/([a-z])([A-Z])/g,'$1 $2'));};
+  function wants(b){
+    const used={};
+    return b.items.filter(q=>!q.given).map(q=>{
+      const name=called(q.id),fine=FINE[q.quality]||'',ask=[q.n>1?num(q.n):'',fine].filter(Boolean).join(' '),key=q.id+'/'+q.quality;
+      if(q.id==='-1')return`<span class="want"><span class="ask"><span>${num(q.n)}g</span></span>Pay it at the Vault.</span>`;
+      const h=kit.have(q.id,q.quality)||{n:0,all:0,spots:[],sure:true},left=Math.max(0,h.n-(used[key]||0)),ok=left>=q.n&&h.sure;used[key]=(used[key]||0)+q.n; // two slots for the same thing need twice as many
+      const at=kit.place(q.id,name),hint=at&&at.what||kit.hints[q.id]||'',rest=!h.sure&&h.n?`You have ${num(h.n)}. Load your save again to check the quality.`:ok?`You have ${q.n>1?'enough':'it'}:`:left?`You have ${num(left)} of ${num(q.n)}${left<h.n?' left over':''}:`:h.all&&!h.n?`You have ${num(h.all)}, but none are ${fine}.`:used[key]>q.n&&h.n?'You have none to spare.':hint?hint+'.':'You don’t have it yet.';
+      const inside=left?`<span class="in">${h.spots.slice(0,3).map(s=>`<button data-chest="${s.chest}"><i style="background:${esc(s.color)}"></i>${esc(s.name)}${s.n>1?' ×'+num(s.n):''}</button>`).join('')}</span>`:'';
+      const line=`<span>${esc(name)}</span><em>${ask}${at?' ›':''}</em>`;
+      return`<span class="want${ok?' got':''}">${at?`<button class="ask" data-see="${esc(q.id)}">${line}</button>`:`<span class="ask">${line}</span>`}${rest}${inside}</span>`;
+    });
+  }
+  function tell(b){
+    const b_=b.b,given=b_.items.filter(q=>q.given),slots=given.length+b_.left,done=b_.left<=0,open_=b_.items.length-given.length,list=done?[]:wants(b_);
+    kit.card(done?'#ffd54f':'#ffb59a',esc(b_.name),[],`${done?'':`${open_>b_.left?`<b>Any ${b_.left} of these:</b>`:'<b>Still missing:</b>'}<span class="wants">${list.join('')}</span>`}${given.length?`<b>Given:</b> ${given.map(q=>esc(q.id==='-1'?num(q.n)+'g':called(q.id))).join(', ')}.`:''}`,done?'Bundle done':'Still to give',done?'':`${b_.left} of ${slots}`);
+  }
+  document.getElementById('card').addEventListener('click',e=>{
+    const b=open&&held&&e.target.closest('[data-see],[data-chest]');if(!b)return;
+    if(b.dataset.chest)kit.chest(+b.dataset.chest);else{const at=kit.place(b.dataset.see,called(b.dataset.see));if(at)at.go();}
+  });
+  function release(){held=null;box.classList.remove('hooked');kit.stepBack();}
+  function go(name){if(!ROOMS[name])return;held=null;box.classList.remove('hooked');room=name;build(name);panel();kit.stepBack();} // stepBack takes the camera to where the room is
+  function pick(b){held=b;kit.pop(b.sign);const [X,Y]=corner(room);kit.closeUp(b.sign,new THREE.Vector3(X+b.x,Y+b.y+1.15,BAY.far),4.4,release);box.classList.add('hooked');tell(b);}
   const at=()=>{const [X,Y]=corner(room);return new THREE.Vector3(X,Y+2.5,-1.4);};
   Object.assign(API,{root,go,made,at,room:()=>room,bays:()=>made[room].bays,
-    show(){open=true;build(room);panel();box.hidden=false;lamps.forEach((l,k)=>l.position.set(at().x+(k*2-1)*4.2,at().y+0.9,-0.4));},hide(){open=false;held=null;box.hidden=true;},
-    refresh(){for(const n in made)build(n);if(held){held=null;kit.stepBack();}panel();},isOpen:()=>open,
+    show(){open=true;build(room);panel();box.hidden=false;lamps.forEach((l,k)=>l.position.set(at().x+(k*2-1)*4.2,at().y+0.9,-0.4));},hide(){open=false;held=null;box.classList.remove('hooked');box.hidden=true;},
+    refresh(){const was=held;for(const n in made)build(n);panel();if(was){const b=made[room].bays.find(b=>b.b.name===was.b.name);if(b)pick(b);else release();}},isOpen:()=>open,
     step(t,dt){
       if(!open)return;const next=NAMES.find(n=>!made[n]);if(next)build(next); // the other rooms, one a frame
       if(!still.matches)time+=dt;const c=at(),k=still.matches?1:1-Math.exp(-dt*6);

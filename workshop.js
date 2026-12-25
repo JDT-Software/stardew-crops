@@ -179,7 +179,8 @@ function itemsOf(list){
     if(e.getAttribute('xsi:nil')==='true'||!say(e,'name'))continue;
     const t=type(e),plain=!t||/Object$|^Torch$|^Chest$|^CrabPot$|^Cask$/.test(t),raw=say(e,'itemId')||say(e,'parentSheetIndex');
     const id=(plain?say(e,'bigCraftable')==='true'?'BC':'':t+':')+raw;
-    const g=got[id]||(got[id]={id,name:say(e,'name'),cat:+say(e,'category')||0,n:0});g.n+=+say(e,'stack')||1;
+    const g=got[id]||(got[id]={id,name:say(e,'name'),cat:+say(e,'category')||0,n:0}),many=+say(e,'stack')||1,fine=+say(e,'quality')||0;g.n+=many;
+    if(fine)(g.q||(g.q={}))[fine]=(g.q[fine]||0)+many; // q: how many are silver (1), gold (2) or iridium (4)
   }
   return Object.values(got);
 }
@@ -223,12 +224,12 @@ function readSave(text){
   const list=kid(player,'craftingRecipes'),jobs=kid(player,'professions'),season=say(root,'currentSeason');
   return{farm:say(player,'farmName'),day:(season[0]||'').toUpperCase()+season.slice(1)+' '+say(root,'dayOfMonth')+', Year '+say(root,'year'),date:+say(root,'dayOfMonth')||null,year:+say(root,'year')||null, // as numbers too. A save remembered from before these were added has neither
     version:say(root,'gameVersion'),
-    chests,bag:itemsOf(kid(player,'items')),known:[...(list?list.children:[])].map(e=>say(kid(e,'key'),'string')),trapper:[...(jobs?jobs.children:[])].some(e=>e.textContent==='7'),placed,season,rain:say(root,'isRaining')==='true',caught,...needs(root),
+    chests,bag:itemsOf(kid(player,'items')),known:[...(list?list.children:[])].map(e=>say(kid(e,'key'),'string')),trapper:[...(jobs?jobs.children:[])].some(e=>e.textContent==='7'),placed,season,graded:true,rain:say(root,'isRaining')==='true',caught,...needs(root),
     deepest:Math.max(+say(player,'deepestMineLevel')||0,+say(root,'mine_lowestLevelReached')||0),kills:Object.fromEntries([...(kid(kid(player,'stats'),'specificMonstersKilled')||{children:[]}).children].map(e=>[say(kid(e,'key'),'string'),+say(kid(e,'value'),'int')||0])),
     museum:[...new Set([...root.getElementsByTagName('museumPieces')].flatMap(m=>[...m.children].map(e=>say(kid(e,'value'),'string').replace(/^\(O\)/,''))).filter(Boolean))]};
 }
 function work(s){ // what is there, where it is, and what it makes
-  const stock={},add=(i,spot)=>{const g=stock[i.id]||(stock[i.id]={id:i.id,name:i.name,cat:i.cat,n:0,spots:[]});g.n+=i.n;g.spots.push([spot,i.n]);};
+  const stock={},add=(i,spot)=>{const g=stock[i.id]||(stock[i.id]={id:i.id,name:i.name,cat:i.cat,n:0,spots:[]});g.n+=i.n;g.spots.push([spot,i.n,i.q]);};
   s.chests.forEach((c,n)=>c.items.forEach(i=>add(i,n)));s.bag.forEach(i=>add(i,-1));
   const plain=Object.values(stock).filter(i=>!i.id.includes(':'));
   const have=id=>id==='-4'?plain.filter(i=>i.cat===-4).reduce((t,i)=>t+i.n,0):id==='-777'?['495','496','497','498'].reduce((t,k)=>t+(stock[k]?stock[k].n:0),0):stock[id]?stock[id].n:0;
@@ -321,6 +322,15 @@ const tell=()=>W.onview&&W.onview(isOpen,isOpen&&view.chest!=null&&view.chest>=0
 function go(v,keep){if(!keep)back.push(view);view=v;words='';draw();tell();}
 W.open=v=>{back=[];words=v&&v.find||'';problem='';view={tab:view.tab||'now',...v};delete view.find;if(v)back=[{tab:view.tab}];isOpen=true;box.hidden=false;document.body.classList.add('shopping');draw();tell();};
 W.close=()=>{if(!isOpen)return;isOpen=false;box.hidden=true;document.body.classList.remove('shopping');view={tab:view.tab||'now'};tell();};
+// what you have of an item for a bundle, at that quality or better: {n: enough of it, all: any quality, spots: [{chest, name, color, n}], sure: is the quality known}
+// -4, -5 and -6 stand for any fish, egg or milk
+W.have=(id,quality=0)=>{
+  if(!made)return null;const list=+id<0?Object.values(made.stock).filter(i=>i.cat===+id&&!i.id.includes(':')):made.stock[id]?[made.stock[id]]:[],sure=!quality||!!W.save.graded,at={};let all=0;
+  for(const i of list)for(const [c,n,q] of i.spots){all+=n;const good=quality&&W.save.graded?Object.entries(q||{}).reduce((t,[k,v])=>t+(+k>=quality?v:0),0):n;if(good)at[c]=(at[c]||0)+good;}
+  const spots=Object.entries(at).map(([c,n])=>({chest:+c,n,name:c<0?'Backpack':W.save.chests[c].name+(W.save.chests[c].name==='Fridge'?'':' chest'),color:c<0?'#a8703a':W.save.chests[c].color||'#b9793c'})).sort((a,b)=>b.n-a.n);
+  return{n:spots.reduce((t,s)=>t+s.n,0),all,spots,sure};
+};
+W.ITEM=ITEM;W.HINT=HINT;
 W.isOpen=()=>isOpen;W.isToday=()=>isOpen&&!!view.today; // Workshop.open({today:true}) shows the Today board
 function take(s,keep){W.save=s;made=work(s);W.made=made;if(keep)try{localStorage.setItem('farm-save',JSON.stringify({v:1,s}));}catch{}if(W.onsave)W.onsave(s);}
 async function load(file){
