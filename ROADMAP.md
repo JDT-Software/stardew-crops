@@ -192,7 +192,7 @@ Sources: [Calendar](https://stardewvalleywiki.com/Calendar), [Festivals](https:/
   *Check:* nobody stands on a path, in a pen or inside a beam, and they can all be tapped at phone size.
 - [x] **7. Pick a spot for the tavern.** Put a plain box where it could go, with a path to it. Suggest two places. *Picked: behind the lake, with a path round the left bank.*
   *Check:* wait for a choice before building anything.
-- [ ] **8. The outside.** Our own small tavern, in the style of the barns and the hall, with a sign and warm windows.
+- [x] **8. The outside.** Our own small tavern, in the style of the barns and the hall, with a sign and warm windows.
 - [ ] **9. The room and the bar.** Step inside, the way `hall.js` does it. Wooden walls, lamps, shelves of bottles, barrels, the barkeeper, and the regular on a stool.
   *Check:* get the room approved before step 10.
 - [ ] **10. The fire and the pool table.** A stone fireplace with two armchairs, a rug and a sleeping cat. A pool table with two players.
