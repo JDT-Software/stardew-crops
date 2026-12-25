@@ -190,7 +190,7 @@ Sources: [Calendar](https://stardewvalleywiki.com/Calendar), [Festivals](https:/
   *Check:* tapping them never starts the dive, and the jumping fish still works.
 - [x] **6. Everyone else outside.** Three commits: the mountain and the barns, the Community Center and the crop beds, then the edge of the trees.
   *Check:* nobody stands on a path, in a pen or inside a beam, and they can all be tapped at phone size.
-- [ ] **7. Pick a spot for the tavern.** Put a plain box where it could go, with a path to it. Suggest two places.
+- [x] **7. Pick a spot for the tavern.** Put a plain box where it could go, with a path to it. Suggest two places. *Picked: behind the lake, with a path round the left bank.*
   *Check:* wait for a choice before building anything.
 - [ ] **8. The outside.** Our own small tavern, in the style of the barns and the hall, with a sign and warm windows.
 - [ ] **9. The room and the bar.** Step inside, the way `hall.js` does it. Wooden walls, lamps, shelves of bottles, barrels, the barkeeper, and the regular on a stool.
