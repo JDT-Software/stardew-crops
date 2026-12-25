@@ -1,4 +1,4 @@
-"""Sculpts the fences, gates, lampposts, signposts, path bricks, flowers, the notice board and the Community Center with Sculta, then packs them into scenery-data.js.
+"""Sculpts the fences, gates, lampposts, signposts, path bricks, flowers, the notice board, the Community Center and the tavern with Sculta, then packs them into scenery-data.js.
 
     python3 tools/build_scenery.py
 
@@ -220,6 +220,75 @@ def rooftop(ok): # Vault: the holes in the roof, and the bell
     for k,(x,z) in enumerate(((-4.3,4.6),(-3.6,4.6),(4,5.3))):p.append(slab(.13,1.7,.12,(x,-4.05*(1-(z-3.78)/2.72),z+.14),'8a6a4a',172+k,[(33.9,0,0)],.03))
     return p
 
+# ---------- the tavern: a small timber inn with a stone foot, a big chimney and a porch. The front faces -y ----------
+LOG,OAK,THATCH,ROCK='b07a45','5f3d28','b5533c','9a938b'
+TROWS,TCOLS,TLOW,THIGH,TDEEP=5,7,3.5,6.9,4.1
+TLEAN=math.degrees(math.atan2(THIGH-TLOW,TDEEP));TSLOPE=math.hypot(THIGH-TLOW,TDEEP)
+LIT=[(-3.15,-3.02),(3.15,-3.02)]
+def frame(x,y,z,w,h,seed): # a window's dark hollow, its frame and its bars
+    p=[slab(w+.1,.1,h+.1,(x,y,z),'2a1c18',seed,by=0)]
+    for a in(-1,1):p+=[slab(.15,.18,h+.26,(x+a*(w/2+.05),y-.08,z),'e6b878',seed+a,by=.02),slab(w+.36,.18,.15,(x,y-.08,z+a*(h/2+.05)),'e6b878',seed+2+a,by=.02)]
+    return p+[slab(.08,.1,h,(x,y-.1,z),'e6b878',seed+5,by=.01),slab(w,.1,.08,(x,y-.1,z+.05),'e6b878',seed+6,by=.01)]
+def porchlamp(x,y,z): # its glass is in 'tavernlight'
+    return [slab(.3,.3,.07,(x,y,z-.24),'3a3438',1,by=0),(P(turned([(0,0),(.24,0),(.06,.18),(0,.18)],4),(x,y,z+.2),[(0,0,45)]),'3a3438')]+[slab(.04,.04,.44,(x+a*.11,y+b*.11,z),'3a3438',2,by=0) for a in(-1,1) for b in(-1,1)]
+def keg(x,y,z,k,seed): # a standing barrel with two hoops
+    hoop=lambda q,r:(P(turned([(r,q-.05),(r+.03,q-.05),(r+.03,q+.05),(r,q+.05),(r,q-.05)],9),(x,y,z)),'4a4448')
+    return [(P(turned([(0,0),(.33*k,0),(.42*k,.5*k),(.33*k,1.0*k),(.28*k,1.0*k),(.28*k,.95*k),(0,.95*k)],9),(x,y,z)),lambda a,b,c:tone('9a6236',.82+.32*level(noise(round(math.atan2(b-y,a-x)*3),seed)))),hoop(.24*k,.375*k),hoop(.76*k,.375*k)]
+def tavern():
+    p=[slab(9.0,6.3,.7,(0,0,.1),'8f8780',1,by=.03),(P('box(8.6,5.9,3.4)',(0,0,1.95)),'6d4629')]
+    for k in range(13): # the stone foot, along the front and the sides
+        x=-4.2+k*.7
+        if abs(x)>1.0:p.append(slab(.66,.34,.62+.22*noise(k,5),(x,-3.02,.42),ROCK,k,by=.09))
+    for s in(-1,1):
+        for k in range(8):p.append(slab(.34,.74,.62+.22*noise(k,s,6),(s*4.36,-2.6+k*.75,.42),ROCK,k+s,by=.09))
+        for r in range(6): # planks laid along the walls
+            z=1.0+r*.46
+            p.append(slab(3.3,.14,.43,(s*2.62,-2.98,z),LOG,20+r+s*3,by=.035));p.append(slab(.14,5.9,.43,(s*4.32,0,z),LOG,30+r+s*3,by=.035))
+        for y in(-2.98,2.95):p.append(slab(.42,.42,3.5,(s*4.3,y,1.95),OAK,40+s,by=.04))
+        p.append(slab(.26,.24,3.3,(s*1.0,-3.04,1.95),OAK,42+s,by=.03))
+        # the ends: plaster and beams up to the ridge
+        p.append((P(f'extrude2d([(-2.95,{TLOW}),(2.95,{TLOW}),(0,{THIGH-.35})],-.07,.07)',(s*4.26,0,0),[(90,0,0),(0,0,90)]),'ead7ae'))
+        p+=[slab(.16,5.9,.3,(s*4.34,0,3.62),OAK,44+s,by=.03),slab(.16,.24,2.8,(s*4.36,0,4.9),OAK,45+s,by=.02),slab(.16,2.9,.2,(s*4.36,0,4.75),OAK,46+s,by=.02)]
+        # the roof: dark boards with thick wooden shingles on top
+        p.append((P(f'box(9.6,{TSLOPE:.2f},.1)',(0,s*TDEEP/2,(TLOW+THIGH)/2),[(-s*TLEAN,0,0)]),'4a2a22'))
+        for e in(-1,1):p.append(slab(.26,TSLOPE+.1,.32,(e*4.86,s*TDEEP/2,(TLOW+THIGH)/2+.06),'d8a55e',47+e+s,[(-s*TLEAN,0,0)],.03))
+        w=9.5/TCOLS
+        for row in range(TROWS):
+            for col in range(TCOLS):
+                t=(row+.45)/TROWS;x=-4.75+w*(col+.5)+(.09 if row%2 else -.09)
+                if s<0 and row<2 and col==3:continue # under the gable over the door
+                p.append(slab(w*.97,TSLOPE/TROWS*1.22,.13,(x,s*TDEEP*(1-t),TLOW+(THIGH-TLOW)*t+.12),THATCH,50+s+row*7+col,[(-s*TLEAN+s*4,0,0)],.07))
+        # the gable over the porch, on two posts
+        for k in range(4):p.append(slab(3.2,.82,.13,(s*(1.86-k*.52),-3.35,3.42+k*.5),THATCH,90+k+s,[(0,0,90),(0,s*43.9,0)],.05))
+        p+=[slab(.24,.24,2.75,(s*1.09,-4.98,4.32),'d8a55e',94+s,[(0,-s*46,0)],.03),slab(.3,.3,3.2,(s*1.6,-4.7,1.65),OAK,96+s,by=.04),slab(.2,.2,.95,(s*1.28,-4.7,2.85),OAK,97+s,[(0,-s*42,0)],.02)]
+        p.append(slab(.2,2.0,.2,(s*1.6,-3.8,3.25),OAK,98+s,by=.02))
+    p+=[slab(9.9,.36,.26,(0,0,7.06),'8a3d2c',100,by=.04),slab(.32,3.3,.22,(0,-3.4,5.32),'8a3d2c',101,by=.04),
+        gable(1.75,3.4,5.05,-4.66,'ead7ae'),slab(3.7,.24,.28,(0,-4.72,3.32),OAK,102,by=.03),slab(.18,.14,1.4,(0,-4.76,4.1),OAK,103,by=.02)]
+    for k in range(5):p.append(slab(.78,2.0,.16,(-1.56+k*.78,-4.1,.36),'c08a50',104+k,by=.03)) # the porch floor
+    p+=[slab(3.0,.5,.2,(0,-5.3,.16),'b9803f',110,by=.04)]
+    # the door: planks with iron straps and a small lit window
+    p+=[slab(1.7,.12,2.6,(0,-2.98,1.7),'2a1c18',111,by=0)]+[slab(.42,.12,2.4,(-.63+k*.42,-3.06,1.62),'4f7d5b',112+k,by=.02) for k in range(4)]
+    p+=[slab(1.6,.06,.1,(0,-3.14,z),'3a3438',116,by=.01) for z in(.85,2.65)]+[(P('icosphere(.08,subdiv=0)',(.56,-3.18,1.6)),'f2c14e'),slab(2.1,.2,.24,(0,-3.08,3.06),OAK,117,by=.02)]
+    for a in(-1,1):p.append(slab(.09,.08,.6,(a*.27,-3.15,2.15),'e6b878',118,by=0));p.append(slab(.6,.08,.09,(0,-3.15,2.15+a*.27),'e6b878',119,by=0))
+    for k,(x,y) in enumerate(LIT): # windows, each with a box of flowers
+        p+=frame(x,y-.04,2.25,1.7,1.25,120+k*9)+[slab(2.0,.4,.32,(x,y-.28,1.33),'8a5a36',140+k,by=.03)]
+        for j in range(6):p.append((P(f'icosphere({.17+.06*noise(j,k):.3f},subdiv=0)',(x-.8+j*.32,y-.32+.07*(j%2),1.6+.07*noise(j,k,2))),('ffd23f','5fa348','f0467f','5fa348','fff0d8','5fa348')[(j+k)%6]))
+    # the big stone chimney at the left end
+    for k in range(15):
+        wide=1.0 if k<8 else .72;n=2 if k%2 else 1
+        for a in range(-1,2,2):p.append(slab(1.0,wide*(1.1 if (a>0)==(k%2>0) else .9),.56,(-4.85,.7+a*wide*.5,.3+k*.54),ROCK if (k+a)%3 else '857d78',150+k*2+a,by=.08))
+    p+=[slab(1.25,1.75,.2,(-4.85,.7,8.2),'6f6a68',190,by=.04)]+[(P(turned([(.24,0),(.29,0),(.24,.5),(.17,.5)],7),(-4.85,.7+a*.38,8.26)),'a8543c') for a in(-1,1)]
+    # the hanging sign: a mug of something with foam on top
+    p+=[slab(1.75,.16,.16,(5.1,-3.0,3.3),OAK,200,by=.02),slab(.95,.13,.13,(4.75,-3.0,2.98),OAK,202,[(0,-38,0)],.02)]+[slab(.04,.04,.34,(5.3+a*.4,-3.0,3.1),'3a3438',201,by=0) for a in(-1,1)]
+    p+=[slab(1.2,.14,1.15,(5.3,-3.0,2.38),'d8a55e',203,by=.03)]
+    for a in(-1,1):p+=[slab(.5,.05,.56,(5.24,-3.0+a*.09,2.28),'e8a02c',204,by=0),slab(.6,.07,.2,(5.24,-3.0+a*.1,2.64),'fff6e6',205,by=.02),slab(.1,.05,.4,(5.63,-3.0+a*.09,2.28),'fff6e6',206,by=0),slab(.16,.05,.09,(5.55,-3.0+a*.09,2.44),'fff6e6',207,by=0),slab(.16,.05,.09,(5.55,-3.0+a*.09,2.12),'fff6e6',208,by=0)]
+    # barrels, and a bench under the window
+    p+=keg(2.35,-4.0,-.05,1.05,1)+keg(4.75,-3.7,-.05,1.15,2)+keg(-2.3,-4.1,-.05,.95,3)
+    p+=[slab(1.7,.5,.12,(-3.75,-4.05,.62),'c08a50',210,by=.03)]+[slab(.14,.42,.62,(-3.75+a*.65,-4.05,.28),OAK,211+a,by=.02) for a in(-1,1)]
+    return p+porchlamp(-1.6,-5.0,2.45)+porchlamp(1.6,-5.0,2.45)+[slab(.05,.36,.05,(a*1.6,-4.95,2.88),'3a3438',215,by=0) for a in(-1,1)]
+def tavernlight(): # the panes and lantern glass, which the page draws without shade
+    return [slab(1.66,.05,1.2,(x,y-.1,2.25),'ffd88a',220,by=0) for x,y in LIT]+[slab(.46,.05,.46,(0,-3.13,2.15),'ffd88a',221,by=0)]+[slab(.19,.19,.38,(a*1.6,-5.0,2.45),'ffc65a',222,by=0) for a in(-1,1)]
+
 # ---------- the paths: worn clay bricks ----------
 def brick(seed,c,moss=0): # .56 long, with soft shoulders; only the part above the ground is kept
     def paint(x,y,z):
@@ -269,7 +338,7 @@ G={**{f'post{k}':post(11+k*7,1.36+.1*noise(k,3)) for k in range(4)},'gatepost':p
    'gateleft':leaf(0,0,1,40),'gateright':leaf(0,0,-1,60),
    'lamp1':lamp(3,[1]),'glow1':glow(.78,2.62),'lamp2':lamp(8,[-1,1]),'glow2':glow(-.78,2.62)+glow(.78,2.62),
    'sign1':sign(4,[(12,1.72,.95),(160,1.4,.85),(75,1.08,.8)]),'sign2':sign(9,[(-20,1.7,.9),(120,1.36,.85)]),
-   'brick0':brick(3,'c0745a'),'brick1':brick(8,'b3644e'),'brick2':brick(14,'cd8a6c'),'brick3':brick(21,'b06a54',.5),'notice':notice(),'hall':hall(),'halllight':light(),
+   'brick0':brick(3,'c0745a'),'brick1':brick(8,'b3644e'),'brick2':brick(14,'cd8a6c'),'brick3':brick(21,'b06a54',.5),'notice':notice(),'hall':hall(),'halllight':light(),'tavern':tavern(),'tavernlight':tavernlight(),
    **{f'{n}{k}':f(k) for n,f in (('halldoor',halldoor),('hallgarden',hallgarden),('hallpanes',panes),('hallchimney',chimney),('hallwalls',plaster),('hallroof',rooftop)) for k in (0,1)},
    'ivy0':ivy(1),'ivy1':ivy(6),
    'daffodil':daffodil(),'daffodilstem':daffodilstem(),'dandelion':dandelion(),'dandelionstem':dandelionstem(),'tulip':tulip(),'tulipstem':tulipstem()}

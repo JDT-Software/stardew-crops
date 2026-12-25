@@ -178,13 +178,13 @@ Then open <http://localhost:8000>. Three.js loads from a CDN, so you need to be 
 | `hall.js` | The inside of the Community Center: its rooms and what each bundle still needs |
 | `hall-data.js` | The rooms, shelves and goods, packed as text. Generated, so don't edit it by hand |
 | `fish-data.js` | The fish models, packed as text. Generated, so don't edit it by hand |
-| `scenery-data.js` | The fences, gates, lampposts, path bricks, flowers, notice board and Community Center, packed as text. Generated, so don't edit it by hand |
+| `scenery-data.js` | The fences, gates, lampposts, path bricks, flowers, notice board, Community Center and tavern, packed as text. Generated, so don't edit it by hand |
 | `helper/` | The program that watches your saves and serves the page (.NET) |
 | `helper.Tests/` | Tests for the helper. Run them with `dotnet test helper.Tests` |
 | `tools/build_crops.py` | Sculpts the crops with [Sculta](https://github.com/wrong-nebula/sculta) and writes `crop-data.js` |
 | `tools/build_model.py` | Sculpts the soil beds and columns and writes `farm-data.js` |
 | `tools/build_fish.py` | Sculpts the fish with Sculta and writes `fish-data.js` |
-| `tools/build_scenery.py` | Sculpts the fences, gates, lampposts, path bricks, flowers, notice board and Community Center with Sculta and writes `scenery-data.js` |
+| `tools/build_scenery.py` | Sculpts the fences, gates, lampposts, path bricks, flowers, notice board, Community Center and tavern with Sculta and writes `scenery-data.js` |
 | `tools/build_gear.py` | Sculpts the people's hats and tools with Sculta and writes `gear-data.js` |
 | `tools/build_people.py` | Packs [KayKit Adventurers](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0) (CC0) into `people-data.js`. The script says which files to download |
 | `tools/build_hall.py` | Sculpts the inside of the Community Center with Sculta and writes `hall-data.js` |

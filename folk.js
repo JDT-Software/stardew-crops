@@ -130,7 +130,7 @@ function picker(){ // looking for mushrooms under the trees
 }
 function traveller(){ // checks the map, then looks about for the way
   const {scene}=k,p=People.make({body:'Rogue',head:'Knight',skin:'#7a4d34',hair:'#1f1a1a',top:'#d9a05a',collar:'#3f8f8b',belt:'#5a3a26',straps:'#5a3a26',pants:'#6f6a55',boots:'#7a4a2b',gloves:'#7a4d34'}),B=p.bones,size=1.35;
-  const x=-6.4,z=-46.2,y=k.landY(x,z),turn=-0.7;
+  const x=-8,z=-50.4,y=k.landY(x,z),turn=-0.7;
   k.standAt({name:'The traveller',line:'It’s a long way to the desert. Sandy runs the Oasis there.',knows:['Sandy'],turn:0.3,tilt:0.18,far:7,spot:V(x+0.2,y+1.8,z),hat:0.15},p,size,[x,y,z]);
   p.g.rotation.y=turn;scene.add(p.g);k.wear(B.head,'brim');k.wear(B.chest,'pack');
   const arm=reach(p,['upperarml','lowerarml','wristl','handl']),plan=level(B.handslotl,'chart',turn),stick=level(B.handslotr,'staff',turn);p.play('Idle');const pose=extra(p,B.head);

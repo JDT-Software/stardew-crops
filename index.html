@@ -184,8 +184,8 @@ button[aria-pressed=true]{background:#ffd54f}
 <script src="today.js?v=4"></script>
 <script src="villagers.js?v=2"></script>
 <script src="people.js?v=6"></script>
-<script src="folk.js?v=4"></script>
-<script src="scenery-data.js?v=4"></script>
+<script src="folk.js?v=5"></script>
+<script src="scenery-data.js?v=5"></script>
 <script src="fish-data.js?v=2"></script>
 <script src="fishing.js?v=4"></script>
 <script src="mines.js?v=4"></script>
@@ -391,6 +391,7 @@ const POND={r:3.1};[POND.x,POND.z]=out(pens[4],2.6,0);
 const LAKE={x:4,z:-42,w:10,d:5.6,shells:[10.3,-47.75]}; // the way down to the fish
 const PIT={x:-17,z:-41,turn:0.34}; // the way into the mountain
 const HALL={x:24,z:-38,turn:-0.28}; // the Community Center, right of the lake
+const TAVERN={x:-0.5,z:-55,turn:0.1}; // our own tavern, behind the lake
 const within=(o,x,z,w,d)=>{const [a,b]=into(o,x,z);return Math.abs(a)<w&&Math.abs(b)<d;};
 // models sculpted with Sculta and packed by tools/pack.py: SCENERY is the fences, gates, lampposts and bricks, CROPS is the crops
 const opened={},cut_={};
@@ -449,9 +450,10 @@ const LANES=[
   [0.8,[-17,-11.6],[-21,-17],[-20.5,-24.5],[-15,-29],[-6,-30.4],[1.6,-32.4],[4,-36.2]],
   [0.8,[-14.6,-29.2],[-16.2,-31.6],[-15.9,-35]]];
 const lanes=LANES.map(([wide,...pts])=>{const c=new THREE.CatmullRomCurve3(pts.map(([x,z])=>new THREE.Vector3(x,0,z)));return{wide,pts:c.getSpacedPoints(Math.ceil(c.getLength()/0.75))};});
-// the path to the hall is kept apart from the others: everything is set out as if it and the hall were not there, then whatever stands in the way is left out
-const hallLane=(()=>{const c=new THREE.CatmullRomCurve3([[2.7,-33.6],[7.5,-32.2],[13.5,-31],[19,-30.4],[22.3,-32.3]].map(([x,z])=>new THREE.Vector3(x,0,z)));return{wide:0.85,pts:c.getSpacedPoints(Math.ceil(c.getLength()/0.75))};})();
-const forHall=(x,z,pad=0)=>within(HALL,x,z,6.4+pad,5.6+pad)||hallLane.pts.some(p=>Math.hypot(x-p.x,z-p.z)<hallLane.wide+0.1+pad);
+// the paths to the hall and the tavern are kept apart from the others: everything is set out as if they and the buildings were not there, then whatever stands in the way is left out
+const laneTo=pts=>{const c=new THREE.CatmullRomCurve3(pts.map(([x,z])=>new THREE.Vector3(x,0,z)));return{wide:0.85,pts:c.getSpacedPoints(Math.ceil(c.getLength()/0.75))};};
+const lateLanes=[laneTo([[2.7,-33.6],[7.5,-32.2],[13.5,-31],[19,-30.4],[22.3,-32.3]]),laneTo([[-6,-30.6],[-8,-34],[-8.1,-40],[-7.4,-45.5],[-4,-49],[-0.1,-50.2]])];
+const forHall=(x,z,pad=0)=>within(HALL,x,z,6.4+pad,5.6+pad)||within(TAVERN,x,z,5.7+pad,5.2+pad)||lateLanes.some(l=>l.pts.some(p=>Math.hypot(x-p.x,z-p.z)<l.wide+0.1+pad));
 const onLane=(x,z,pad=0)=>lanes.some(l=>l.pts.some(p=>Math.hypot(x-p.x,z-p.z)<l.wide+pad));
 const clear=(x,z,pad)=>PLOTS.some(o=>within(o,x,z,FIELD.w+0.4+pad,FIELD.d+0.4+pad))||onLane(x,z,0.15+pad)||within(SHOP,x,z,5.6+pad,5.4+pad)||pens.some(p=>{const [a,b]=into(p,x,z);return Math.abs(a-p.side*11)<4.6+pad&&Math.abs(b)<4+pad;})||Math.hypot(x-POND.x,z-POND.z)<POND.r+0.6+pad||Math.hypot((x-LAKE.x)/(LAKE.w+1+pad),(z-LAKE.z)/(LAKE.d+1+pad))<1||Math.hypot(x-PIT.x,z-PIT.z)<8.2+pad;
 const inPen=(x,z,pad)=>pens.some(p=>within(p,x,z,PEN.w+pad,PEN.d+pad));
@@ -460,7 +462,7 @@ const wooded=(x,z)=>!clear(x,z,2.6)&&!inPen(x,z,3)&&Math.hypot(x/50,z/34)>1;
 { // the lanes themselves: sandy earth, paved with bricks laid end to end, with grass growing in from the sides
   const pos=[],col=[],bricks=[],taken={},fringe={tuftA:[],tuftB:[]},ACROSS=[-1,-0.5,0.5,1],LONG=0.6,WIDE=0.285;
   const side=(pts,n)=>{const a=pts[Math.max(0,n-1)],b=pts[Math.min(pts.length-1,n+1)],l=Math.hypot(b.x-a.x,b.z-a.z)||1;return[-(b.z-a.z)/l,(b.x-a.x)/l];};
-  [...lanes,hallLane].forEach(({wide,pts},k)=>{
+  [...lanes,...lateLanes].forEach(({wide,pts},k)=>{
     const rows=pts.map((p,n)=>{const [ax,az]=side(pts,n);
       return ACROSS.map(e=>{const w=wide*e*(Math.abs(e)===1?0.94+rnd()*0.34:1),x=p.x+ax*w,z=p.z+az*w;return[x,landY(x,z)+0.045+k*0.008+(Math.abs(e)===1?0:0.03),z];});});
     for(let n=1;n<rows.length;n++)for(let e=0;e<ACROSS.length-1;e++){
@@ -486,7 +488,7 @@ const wooded=(x,z)=>!clear(x,z,2.6)&&!inPen(x,z,3)&&Math.hypot(x/50,z/34)>1;
     pts.forEach((p,n)=>{const [ax,az]=side(pts,n);
       for(const s of[-1,1]){
         const out_=wide+0.08+rnd()*0.3,x=p.x+ax*s*out_,z=p.z+az*s*out_;
-        const own=k===lanes.length;if(own&&within(HALL,x,z,2.2,6.6))continue;
+        if(k>=lanes.length&&(within(HALL,x,z,2.2,6.6)||within(TAVERN,x,z,2.2,5.8)))continue;
         if(onLane(x,z,-0.05)||PLOTS.some(o=>within(o,x,z,FIELD.w+0.3,FIELD.d+0.3)))continue;
         for(let j=0;j<4;j++)fringe[j%2?'tuftA':'tuftB'].push([x+(rnd()-0.5)*0.7,landY(x,z)-0.03,z+(rnd()-0.5)*0.7,0.14,0.2+rnd()*0.34,0.14,0.88+rnd()*0.25,rnd()*6,(rnd()-0.5)*0.8]);
       }
@@ -495,7 +497,7 @@ const wooded=(x,z)=>!clear(x,z,2.6)&&!inPen(x,z,3)&&Math.hypot(x/50,z/34)>1;
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();
   const m=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true});m.color=blend.path;const mesh=new THREE.Mesh(g,m);mesh.receiveShadow=true;scene.add(mesh);
   bricks.sort((a,b)=>dice_(a)-dice_(b));setOut(['brick0','brick1','brick0','brick2','brick1','brick3'],bricks,false);
-  for(const k in fringe){fringe[k]=fringe[k].filter(([x,,z])=>!hallLane.pts.some(p=>Math.hypot(x-p.x,z-p.z)<hallLane.wide));const m=many(coneUp(3),fringe[k],k);if(phone)m.count=m.count*0.6|0;}
+  for(const k in fringe){fringe[k]=fringe[k].filter(([x,,z])=>!lateLanes.some(l=>l.pts.some(p=>Math.hypot(x-p.x,z-p.z)<l.wide)));const m=many(coneUp(3),fringe[k],k);if(phone)m.count=m.count*0.6|0;}
 }
 seed=786185126; // keeps the grass, trees and bushes where they have always been
 const tufts={tuftA:[],tuftB:[]},blooms=noFlowers(),stones=[];
@@ -658,7 +660,7 @@ function float(t,dt){
   });
   bits.instanceMatrix.needsUpdate=true;
 }
-let titled=0,shown=0,pets_=0,visiting=0; // visiting: -1 at the barns, 1 at the coops, 2 crafting, 3 at the dock, 4 at the mine, 5 at the Community Center
+let titled=0,shown=0,pets_=0,visiting=0; // visiting: -1 at the barns, 1 at the coops, 2 crafting, 3 at the dock, 4 at the mine, 5 at the Community Center, 6 at the tavern
 const faders=[],bright=[1,1,1,1],dull=new THREE.Color('#6b5a4c');
 let calm=0,shown_=-1,tick=0;
 function weather(t,dt){
@@ -1169,6 +1171,8 @@ const pitParts=[];
 const MENDS={'Crafts Room':'halldoor',Pantry:'hallgarden','Fish Tank':'hallpanes','Boiler Room':'hallchimney','Bulletin Board':'hallwalls',Vault:'hallroof'};
 const hall=window.SCENERY?new THREE.Mesh(piece('hall'),carvedPaint):null,hallLight=hall&&new THREE.Mesh(piece('halllight'),new THREE.MeshBasicMaterial({vertexColors:true}));let hallLook='';
 if(hall){hall.position.set(HALL.x,landY(HALL.x,HALL.z),HALL.z);hall.rotation.y=HALL.turn;hall.castShadow=hall.receiveShadow=true;hall.add(hallLight);scene.add(hall);mend(null);}
+const tavern=window.SCENERY?new THREE.Mesh(piece('tavern'),carvedPaint):null;
+if(tavern){tavern.position.set(TAVERN.x,landY(TAVERN.x,TAVERN.z),TAVERN.z);tavern.rotation.y=TAVERN.turn;tavern.castShadow=tavern.receiveShadow=true;tavern.add(new THREE.Mesh(piece('tavernlight'),new THREE.MeshBasicMaterial({vertexColors:true})));scene.add(tavern);}
 function mend(save){
   if(!hall)return;
   const rooms=save&&save.rooms||{},parts=Object.entries(MENDS).map(([room,part])=>part+(rooms[room]&&rooms[room].done>=rooms[room].total?1:0));
@@ -1724,6 +1728,7 @@ const ready=gltf=>{
   {const l=solidSign('Mines',1,{unit:0.1}),[x,z]=out(PIT,0,1.2);Object.assign(l.userData,{pit:true,face:PIT.turn,base:G+5.2,see:()=>tracking&&tracking.l||visiting===2||visiting===3?0:1});l.position.set(x,G+5.2,z);}
   {const l=solidSign('Fishing',1,{unit:0.1}),z=LAKE.z-LAKE.d-0.4;Object.assign(l.userData,{lake:true,face:0,base:G+0.9,see:()=>tracking&&tracking.l||visiting>1?0:1});l.position.set(LAKE.x,G+0.9,z);}
   if(hall){const l=solidSign('Community\nCenter',1,{unit:0.075}),[x,z]=out(HALL,0,0.2);Object.assign(l.userData,{hall:true,face:HALL.turn,base:G+10.9,see:()=>tracking&&tracking.l||visiting>1&&visiting<5?0:1});l.position.set(x,G+10.9,z);}
+  if(tavern){const l=solidSign('Tavern',2,{unit:0.085}),[x,z]=out(TAVERN,0,4.4);Object.assign(l.userData,{tavern:true,face:TAVERN.turn,base:G+5.55,see:()=>tracking&&tracking.l||visiting>1&&visiting<5?0:1});l.position.set(x,G+5.55,z);}
   SEASONS.forEach((s,r)=>{const l=solidSign(s,3+r,{unit:0.088,least:0.5}),[x,z]=out(PLOTS[r],-7.4,7.1);Object.assign(l.userData,{season:r,face:PLOTS[r].turn,base:-0.15,see:()=>tracking&&tracking.l?0:bright[r]});l.position.set(x,-0.15,z);});
   const start=performance.now();
   let last=start,grown=false,called=phone,frames=0,slow=0,before=0;
@@ -1820,6 +1825,12 @@ function hallView(){ // up to the front of the Community Center
   pop(hallDoor);
 }
 let hallDoor=null;
+function tavernView(){ // up to the front of the tavern, over the water
+  if(indoors()||diving)return;
+  Workshop.close();nav('stay');tracking=null;picked=null;card.style.display='none';visiting=6;mark();
+  const wide=Math.tan(camera.fov*Math.PI/360)*camera.aspect,[x,z]=out(TAVERN,0,2);
+  Object.assign(glide.to,{turn:TAVERN.turn-0.2,tilt:Math.PI/2-0.2,far:Math.min(30,Math.max(17,6.6/wide))});glide.to.at.set(x,3.6,z);
+}
 function goIn(){ // up to the door, and through it in the dark
   if(indoors()||diving)return;
   const go=()=>blackout(enterHall);
@@ -2096,7 +2107,7 @@ canvas.addEventListener('pointerup',e=>{
   if(pet&&(!crop||pet.distance<crop.distance)){const a=pet.object.userData.animal;hop(a);showAnimal(a);return;}
   if(name3d&&(!someone||name3d.distance<someone.distance)&&(!crop||name3d.distance<crop.distance)&&(!pet||name3d.distance<pet.distance)){
     const d=name3d.object.userData;
-    if(d.title)document.getElementById('about').click();else if(d.craft)Workshop.open();else if(d.today)Workshop.open({today:true});else if(d.pit)mineView();else if(d.descend)descend();else if(d.dive)fish();else if(d.lake)lakeView();else if(d.hall)hallView();else if(d.pen)showHome(d.pen);else if(d.chest>=0)Workshop.open({chest:d.chest});else if(d.season>=0)highlight(d.season);else if(d.crop){show(...d.crop);jump(...d.crop);}else{const n=names.find(n=>n.of===d.pet);hop(n.a);showAnimal(n.a);}
+    if(d.title)document.getElementById('about').click();else if(d.craft)Workshop.open();else if(d.today)Workshop.open({today:true});else if(d.pit)mineView();else if(d.descend)descend();else if(d.dive)fish();else if(d.lake)lakeView();else if(d.hall)hallView();else if(d.tavern)tavernView();else if(d.pen)showHome(d.pen);else if(d.chest>=0)Workshop.open({chest:d.chest});else if(d.season>=0)highlight(d.season);else if(d.crop){show(...d.crop);jump(...d.crop);}else{const n=names.find(n=>n.of===d.pet);hop(n.a);showAnimal(n.a);}
     return;
   }
   const bench=ray.intersectObjects(shopParts)[0],pinned=notice&&ray.intersectObject(notice)[0];
@@ -2110,6 +2121,8 @@ canvas.addEventListener('pointerup',e=>{
   if(shore_&&(!crop||shore_.distance<crop.distance)){lakeView();return;}
   const old=hall&&ray.intersectObject(hall)[0];
   if(old&&(!crop||old.distance<crop.distance)){hallView();return;}
+  const inn=tavern&&ray.intersectObject(tavern)[0];
+  if(inn&&(!crop||inn.distance<crop.distance)){tavernView();return;}
   const home=ray.intersectObjects(buildings)[0];
   if(home&&(!crop||home.distance<crop.distance)){showHome(home.object.userData.pen);return;}
   const h=crop||ray.intersectObjects(zones)[0];
