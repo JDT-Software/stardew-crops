@@ -32,10 +32,10 @@ button:focus-visible{outline:3px solid #2f8fe0;outline-offset:2px}
 #bar{z-index:4;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;width:min(560px,calc(100% - 34px));box-sizing:border-box;background:#4a2a14;border:3px solid #3b2212;box-shadow:0 0 0 3px #ffb627,0 6px 0 3px #3b2212}
 #bar button{flex:1 1 0;min-width:0;min-height:48px;padding:3px 4px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-right:3px solid #3b2212;position:relative;white-space:nowrap}#bar button:last-child{border-right:0}#bar button[aria-expanded=true]{background:#ffd54f}#bar button:focus-visible{outline-offset:-4px}
 #bar svg{order:-1;flex:none;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}#bar em{position:absolute;top:-12px;right:8px;min-width:20px;padding:0 3px;box-sizing:border-box;border:2px solid #3b2212;background:#c93a27;color:#fff;font-style:normal;font-size:17px;line-height:18px;text-align:center}#bar em:empty{display:none}
-.sheet{z-index:3;position:fixed;left:50%;bottom:88px;transform:translateX(-50%);width:min(560px,calc(100% - 28px));box-sizing:border-box;padding:7px;display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:6px;background:#f3dfb0;border:4px solid #8a4b1f;box-shadow:0 0 0 3px #3b2212,0 12px 26px rgba(0,0,0,.45)}.sheet[hidden]{display:none}
-.sheet button{padding:4px 2px;min-height:50px;line-height:1;display:grid;align-content:center;justify-items:center;gap:2px}.sheet small{font-size:17px;color:#6d4522}.sheet [style]:before{content:'';width:14px;height:14px;border:2px solid #3b2212;background:var(--c)}#places{grid-template-columns:repeat(4,minmax(0,1fr))}#mine{grid-template-columns:repeat(3,minmax(0,1fr))}#places button{min-height:46px}#places button:last-child{grid-column:span 2}
-@media(max-width:620px){#bar button{flex-direction:column;gap:0;font-size:20px;line-height:1;min-height:56px}.sheet{bottom:98px}#places{grid-template-columns:repeat(3,minmax(0,1fr))}#places button:last-child{grid-column:1/-1}}
-body.low .sheet,.diving .sheet{display:none}#nav .in{display:none}.diving #nav .in,body.low #nav .in{display:grid}@media(max-width:620px){.shopping #nav .in{display:grid}.shopping .sheet{display:none}}
+.panel{z-index:3;position:fixed;left:50%;bottom:88px;transform:translateX(-50%);width:min(560px,calc(100% - 28px));box-sizing:border-box;padding:7px;display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:6px;background:#f3dfb0;border:4px solid #8a4b1f;box-shadow:0 0 0 3px #3b2212,0 12px 26px rgba(0,0,0,.45)}.panel[hidden]{display:none}
+.panel button{padding:4px 2px;min-height:50px;line-height:1;display:grid;align-content:center;justify-items:center;gap:2px}.panel small{font-size:17px;color:#6d4522}.panel [style]:before{content:'';width:14px;height:14px;border:2px solid #3b2212;background:var(--c)}#places{grid-template-columns:repeat(4,minmax(0,1fr))}#mine{grid-template-columns:repeat(3,minmax(0,1fr))}#places button{min-height:46px}#places button:last-child{grid-column:span 2}
+@media(max-width:620px){#bar button{flex-direction:column;gap:0;font-size:20px;line-height:1;min-height:56px}.panel{bottom:98px}#places{grid-template-columns:repeat(3,minmax(0,1fr))}#places button:last-child{grid-column:1/-1}}
+body.low .panel,.diving .panel{display:none}#nav .in{display:none}.diving #nav .in,body.low #nav .in{display:grid}@media(max-width:620px){.shopping #nav .in{display:grid}.shopping .panel{display:none}}
 button{font:22px 'VT323',monospace;color:#3b2212;background:#ffe9b8;border:3px solid #3b2212;min-height:44px;padding:4px 18px;cursor:pointer}
 button[aria-pressed=true]{background:#ffd54f}
 #card{left:50%;top:50%;transform:translate(-50%,-100%);display:none;width:280px;max-width:calc(100% - 24px);padding:0;background:#4a2a14;color:#fff4d6;border-color:#ffb627;box-shadow:0 0 0 3px #3b2212,0 10px 24px rgba(0,0,0,.45);font-size:17px;line-height:1.05}
@@ -154,9 +154,9 @@ body.low #card{width:calc(100% - 24px);box-sizing:border-box}body.low #bar{visib
 <button data-sheet="mine" aria-expanded="false" aria-controls="mine"><span>My farm</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15 4 9.5a4 4 0 0 1 8-1.5 4 4 0 0 1 8 1.5C20 15 12 20 12 20z"/></svg><em></em></button>
 <button id="seek-open" aria-expanded="false" aria-controls="seek" title="Search ( / )"><span>Search</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg></button>
 </nav>
-<div class="sheet" id="seasons" role="group" aria-label="Season" hidden></div>
-<div class="sheet" id="places" role="group" aria-label="Places" hidden></div>
-<div class="sheet" id="mine" role="group" aria-label="My farm" hidden></div>
+<div class="panel" id="seasons" role="group" aria-label="Season" hidden></div>
+<div class="panel" id="places" role="group" aria-label="Places" hidden></div>
+<div class="panel" id="mine" role="group" aria-label="My farm" hidden></div>
 <div class="box tray" id="dive" hidden></div>
 <div class="box tray" id="pit" hidden></div>
 <div class="box tray" id="rooms" hidden></div>
@@ -1868,7 +1868,7 @@ function highlight(r){ // colour the valley for a season and fly to its field; A
   mark();
 }
 const mark=()=>{ // light up where you are, and put the season's name on its button
-  for(const b of document.querySelectorAll('.sheet button'))b.setAttribute('aria-pressed',b.dataset.season?+b.dataset.season===season&&visiting<2:visiting!==0&&+b.dataset.to===visiting&&(visiting!==2||(b.firstChild.textContent==='Today')===Workshop.isToday()));
+  for(const b of document.querySelectorAll('.panel button'))b.setAttribute('aria-pressed',b.dataset.season?+b.dataset.season===season&&visiting<2:visiting!==0&&+b.dataset.to===visiting&&(visiting!==2||(b.firstChild.textContent==='Today')===Workshop.isToday()));
   bar.querySelector('[data-sheet=seasons] span').textContent=season?SEASONS[season-1]:'Season';
 };
 function visit(side){
@@ -2192,7 +2192,7 @@ const letGo=()=>{if(glide){glide=null;level=controls.target.y;}};
 controls.addEventListener('start',letGo);canvas.addEventListener('wheel',letGo,{passive:true});
 const bar=document.getElementById('bar');
 // four buttons. Season, Map and My farm each open a small panel above the bar, one at a time
-const sheets=[...document.querySelectorAll('.sheet')],openers=[...bar.querySelectorAll('[data-sheet]')];
+const sheets=[...document.querySelectorAll('.panel')],openers=[...bar.querySelectorAll('[data-sheet]')];
 const put_=(sheet,name,to,go,color)=>{const b=document.createElement('button');b.append(name);if(color){b.style.setProperty('--c',color);b.dataset.season=to;}else b.dataset.to=to;b.onclick=go;document.getElementById(sheet).append(b);return b;};
 ['All',...SEASONS].forEach((n,j)=>put_('seasons',n,j,()=>highlight(j-1),j?TINT[j-1]:'#fff4d6')); // stays open, so you can try them one after the other
 const leaveFor=go=>()=>{closeSheet();go();};
@@ -2212,7 +2212,7 @@ function openSheet(id,keys){
   if(keys)(s.querySelector('[aria-pressed=true]')||s.firstElementChild).focus(); // opened from the keyboard: straight into it
 }
 bar.addEventListener('click',e=>{const b=e.target.closest('[data-sheet]');if(b)openSheet(b.dataset.sheet,!e.detail);});
-addEventListener('pointerdown',e=>{if(!e.target.closest('.sheet,#bar'))closeSheet();},true); // a tap anywhere else
+addEventListener('pointerdown',e=>{if(!e.target.closest('.panel,#bar'))closeSheet();},true); // a tap anywhere else
 addEventListener('keydown',e=>{if(e.key==='Escape'&&closeSheet(true))e.stopImmediatePropagation();},true);
 let closeSeek=()=>{};
 const zones=DATA.flatMap((row,r)=>row.map(([n,v],i)=>{
