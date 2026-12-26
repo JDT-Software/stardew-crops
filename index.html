@@ -186,8 +186,8 @@ body.low #card{width:calc(100% - 24px);box-sizing:border-box}body.low #bar{visib
 <script src="workshop.js?v=14"></script>
 <script src="today.js?v=6"></script>
 <script src="villagers.js?v=2"></script>
-<script src="people.js?v=8"></script>
-<script src="folk.js?v=7"></script>
+<script src="people.js?v=9"></script>
+<script src="folk.js?v=8"></script>
 <script src="scenery-data.js?v=5"></script>
 <script src="fish-data.js?v=2"></script>
 <script src="fishing.js?v=4"></script>
@@ -195,7 +195,7 @@ body.low #card{width:calc(100% - 24px);box-sizing:border-box}body.low #bar{visib
 <script src="hall-data.js?v=2"></script>
 <script src="hall.js?v=5"></script>
 <script src="tavern-data.js?v=3"></script>
-<script src="tavern.js?v=6"></script>
+<script src="tavern.js?v=7"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -1290,14 +1290,16 @@ function cakes(){
     const hit=new THREE.Mesh(new THREE.BoxGeometry(1,1.6,1).translate(0,0.8,0),reach);hit.visible=false;hit.userData={folk:o,name};g.add(hit);treats.push(hit);(inside?Tavern.root:scene).add(g);
   }
 }
-const wear=(bone,name)=>{const m=new THREE.Mesh(piece(name,'GEAR'),carvedPaint);bone.add(m);return m;};
+const dyes={}; // hair and beards are nearly white, and take on the colour of whoever wears them
+const dye=c=>dyes[c]||(dyes[c]=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true,color:new THREE.Color(c).lerp(new THREE.Color('#fff'),0.08)}));
+const wear=(bone,name,hair)=>{const m=new THREE.Mesh(piece(name,'GEAR'),hair?dye(hair):carvedPaint);bone.add(m);return m;};
 let arrived=null; // only once, whoever asks first
 const arrive=()=>arrived||(arrived=People.load().then(()=>{hire();Folk.arrive({THREE,scene,standAt,wear,landY,LAKE,HALL,out,G,shade:()=>{renderer.shadowMap.needsUpdate=true;}});cakes();}).catch(()=>{}));
 let smithy=null; // the smith, once the people have loaded
 const HIT=17.3,UP=11; // frames of the chop: the hammer flat on the bar, and held high
 function hire(){
-  smithy=People.make({body:'Barbarian',head:'Mage',skin:'#e3a77e',hair:'#ece9e2',top:'#3b8f9c',trim:'#7a4a2b',belt:'#8a5a36',pants:'#54433a',boots:'#3f2c20'});
-  wear(smithy.bones.head,'goggles');smithy.tool=wear(smithy.bones.handslotr,'hammer');smithy.tool.rotation.z=-0.7; // held so the hammer lands flat
+  smithy=People.make({body:'Barbarian',head:'Barbarian',skin:'#e3a77e',hair:'#ece9e2',top:'#3b8f9c',trim:'#7a4a2b',belt:'#8a5a36',pants:'#54433a',boots:'#3f2c20'});
+  wear(smithy.bones.head,'goggles');wear(smithy.bones.head,'plait','#ece9e2');smithy.tool=wear(smithy.bones.handslotr,'hammer');smithy.tool.rotation.z=-0.7; // held so the hammer lands flat
   const [x,z]=out(SHOP,-0.5,0.1);
   standAt({name:'The smith',line:'Looking for Clint? He runs the smithy in town.',knows:['Clint'],turn:SHOP.turn+0.42,tilt:0.16,far:7.2,spot:new THREE.Vector3(x,G+1.9,z)},smithy,1.45,[-1.62,0.25,-0.55]);
   smithy.g.rotation.y=1.7;forge.add(smithy.g);smithy.play('1H_Melee_Attack_Chop');swing(0);
@@ -2042,7 +2044,7 @@ const place_=(id,name)=>{
   return foe?{what:'Dropped by '+foe.name,go:()=>dig(foe)}:null;
 };
 Hall.start({...KIT,piece,merge:mergeGeometries,place:place_,have:(id,q)=>Workshop.have(id,q),names:Workshop.ITEM,hints:Workshop.HINT,chest:n=>land(()=>Workshop.open({chest:n})),cropName:id=>crops_[id],crop:id=>models[id],unsign(l){l.parent.remove(l);signs.splice(signs.indexOf(l),1);l.geometry.dispose();}});}
-Tavern.start({...KIT,piece,treats:()=>treats.filter(t=>t.parent.parent===Tavern.root),merge:mergeGeometries,standAt,meet,people:arrive,talking:()=>!!tracking});
+Tavern.start({...KIT,piece,dress:wear,treats:()=>treats.filter(t=>t.parent.parent===Tavern.root),merge:mergeGeometries,standAt,meet,people:arrive,talking:()=>!!tracking});
 Mines.start({...KIT,weld,nub,curl,cone,tube,block,chunk,beam,turned,post,rail,crate,barrel,lantern,L,plume,eye,both,coat,speckle,vary,tone,outline,HONEY,PALE,DARK,shine,hen:henInHat,span:()=>halfView(),moved(){}});
 {const m=clump(Mines.cart()),h=henInHat();m.rotation.y=Math.PI/2;h.scale.setScalar(0.66);h.position.set(0,0.86,0);m.castShadow=true;trolley.g.add(m,h);trolley.hen=h;const base=new THREE.Group();base.position.set(PIT.x,G+0.15,PIT.z);base.rotation.y=PIT.turn;base.add(trolley.g);scene.add(base);trolley.g.position.z=-1.6;trolley.g.visible=false;}
 Fishing.fromSave();

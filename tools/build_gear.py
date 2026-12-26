@@ -128,5 +128,28 @@ def cake(): # pink icing over a cream cake, with cherries and one candle
         [(P(turned([(0,.33),(.026,.33),(.026,.52),(0,.52)],7)),'8fd0e8'),(P(turned([(0,.53),(.03,.56),(.022,.6),(0,.66)],6)),'ffc23d')]
 def cakestand(): # a little round table for it
     return [(P(turned([(0,.72),(.44,.72),(.46,.76),(.44,.8),(0,.8)],14)),'b9793c'),(P(turned([(0,.05),(.07,.05),(.05,.4),(.08,.72),(0,.72)],8)),'8a5a2f'),(P(turned([(0,0),(.27,0),(.24,.06),(0,.08)],10)),'8a5a2f')]
-G={'cake':cake(),'cakestand':cakestand(),'beret':beret(),'ring':ring(),'mushroom':shroom((0,0,0),1.5,'c9392f'),'basket':basket(),'brim':brim(),'pack':pack_(),'staff':staff(),'chart':chart(),'postcap':postcap(),'satchel':satchel(),'letter':letter(),'beanie':beanie(),'mug':mug(),'bench':bench(),'kerchief':kerchief(),'can':can(),'patch':patch(),'sprig':sprig(),'cart':cart(),'helmet':helmet(),'lantern':lantern(),'glow':glow(),'cap':cap(),'saw':saw(),'trestle':trestle(),'fork':fork(),'forkful':forkful(),'stack':stack(),'straw':straw(),'goggles':goggles(),'hammer':hammer(),'rod':rod(),'bobber':bobber(),'sunhat':sunhat(),'pail':pail(),'shell':[conch((0,0,.06),(82,0,0))],'shell2':[conch((0,0,.06),(82,0,60),'f3e2c4','d9b98c')]}
+# ---------- hair and beards. Measured from the head bone and nearly white, because the page paints them in each person's own hair colour ----------
+def lock(x,y,z): return ('ffffff','ececec','dcdcdc')[int(noise(round(x*9),round(y*9),round(z*9))*3)]
+def tuft(r,k,m,rot=None,sub=1): return (P('icosphere(%.3f,subdiv=%d) | scale(%.2f,%.2f,%.2f)'%((r,sub)+k),m,[rot] if rot else None),lock)
+def jaw(low,top,side,cheek,out=1): # a beard round the jaw: how low it hangs at the chin, its top edge under the mouth, and the same two at the ears
+    def f(x,y,z):
+        a=abs(math.degrees(math.atan2(x,-y)));k=min(1,a/72)**1.6;r=.62 if a>96 else out*(1+.05*math.cos(a*.19));return x*r,y*r,(low+(side-low)*k)+((top+(cheek-top)*k)-(low+(side-low)*k))*z
+    return (P(turned([(.24,0),(.36,.02),(.445,.4),(.455,.75),(.42,1),(.24,1)],20)),lock,{'warp':f})
+def handlebar(): return [tuft(.1,(1.35,.62,.62),(s*.105,-.445,.195),(0,s*14,s*-14)) for s in(-1,1)]+[tuft(.052,(1.5,.8,.8),(s*.25,-.405,.215),(0,-s*38,s*-24),0) for s in(-1,1)]
+def walrus(): return [tuft(.115,(1.25,.7,.95),(s*.095,-.45,.17),(0,s*24,s*-12)) for s in(-1,1)]+[tuft(.07,(1,.8,1.4),(s*.205,-.415,.09),(0,s*12,0),0) for s in(-1,1)]
+def goatee(): return [tuft(.115,(1,.72,1.25),(0,-.375,-.035)),tuft(.06,(1,.8,1.2),(0,-.37,-.17),None,0)]+[tuft(.06,(1.3,.6,.5),(s*.07,-.45,.205),(0,s*18,s*-12),0) for s in(-1,1)]
+def stubbybeard(): return [jaw(-.09,.105,.02,.36)]+[tuft(.075,(1.4,.55,.5),(s*.085,-.44,.2),(0,s*20,s*-14),0) for s in(-1,1)]
+def chinstrap(): return [jaw(-.08,.06,.03,.38,.985)]
+def bigbeard(): return [jaw(-.34,.105,-.02,.34,1.04)]+[tuft(.1,(1.3,.6,.65),(s*.1,-.45,.185),(0,s*20,s*-14)) for s in(-1,1)]
+def chops(): return [tuft(.15,(.5,.85,1.25),(s*.365,-.17,.16),(0,0,s*-14)) for s in(-1,1)]
+def plait(): return [tuft(.1-.014*n,(1,.85,.95),(0,-.47+.01*n,-.13-.13*n)) for n in range(3)]+[(P(turned([(0,-.03),(.07,-.03),(.07,.03),(0,.03)],7),(0,-.44,-.47)),'8a8a8a'),tuft(.06,(1,.9,1.3),(0,-.44,-.55),None,0)]
+def curls(): # springy hair that shows all round under a hat
+    return [tuft(.135+.02*(n%2),(1,1,1),(.455*math.sin(math.radians(a)),-.455*math.cos(math.radians(a)),z),None,1 if a<120 or a>240 else 0) for z,by in((.5,0),(.3,14),(.1,4)) for n,a in enumerate(range(62+by,300-by,29))]
+def shortcurls(): return [tuft(.115,(1,1,1),(.45*math.sin(math.radians(a)),-.45*math.cos(math.radians(a)),z),None,0) for z,by in((.52,0),(.34,12)) for a in range(68+by,294-by,27)]
+def braids():
+    p=[]
+    for s in(-1,1):
+        p+=[tuft(.108-.008*n,(1,.95,.9),(s*(.425+.012*n),-.17-.03*n,.17-.13*n)) for n in range(5)]+[(P(turned([(0,-.03),(.062,-.03),(.062,.03),(0,.03)],7),(s*.48,-.3,-.465)),'8a8a8a'),tuft(.07,(1,.9,1.35),(s*.485,-.305,-.55),None,0)]
+    return p
+G={'handlebar':handlebar(),'walrus':walrus(),'goatee':goatee(),'stubbybeard':stubbybeard(),'chinstrap':chinstrap(),'bigbeard':bigbeard(),'chops':chops(),'plait':plait(),'curls':curls(),'shortcurls':shortcurls(),'braids':braids(),'cake':cake(),'cakestand':cakestand(),'beret':beret(),'ring':ring(),'mushroom':shroom((0,0,0),1.5,'c9392f'),'basket':basket(),'brim':brim(),'pack':pack_(),'staff':staff(),'chart':chart(),'postcap':postcap(),'satchel':satchel(),'letter':letter(),'beanie':beanie(),'mug':mug(),'bench':bench(),'kerchief':kerchief(),'can':can(),'patch':patch(),'sprig':sprig(),'cart':cart(),'helmet':helmet(),'lantern':lantern(),'glow':glow(),'cap':cap(),'saw':saw(),'trestle':trestle(),'fork':fork(),'forkful':forkful(),'stack':stack(),'straw':straw(),'goggles':goggles(),'hammer':hammer(),'rod':rod(),'bobber':bobber(),'sunhat':sunhat(),'pail':pail(),'shell':[conch((0,0,.06),(82,0,0))],'shell2':[conch((0,0,.06),(82,0,60),'f3e2c4','d9b98c')]}
 if __name__=='__main__':pack(G,'gear-data.js','GEAR','hats and tools')

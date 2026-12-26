@@ -39,10 +39,10 @@ API.start=kit=>{
       if(s>0){B.handslotr.getWorldPosition(rest);B.head.getWorldPosition(lips).add(lift);bring(p,'r',rest.lerp(lips,s));}cup.hold(-s*0.75);});
   }
   function barkeeper(){ // behind the bar, on the step
-    const p=People.make({body:'Knight',head:'Rogue',skin:'#74492f',hair:'#241a18',top:'#2f8a8b',trim:'#f1e6c8',belt:'#7a4a2b',pants:'#4a3b33',pin:'#e0b24a'});
-    kit.standAt({name:'The barkeeper',line:'Gus runs the saloon in town. Emily works there most evenings.',knows:['Gus','Emily'],turn:-0.24,tilt:0.1,far:6.4,spot:V(1.35,1.9,-2.05),hat:0.05},p,1,[1.3,0.3,-2.44],0.02,people);
+    const p=People.make({body:'Knight',head:'Knight',skin:'#74492f',hair:'#241a18',top:'#2f8a8b',trim:'#f1e6c8',belt:'#7a4a2b',pants:'#4a3b33',pin:'#e0b24a'});
+    kit.standAt({name:'The barkeeper',line:'Gus runs the saloon in town. He’s behind the bar from noon to midnight.',knows:['Gus'],turn:-0.24,tilt:0.1,far:6.4,spot:V(1.35,1.9,-2.05),hat:0.05},p,1,[1.3,0.3,-2.44],0.02,people);
     root.add(p.g);const B=p.bones,{reach,level,bring}=Folk.hands,arm=reach(p),names=['upperarmr','lowerarmr','wristr','handr'],own=names.map(n=>B[n].quaternion.clone()),to=V();
-    wear(B.head,'bandana');const rag=level(B.handslotr,g=>wear(g,'rag'),0);p.play('Idle');p.mixer.setTime(0);names.forEach((n,i)=>own[i].copy(B[n].quaternion));
+    wear(B.head,'bandana');kit.dress(B.head,'stubbybeard','#241a18');const rag=level(B.handslotr,g=>wear(g,'rag'),0);p.play('Idle');p.mixer.setTime(0);names.forEach((n,i)=>own[i].copy(B[n].quaternion));
     live(p,t=>{ // wipes the bar for a while, then has a rest
       names.forEach((n,i)=>B[n].quaternion.copy(own[i]));p.mixer.setTime(t*0.8);names.forEach((n,i)=>own[i].copy(B[n].quaternion));
       const w=swell(t%11,2,9);if(w>0){arm();p.g.updateMatrixWorld(true);bring(p,'r',to.set(1.02+Math.cos(t*3.2)*0.17,BAR+0.09,-1.93+Math.sin(t*3.2)*0.07));names.forEach((n,i)=>B[n].quaternion.slerpQuaternions(own[i],B[n].quaternion.clone(),w));}
@@ -50,9 +50,9 @@ API.start=kit=>{
     });
   }
   function regular(){ // on a stool, back against the bar
-    const p=People.make({body:'Rogue',head:'Barbarian',skin:'#e3ab86',hair:'#ece7dc',top:'#d99a34',collar:'#b5533c',belt:'#6b4024',straps:'#8a5a36',pants:'#5a4a3a',boots:'#4a3226',gloves:'#e3ab86'}),B=p.bones,turn=0.2,{reach,level}=Folk.hands;
+    const p=People.make({body:'Rogue',head:'Rogue',skin:'#e3ab86',hair:'#cfcac4',top:'#d99a34',collar:'#b5533c',belt:'#6b4024',straps:'#8a5a36',pants:'#5a4a3a',boots:'#4a3226',gloves:'#e3ab86'}),B=p.bones,turn=0.2,{reach,level}=Folk.hands;
     const arm=reach(p);p.play('Sit_Chair_Idle');p.mixer.setTime(0);p.g.updateMatrixWorld(true);const y=SEAT-(B.hips.getWorldPosition(V()).y-0.2);
-    kit.standAt({name:'The regular',line:'Pam’s in the town saloon every evening.',knows:['Pam'],turn:0.05,tilt:0.12,far:6.2,spot:V(-0.7,1.7,-0.4),hat:0.05},p,1,[-0.9,y,-0.45],(0.02-y),people);
+    kit.standAt({name:'The regular',line:'Pam’s in the town saloon every evening. Emily works there, and lives with Haley.',knows:['Pam','Emily','Haley'],turn:0.05,tilt:0.12,far:6.2,spot:V(-0.7,1.7,-0.4),hat:0.05},p,1,[-0.9,y,-0.45],(0.02-y),people);
     p.g.rotation.y=turn;root.add(p.g);wear(B.head,'flatcap');const cup=level(B.handslotr,g=>wear(g,'tankard'),turn);
     sipper(p,cup,arm,9,t=>p.mixer.setTime(t*0.7%3.6));
   }
@@ -60,7 +60,7 @@ API.start=kit=>{
   function reader(){ // by the fire with a book
     const p=People.make({body:'Barbarian',head:'Knight',skin:'#edbd9b',hair:'#8f8a86',top:'#e9dfc8',trim:'#c23a35',belt:'#6b4024',pants:'#5b6f8f',boots:'#6b4024'}),B=p.bones,arm=Folk.hands.reach(p),turn=READER[4],at=sit(p,READER,0.52,0.52);
     kit.standAt({name:'The reader by the fire',line:'Shane lives at Marnie’s Ranch, and spends most evenings in the saloon.',knows:['Shane'],turn:0.2,tilt:0.14,far:6,spot:V(-5.4,1.5,-0.5),hat:0.2},p,1,at,-9,people);
-    root.add(p.g);wear(B.head,'bobble');wear(B.head,'glasses');const book=Folk.hands.level(B.handslotr,g=>wear(g,'novel'),turn);
+    root.add(p.g);wear(B.head,'bobble');kit.dress(B.head,'walrus','#8f8a86');wear(B.head,'glasses');const book=Folk.hands.level(B.handslotr,g=>wear(g,'novel'),turn);
     p.play('Sit_Chair_Idle');const nod=Folk.hands.extra(p,B.head);
     live(p,t=>{nod(t*0.6%3.6,'X',0.16);B.head.rotateY(Math.sin(t*0.9)*0.07);arm();p.g.updateMatrixWorld(true);book.hold(0.45);}); // eyes along the lines
   }
@@ -71,9 +71,9 @@ API.start=kit=>{
     sipper(p,cup,arm,13,t=>p.mixer.setTime(t*0.65%3.6));
   }
   function shooter(){ // lining up a shot at the near end of the table
-    const p=People.make({body:'Rogue',head:'Mage',skin:'#c58a62',hair:'#d8d2c6',top:'#3f6fa8',collar:'#f3ead6',belt:'#3a2a24',straps:'#3a2a24',pants:'#4a4038',boots:'#8a4a32',gloves:'#c58a62'}),B=p.bones,turn=1.02;
+    const p=People.make({body:'Rogue',head:'Knight',skin:'#c58a62',hair:'#d8d2c6',top:'#3f6fa8',collar:'#f3ead6',belt:'#3a2a24',straps:'#3a2a24',pants:'#4a4038',boots:'#8a4a32',gloves:'#c58a62'}),B=p.bones,turn=1.02;
     kit.standAt({name:'The pool player taking a shot',line:'Sam plays pool in the town saloon on weekends, and guitar at home.',knows:['Sam'],turn:0,tilt:0.16,far:6.2,spot:V(2.9,1.5,1.2),hat:0.05},p,1,[CUE.x-1.36,0,CUE.z-0.42],0.02,people);
-    p.g.rotation.y=turn;root.add(p.g);wear(B.head,'visor');const arm=Folk.hands.reach(p),both=Folk.hands.reach(p,['upperarml','lowerarml','wristl','handl']);p.play('2H_Ranged_Aiming');p.mixer.setTime(0.8);p.g.updateMatrixWorld(true);
+    p.g.rotation.y=turn;root.add(p.g);wear(B.head,'visor');kit.dress(B.head,'handlebar','#d8d2c6');const arm=Folk.hands.reach(p),both=Folk.hands.reach(p,['upperarml','lowerarml','wristl','handl']);p.play('2H_Ranged_Aiming');p.mixer.setTime(0.8);p.g.updateMatrixWorld(true);
     const stick=wear(root,'cue'),hand=B.handslotr.getWorldPosition(V()),way=CUE.clone().sub(hand).normalize(),to=V(),look=Folk.hands.extra(p,B.head);stick.quaternion.setFromUnitVectors(V(0,1,0),way);
     live(p,t=>{ // a few slow strokes, never quite touching the ball, then another look
       const c=t%10,back=0.05+swell(c,1,7,1)*0.13*(1-Math.cos(c*2.4))/2;look(0.8,'Y',swell(c,7.4,9.6)*0.35);arm();both();p.g.updateMatrixWorld(true);
@@ -96,7 +96,7 @@ API.start=kit=>{
   ways.innerHTML=Object.entries(SPOTS).map(([k,[name]])=>`<button data-spot="${k}">${name}</button>`).join('');
   ways.addEventListener('click',e=>{const b=e.target.closest('button');if(b){spot=b.dataset.spot;mark();kit.stepBack();}}); // stepBack takes the camera there
   // whose knower sits where, so you can be taken there before anyone has loaded
-  const WHERE={Gus:'bar',Emily:'bar',Pam:'bar',Shane:'fire',Abigail:'fire',Sam:'pool',Sebastian:'pool'};
+  const WHERE={Gus:'bar',Emily:'bar',Pam:'bar',Haley:'bar',Shane:'fire',Abigail:'fire',Sam:'pool',Sebastian:'pool'};
   Object.assign(API,{root,people,WHERE,ready:()=>come(),look(to){spot=narrow()?to:'room';mark();},at:()=>V(...here().slice(1,4)),
     far:(tall,wide,cover)=>2.6+Math.max(here()[5]/tall/(1-cover),here()[4]/wide),
     show(){open=true;spot='room';mark();if(!built)build();come();box.hidden=false;},hide(){open=false;box.classList.remove('hooked');box.hidden=true;},isOpen:()=>open,
