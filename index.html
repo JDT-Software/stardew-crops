@@ -187,7 +187,7 @@ body.low #card{width:calc(100% - 24px);box-sizing:border-box}body.low #bar{visib
 <script src="today.js?v=6"></script>
 <script src="villagers.js?v=2"></script>
 <script src="people.js?v=9"></script>
-<script src="folk.js?v=8"></script>
+<script src="folk.js?v=9"></script>
 <script src="scenery-data.js?v=5"></script>
 <script src="fish-data.js?v=2"></script>
 <script src="fishing.js?v=4"></script>
@@ -204,9 +204,9 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
 // the lie of the land: where each field, pen and the workshop sits, and how far it is turned. Nothing is quite square-on
-const PLOTS=[{x:-7,z:-20,turn:.09},{x:6,z:-1,turn:-.08},{x:-8,z:17.5,turn:.07}]; // spring, summer, fall
-const YARDS=[[{x:-31,z:20.5,turn:.1},{x:-23.5,z:0.5,turn:-.12},{x:-31,z:-21,turn:.09}],[{x:31.5,z:17.5,turn:-.1},{x:30,z:-1.5,turn:.13},{x:22.5,z:-21,turn:-.07}]]; // barns, then coops, smallest first
-const SHOP={x:14.5,z:16.6,turn:-.14};
+const PLOTS=[{x:-9,z:-30,turn:.09},{x:8,z:0,turn:-.08},{x:-10,z:29,turn:.07}]; // spring, summer, fall
+const YARDS=[[{x:-50,z:33,turn:.1},{x:-42,z:1,turn:-.12},{x:-49,z:-31,turn:.09}],[{x:51,z:31,turn:-.1},{x:49,z:-2,turn:.13},{x:41,z:-33,turn:-.07}]]; // barns, then coops, smallest first
+const SHOP={x:28,z:28,turn:-.14};
 const out=(o,x,z)=>[o.x+x*Math.cos(o.turn)+z*Math.sin(o.turn),o.z-x*Math.sin(o.turn)+z*Math.cos(o.turn)]; // from a plot's own grid to the farm
 const into=(o,x,z)=>[(x-o.x)*Math.cos(o.turn)-(z-o.z)*Math.sin(o.turn),(x-o.x)*Math.sin(o.turn)+(z-o.z)*Math.cos(o.turn)]; // and back
 const laid=(o,list)=>list.map(([x,y,z,w,h,d,shade=1,turn=0,lean=0])=>{const [a,b]=out(o,x,z);return[a,y,b,w,h,d,shade,turn+o.turn,lean];});
@@ -274,7 +274,7 @@ const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(50,1,0.5,700);
 const controls=new OrbitControls(camera,canvas);
 Object.assign(controls,{enableDamping:true,dampingFactor:0.09,rotateSpeed:0.55,zoomSpeed:0.9,panSpeed:1.1,
-  minPolarAngle:0.25,maxPolarAngle:1.47,minDistance:2.6,maxDistance:90,
+  minPolarAngle:0.25,maxPolarAngle:1.47,minDistance:2.6,maxDistance:130,
   zoomToCursor:true,          // zoom towards whatever you point at
   screenSpacePanning:false}); // panning slides along the ground
 
@@ -308,8 +308,8 @@ const mix={};for(const k in LIGHT)mix[k]=LIGHT[k][0];
 const target=new THREE.Color();
 const hemi=new THREE.HemisphereLight(0xffffff,0x6b8f4e,1.6);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff1cf,1.8);sun.castShadow=true;scene.add(sun);
-Object.assign(sun.shadow.camera,{left:-56,right:56,top:54,bottom:-54,near:1,far:160});sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.05;
-scene.fog=new THREE.Fog('#d3efff',95,330);
+Object.assign(sun.shadow.camera,{left:-84,right:84,top:84,bottom:-84,near:1,far:330});sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.05;
+scene.fog=new THREE.Fog('#d3efff',140,450);
 const sky=new THREE.Mesh(new THREE.SphereGeometry(420,24,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
   uniforms:{top:{value:blend.skyTop},low:{value:blend.skyLow}},
   vertexShader:'varying float h;void main(){h=normalize(position).y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -351,15 +351,15 @@ const coneUp=n=>new THREE.ConeGeometry(0.5,1,n,1,true).translate(0,0.5,0);
 const peaks=[];
 for(let n=0;n<26;n++){
   const a=n/26*Math.PI*2+(rnd()-0.5)*0.16,far=n%2;
-  peaks.push([Math.cos(a)*(far?142:112),Math.sin(a)*(far?142:112),far?22+rnd()*15:11+rnd()*9,far?32+rnd()*10:24+rnd()*8]);
+  peaks.push([Math.cos(a)*(far?190:156),Math.sin(a)*(far?190:156),far?22+rnd()*15:11+rnd()*9,far?32+rnd()*10:24+rnd()*8]);
 }
-const STEP=6.5,SIDE=30,grid=[];
+const STEP=8.8,SIDE=30,grid=[];
 for(let a=-SIDE;a<=SIDE;a++)for(let b=-SIDE;b<=SIDE;b++){
   const wild=Math.hypot(a*STEP,b*STEP)>30?1:0;
   const x=a*STEP+(rnd()-0.5)*4*wild,z=b*STEP+(rnd()-0.5)*4*wild,d=Math.hypot(x,z);
   let h=0;for(const [px,pz,top,wide] of peaks)h=Math.max(h,top*(1-Math.hypot(x-px,z-pz)/wide));
-  h=(h+rnd()*3.4)*Math.min(1,Math.max(0,(d-74)/18));
-  h+=d>50?rnd()*0.55*Math.min(1,(d-50)/12):0;
+  h=(h+rnd()*3.4)*Math.min(1,Math.max(0,(d-108)/22));
+  h+=d>76?rnd()*0.55*Math.min(1,(d-76)/12):0;
   grid.push([x,h,z]);
 }
 const at=(a,b)=>grid[(a+SIDE)*(SIDE*2+1)+b+SIDE];
@@ -370,11 +370,11 @@ const landY=(x,z)=>{ // height of the land at a spot, from its nearest corners
 const faces={ground:[],hill:[],rock:[],snow:[]};
 function face(p,q,r){
   const mid=(p[1]+q[1]+r[1])/3,far=Math.hypot(p[0]+q[0]+r[0],p[2]+q[2]+r[2])/3;
-  faces[mid>17.5+rnd()*3?'snow':mid>7+rnd()*2.5?'rock':far>76?'hill':'ground'].push(p,q,r);
+  faces[mid>17.5+rnd()*3?'snow':mid>7+rnd()*2.5?'rock':far>110?'hill':'ground'].push(p,q,r);
 }
 for(let a=-SIDE;a<SIDE;a++)for(let b=-SIDE;b<SIDE;b++){
   const p=at(a,b),q=at(a+1,b),r=at(a+1,b+1),s=at(a,b+1);
-  const near=Math.hypot(p[0],p[2])<72,mid=(a,b)=>[0,1,2].map(i=>(a[i]+b[i])/2);
+  const near=Math.hypot(p[0],p[2])<104,mid=(a,b)=>[0,1,2].map(i=>(a[i]+b[i])/2);
   const lay=(a,b,c,n=near?phone?1:2:0)=>{if(!n){face(a,b,c);return;}const d=mid(a,b),e=mid(b,c),f=mid(c,a);lay(a,d,f,n-1);lay(d,b,e,n-1);lay(f,e,c,n-1);lay(d,e,f,n-1);}; // smaller patches near the farm, so the grass has some life
   if((a+b)%2){lay(p,s,r);lay(p,r,q);}else{lay(p,s,q);lay(q,s,r);}
 }
@@ -393,10 +393,10 @@ put(new THREE.CircleGeometry(400,40),'ground',0,G-1,0).rotation.x=-Math.PI/2;
 const PEN={w:7,d:5.8},FIELD={w:12,d:5.8};
 const pens=[-1,1].flatMap((side,s)=>YARDS[s].map((o,tier)=>({side,tier,...o})));
 const POND={r:3.1};[POND.x,POND.z]=out(pens[4],2.6,0);
-const LAKE={x:4,z:-42,w:10,d:5.6,shells:[10.3,-47.75]}; // the way down to the fish
-const PIT={x:-17,z:-41,turn:0.34}; // the way into the mountain
-const HALL={x:24,z:-38,turn:-0.28}; // the Community Center, right of the lake
-const TAVERN={x:-0.5,z:-55,turn:0.1}; // our own tavern, behind the lake
+const LAKE={x:5,z:-64,w:10,d:5.6,shells:[11.3,-69.75]}; // the way down to the fish
+const PIT={x:-30,z:-62,turn:0.34}; // the way into the mountain
+const HALL={x:40,z:-62,turn:-0.28}; // the Community Center, right of the lake
+const TAVERN={x:-1,z:-84,turn:0.1}; // our own tavern, behind the lake
 const within=(o,x,z,w,d)=>{const [a,b]=into(o,x,z);return Math.abs(a)<w&&Math.abs(b)<d;};
 // models sculpted with Sculta and packed by tools/pack.py: SCENERY is the fences, gates, lampposts and bricks, CROPS is the crops
 const opened={},cut_={};
@@ -443,27 +443,30 @@ function run(posts,rails,o,x0,z0,x1,z1,heights,ends=[1,1]){
 // dirt lanes that wander from the valley to every gate: [half width, points along the way]
 const gate=PLOTS.map(o=>out(o,0,FIELD.d-0.4));
 const LANES=[
-  [1.15,[10,62],[6,50],[9.6,39],[6.2,30],[7,21],[5.4,13.5],[6.5,8.8],gate[1]],
-  [0.95,[6.4,31],[1,28.4],[-4.6,27.4],gate[2]],
-  [0.85,[-4.2,27.5],[-12,29.2],[-19.5,27.4],[-24.6,22.5]],
-  [1,[6.3,9.4],[0.5,7],[-6.4,8],[-11,4.4],[-12.2,-2],[-9.4,-8.2],gate[0]],
-  [0.8,[-11.6,1.6],[-14,2.6],[-17,1.4]],
-  [0.85,[-10,-7.6],[-16.5,-11.6],[-23,-11.2],[-27.6,-15.6]],
-  [0.9,[-8.6,-9.8],[0,-11.6],[8.5,-10.2],[16.5,-10.6],[21.4,-15.6]],
-  [0.8,[15,-10.5],[19.2,-7.4],[23.2,-3]],
-  [0.95,[7,22.4],[11.5,24.6],[18,24.4],[25,20.2]],
-  [0.8,[-17,-11.6],[-21,-17],[-20.5,-24.5],[-15,-29],[-6,-30.4],[1.6,-32.4],[4,-36.2]],
-  [0.8,[-14.6,-29.2],[-16.2,-31.6],[-15.9,-35]]];
+  [1.15,[14.3,67.4],[10.1,56.6],[16.7,47],[13.1,39.1],[17.4,31.2],[13.4,22],[12.3,13.8],gate[1]],
+  [0.95,[13.3,40],[3.4,37.7],[-5.7,37.5],gate[2]],
+  [0.85,[-5.2,37.6],[-15.7,39],[-30.2,37.5],[-42.2,34.3]],
+  [1,[12.5,15],[2.4,10.7],[-8.4,15.5],[-18.1,8],[-22.1,-2.3],[-13.6,-13.3],gate[0]],
+  [0.8,[-20.6,3.2],[-26.5,4.2],[-33.6,2.1]],
+  [0.85,[-14.9,-12.1],[-25.2,-17.5],[-37.4,-15.9],[-44.7,-25]],
+  [0.9,[-11.8,-16.4],[0.2,-17.1],[12.5,-12.2],[28.3,-16.3],[39.2,-27]],
+  [0.8,[25.1,-15.4],[32.2,-10.6],[40.5,-3.6]],
+  [0.95,[17,32.5],[23.6,35.1],[31.4,35.2],[42.7,32.5]],
+  [0.8,[-26.2,-17.3],[-33.3,-25.7],[-32.1,-35.6],[-22.3,-43.4],[-8.9,-44.4],[2.3,-51],[5.2,-57.7]],
+  [0.8,[-21.8,-43.7],[-26.1,-49],[-27.8,-55.1]]];
 const lanes=LANES.map(([wide,...pts])=>{const c=new THREE.CatmullRomCurve3(pts.map(([x,z])=>new THREE.Vector3(x,0,z)));return{wide,pts:c.getSpacedPoints(Math.ceil(c.getLength()/0.75))};});
 // the paths to the hall and the tavern are kept apart from the others: everything is set out as if they and the buildings were not there, then whatever stands in the way is left out
 const laneTo=pts=>{const c=new THREE.CatmullRomCurve3(pts.map(([x,z])=>new THREE.Vector3(x,0,z)));return{wide:0.85,pts:c.getSpacedPoints(Math.ceil(c.getLength()/0.75))};};
-const lateLanes=[laneTo([[2.7,-33.6],[7.5,-32.2],[13.5,-31],[19,-30.4],[22.3,-32.3]]),laneTo([[-6,-30.6],[-8,-34],[-8.1,-40],[-7.4,-45.5],[-4,-49],[-0.1,-50.2]])];
+const lateLanes=[laneTo([[3.8,-53.5],[11.1,-51.1],[24,-48.8],[34,-48.6],[37.9,-54.3]]),laneTo([[-9,-44.8],[-13.7,-51.7],[-15.5,-60.6],[-12.1,-68.1],[-4.9,-75.5],[-0.5,-78]])];
 const forHall=(x,z,pad=0)=>within(HALL,x,z,6.4+pad,5.6+pad)||within(TAVERN,x,z,5.7+pad,5.2+pad)||lateLanes.some(l=>l.pts.some(p=>Math.hypot(x-p.x,z-p.z)<l.wide+0.1+pad));
 const onLane=(x,z,pad=0)=>lanes.some(l=>l.pts.some(p=>Math.hypot(x-p.x,z-p.z)<l.wide+pad));
-const clear=(x,z,pad)=>PLOTS.some(o=>within(o,x,z,FIELD.w+0.4+pad,FIELD.d+0.4+pad))||onLane(x,z,0.15+pad)||within(SHOP,x,z,5.6+pad,5.4+pad)||pens.some(p=>{const [a,b]=into(p,x,z);return Math.abs(a-p.side*11)<4.6+pad&&Math.abs(b)<4+pad;})||Math.hypot(x-POND.x,z-POND.z)<POND.r+0.6+pad||Math.hypot((x-LAKE.x)/(LAKE.w+1+pad),(z-LAKE.z)/(LAKE.d+1+pad))<1||Math.hypot(x-PIT.x,z-PIT.z)<8.2+pad;
+const clear=(x,z,pad)=>PLOTS.some(o=>within(o,x,z,FIELD.w+0.4+pad,FIELD.d+0.4+pad))||onLane(x,z,0.15+pad)||within(SHOP,x,z,5.6+pad,5.4+pad)||pens.some(p=>{const [a,b]=into(p,x,z);return Math.abs(a-p.side*11)<4.6+pad&&Math.abs(b)<4+pad;})||Math.hypot(x-POND.x,z-POND.z)<POND.r+0.6+pad||Math.hypot((x-LAKE.x)/(LAKE.w+1+pad),(z-LAKE.z)/(LAKE.d+1+pad))<1||Math.hypot(x-PIT.x,z-PIT.z)<8.2+pad||kept_(x,z,pad);
+const KEEP=[[-25.5,-56.7],[-34.8,-56.2],[-50.5,22.5],[27.7,-32.6],[-16.6,19.9],[55.6,-60.5],[-8.5,-79.4],out(HALL,-6.6,4.9),out(HALL,4.3,5.6)]; // where people stand: no trees or bushes close by, or between them and you
+const LATER=[[68,-60,10],[-66,-62,12],[34,50,9]]; // kept free of trees for the Museum, the desert and the kitchen
+const kept_=(x,z,pad)=>pad>0.6&&(KEEP.some(([a,b])=>Math.abs(x-a)<3+(z-b)*0.4&&z>b-2.5&&z<b+11)||LATER.some(([a,b,r])=>Math.hypot(x-a,z-b)<r));
 const inPen=(x,z,pad)=>pens.some(p=>within(p,x,z,PEN.w+pad,PEN.d+pad));
 const facing=(x,z)=>{const [a,b]=into(SHOP,x,z);return b>0&&b<26&&Math.abs(a)<4+b*0.45;}; // keep the view into the workshop open
-const wooded=(x,z)=>!clear(x,z,2.6)&&!inPen(x,z,3)&&Math.hypot(x/50,z/34)>1;
+const wooded=(x,z)=>!clear(x,z,2.6)&&!inPen(x,z,3)&&Math.hypot(x/74,z/54)>1;
 { // the lanes themselves: sandy earth, paved with bricks laid end to end, with grass growing in from the sides
   const pos=[],col=[],bricks=[],taken={},fringe={tuftA:[],tuftB:[]},ACROSS=[-1,-0.5,0.5,1],LONG=0.6,WIDE=0.285;
   const side=(pts,n)=>{const a=pts[Math.max(0,n-1)],b=pts[Math.min(pts.length-1,n+1)],l=Math.hypot(b.x-a.x,b.z-a.z)||1;return[-(b.z-a.z)/l,(b.x-a.x)/l];};
@@ -506,8 +509,8 @@ const wooded=(x,z)=>!clear(x,z,2.6)&&!inPen(x,z,3)&&Math.hypot(x/50,z/34)>1;
 }
 seed=786185126; // keeps the grass, trees and bushes where they have always been
 const tufts={tuftA:[],tuftB:[]},blooms=noFlowers(),stones=[];
-for(let n=0;n<760;n++){
-  const x=(rnd()-0.5)*120,z=(rnd()-0.5)*120;if(clear(x,z,0))continue;
+for(let n=0;n<1500;n++){
+  const x=(rnd()-0.5)*180,z=(rnd()-0.5)*180;if(clear(x,z,0))continue;
   const y=landY(x,z)-0.03,k=rnd()<0.5?'tuftA':'tuftB';
   for(let j=0;j<3;j++)tufts[k].push([x+(rnd()-0.5)*0.4,y,z+(rnd()-0.5)*0.4,0.16,0.35+rnd()*0.5,0.16,0.9+rnd()*0.25,rnd()*6,(rnd()-0.5)*0.7]);
   if(n%5===0){const h=0.45+rnd()*0.3,bed=blooms[FLOWERS[rnd()*3|0]],f=flower(x+0.4,y,z,h,1,rnd()*6);if(!clear(x+0.4,z,0))bed.push(f);}
@@ -539,7 +542,7 @@ seed=1478793669;
 const fruit=[],trunks=[],leaves={leafA:[],leafB:[],leafC:[],pine:[]},distant={leafA:[],leafB:[],leafC:[]};
 function tree(x,z,k,y){
   const had=[trunks,fruit,...Object.values(leaves),...Object.values(distant)].map(l=>[l,l.length]);
-  const a=(Math.hypot(x,z)>46?distant:leaves)[['leafA','leafB','leafC'][rnd()*3|0]],s=0.9+rnd()*0.2,r=rnd()*6;
+  const a=(Math.hypot(x,z)>66?distant:leaves)[['leafA','leafB','leafC'][rnd()*3|0]],s=0.9+rnd()*0.2,r=rnd()*6;
   trunks.push([x,y-0.3,z,0.75*k,2.9*k,0.75*k,1,r]);
   a.push([x,y+3.1*k,z,3.1*k,2.7*k,3.1*k,s,r],[x+Math.cos(r)*0.95*k,y+2.6*k,z+Math.sin(r)*0.95*k,2.1*k,1.8*k,2.1*k,s*0.95,r*2],[x-Math.sin(r)*0.5*k,y+4.2*k,z+Math.cos(r)*0.5*k,1.9*k,1.7*k,1.9*k,s*1.07,r*3]);
   if(a===leaves.leafA||a===leaves.leafB||a===leaves.leafC){ // fuller crowns close by, with fruit on a few
@@ -554,33 +557,34 @@ const skirt=(n=phone?5:7)=>{ // one tier of a pine: a ragged hem, closed underne
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();return g;
 };
 function pine(x,z,k,y){
-  const s=0.85+rnd()*0.3,r=rnd()*6,near=Math.hypot(x,z)<78;if(forHall(x,z,1.7))return;if(near)trunks.push([x,y-0.3,z,0.7*k,1.6*k,0.7*k,0.8,r]);
-  for(let j=0;j<4;j++)leaves.pine.push([x,y+(0.6+j*1.05)*k,z,(3.1-j*0.72)*k,(1.75+(j===3?0.5:0))*k,(3.1-j*0.72)*k,s*(1+j*0.07),r+j*0.9]);
+  const s=0.85+rnd()*0.3,r=rnd()*6,near=Math.hypot(x,z)<112;if(forHall(x,z,1.7))return;if(near)trunks.push([x,y-0.3,z,0.7*k,1.6*k,0.7*k,0.8,r]);
+  const few=phone&&!near; // the far ones on a phone make do with three tiers, spread over the same height
+  for(let i=0;i<(few?3:4);i++){const j=few?i*1.5:i;leaves.pine.push([x,y+(0.6+j*1.05)*k,z,(3.1-j*0.72)*k,((few?2.25:1.75)+(j===3?(few?0:0.5):0))*k,(3.1-j*0.72)*k,s*(1+j*0.07),r+j*0.9]);}
 }
-for(let n=0;n<190;n++){
-  const a=rnd()*Math.PI*2,d=27+Math.sqrt(rnd())*50,x=Math.cos(a)*d,z=Math.sin(a)*d;
+for(let n=0;n<330;n++){
+  const a=rnd()*Math.PI*2,d=38+Math.sqrt(rnd())*72,x=Math.cos(a)*d,z=Math.sin(a)*d;
   if(!wooded(x,z)||facing(x,z))continue;
   if(rnd()<0.36)pine(x,z,0.95+rnd()*0.6,landY(x,z));else tree(x,z,0.8+rnd()*0.6,landY(x,z));
 }
 for(let n=0;n<520;n++){
-  const a=rnd()*Math.PI*2,d=78+rnd()*50,x=Math.cos(a)*d,z=Math.sin(a)*d,y=landY(x,z);
+  const a=rnd()*Math.PI*2,d=112+rnd()*62,x=Math.cos(a)*d,z=Math.sin(a)*d,y=landY(x,z);
   if(y<8)pine(x,z,1.1+rnd()*1.1,y-0.6);
 }
 { // a few trees dotted about the farm itself, kept clear of everything you tap
   const kept=[];
-  for(let n=0;n<900&&kept.length<13;n++){
-    const x=(rnd()-0.5)*88,z=(rnd()-0.5)*58;
+  for(let n=0;n<900&&kept.length<48;n++){
+    const x=(rnd()-0.5)*136,z=(rnd()-0.5)*110;
     if(clear(x,z,1.7)||inPen(x,z,1.8)||facing(x,z)||wooded(x,z)||kept.some(k=>Math.hypot(x-k[0],z-k[1])<7))continue;
     kept.push([x,z]);tree(x,z,0.55+rnd()*0.25,landY(x,z));
   }
   const bush={leafA:[],leafB:[],leafC:[]};let count=0;
-  for(let n=0;n<900&&count<34;n++){
-    const x=(rnd()-0.5)*92,z=(rnd()-0.5)*62;if(clear(x,z,0.7)||inPen(x,z,0.9)||kept.some(k=>Math.hypot(x-k[0],z-k[1])<1.6))continue;
+  for(let n=0;n<900&&count<96;n++){
+    const x=(rnd()-0.5)*140,z=(rnd()-0.5)*112;if(clear(x,z,0.7)||inPen(x,z,0.9)||kept.some(k=>Math.hypot(x-k[0],z-k[1])<1.6))continue;
     count++;const k=0.8+rnd()*0.7,s=0.85+rnd()*0.2,look=['leafA','leafB','leafC'][rnd()*3|0];bush[look].push([x,G+0.3*k,z,1.3*k,0.95*k,1.2*k,s,rnd()*6],[x+0.6*k,G+0.22*k,z+0.2,0.9*k,0.7*k,0.9*k,s*0.94,rnd()*6]);if(forHall(x,z,0.7))bush[look].length-=2;
   }
   for(const k in bush)inWay.push(many(blob(),bush[k],k,!phone));
 }
-inWay.push(many(new THREE.CylinderGeometry(0.28,0.5,1,6).translate(0,0.5,0),trunks,'#6d4320',true));
+inWay.push(many(new THREE.CylinderGeometry(0.28,0.5,1,6,1,true).translate(0,0.5,0),trunks,'#6d4320',true));
 for(const k in leaves)inWay.push(many(k==='pine'?skirt():blob(),leaves[k],k,k!=='pine'));
 many(gem(),fruit,'#d8402f');
 for(const k in distant)many(gem(),distant[k],k);
@@ -675,7 +679,7 @@ function weather(t,dt){
   calm-=dt;if(++tick%3===0||calm<=0)renderer.shadowMap.needsUpdate=true; // the sun is moving
   for(const n in LOOK)blend[n].lerp(target.set(LOOK[n][season]),k);
   for(const n in LIGHT)mix[n]+=(LIGHT[n][season]-mix[n])*k;
-  sun.color.copy(blend.sunlight);sun.intensity=mix.sun;sun.position.set(mix.x,mix.y,mix.z);
+  sun.color.copy(blend.sunlight);sun.intensity=mix.sun;sun.position.set(mix.x*2,mix.y*2,mix.z*2);
   hemi.color.copy(blend.bounce);hemi.groundColor.copy(blend.ground);hemi.intensity=mix.sky;
   scene.fog.color.copy(blend.skyLow);
   for(let r=0;r<3;r++)bright[r]+=((season===0||season===r+1?1:0)-bright[r])*k;
@@ -1134,7 +1138,7 @@ function coopShape(tier){
 const shine=new THREE.MeshBasicMaterial({vertexColors:true}); // windows and lamps, lit from inside
 function raise([parts,glow,top]){const m=clump(parts),g=clump(glow);g.material=shine;g.raycast=()=>{};m.add(g);m.userData.top=top;return m;}
 { // odds and ends in the grass: stumps, fallen logs, mushrooms, ferns, mossy boulders and drifts of flowers
-  const p=[],taken=[],set=[],free=(x,z,pad)=>!clear(x,z,pad)&&!inPen(x,z,pad+0.6)&&!facing(x,z)&&!taken.some(([a,b,r])=>Math.hypot(x-a,z-b)<r+pad),find=(pad,wide=100,deep=78)=>{for(let n=0;n<60;n++){const x=(rnd()-0.5)*wide,z=(rnd()-0.5)*deep;if(free(x,z,pad)){taken.push([x,z,pad]);set.push([p.length,forHall(x,z,1)]);return[x,landY(x,z),z];}}return null;};
+  const p=[],taken=[],set=[],free=(x,z,pad)=>!clear(x,z,pad)&&!inPen(x,z,pad+0.6)&&!facing(x,z)&&!taken.some(([a,b,r])=>Math.hypot(x-a,z-b)<r+pad),find=(pad,wide=150,deep=124)=>{for(let n=0;n<60;n++){const x=(rnd()-0.5)*wide,z=(rnd()-0.5)*deep;if(free(x,z,pad)){taken.push([x,z,pad]);set.push([p.length,forHall(x,z,1)]);return[x,landY(x,z),z];}}return null;};
   const shroom=(x,y,z,k,c)=>p.push([tube(5),'#f3e6cf',x,y+0.1*k,z,0.09*k,0.22*k,0.09*k],[new THREE.ConeGeometry(0.5,1,7),c,x,y+0.25*k,z,0.32*k,0.18*k,0.32*k],[nub(),'#fff6e6',x+0.06*k,y+0.29*k,z+0.05*k,0.05*k,0.03*k,0.05*k]);
   const fern=(x,y,z,k)=>{for(let n=0;n<7;n++){const a=n*0.9+x;p.push(plume(vary('#5f9a48',n+x,0.16),[x,y,z],[x+Math.cos(a)*0.55*k,y+0.22*k,z+Math.sin(a)*0.55*k],0.09*k,0.02,0.32*k,5));}};
   for(let n=0;n<11;n++){const q=find(1);if(!q)continue;const [x,y,z]=q,k=0.8+rnd()*0.5;p.push([rough(new THREE.CylinderGeometry(0.4,0.56,1,9),0.06),vary('#7a5138',n,0.12),x,y+0.24*k,z,k,0.6*k,k,0,n],[tube(9),'#e2b880',x,y+0.545*k,z,0.76*k,0.02,0.76*k],[tube(9),'#c4915a',x,y+0.555*k,z,0.4*k,0.02,0.4*k]);if(n%2)shroom(x+0.6*k,y,z+0.2,0.9,'#d8553f');fern(x-0.6*k,y,z-0.2,0.9);}
@@ -1154,7 +1158,7 @@ function raise([parts,glow,top]){const m=clump(parts),g=clump(glow);g.material=s
     [...PLOTS.map(o=>[o,FIELD]),...pens.map(o=>[o,PEN])].forEach(([o,{w,d}],k)=>{for(const s of[-1,1])for(const e of[-1,1])if(!phone||(s*e>0)===!(k%2))clump_(...out(o,s*(w+0.75),e*(d+0.75)),3);});
   }
   for(const n in drift)drift[n]=spare(drift[n]);plant(drift);
-  const crags=[];for(let n=0;n<46;n++){const a=rnd()*6.283,d=70+rnd()*20,x=Math.cos(a)*d,z=Math.sin(a)*d,k=1.6+rnd()*3.4;crags.push([x,landY(x,z)+k*0.2,z,k*1.3,k,k,0.85+rnd()*0.3,rnd()*6]);}many(gem(),crags,'rock');
+  const crags=[];for(let n=0;n<46;n++){const a=rnd()*6.283,d=104+rnd()*26,x=Math.cos(a)*d,z=Math.sin(a)*d,k=1.6+rnd()*3.4;crags.push([x,landY(x,z)+k*0.2,z,k*1.3,k,k,0.85+rnd()*0.3,rnd()*6]);}many(gem(),crags,'rock');
 }
 const pitParts=[];
 { // the mine mouth: a rocky knoll with a timbered tunnel, rails and the miners' clutter
@@ -1775,7 +1779,7 @@ const ready=gltf=>{
   {const l=craftSign=solidSign('Crafting',6,{unit:0.1}),[x,z]=out(SHOP,0,1.4);Object.assign(l.userData,{craft:true,face:SHOP.turn,base:G+4.2});l.position.set(x,G+4.2,z);}
   if(notice){const l=todaySign=solidSign('Today',6,{unit:0.045});Object.assign(l.userData,{today:true,face:notice.rotation.y,base:G+2.85});l.position.set(BOARD[0],G+2.85,BOARD[1]);}
   for(const p of pens){const l=p.l=solidSign(p.name,p.tier);Object.assign(l.userData,{pen:p,face:p.turn-p.side*Math.PI/2,base:G+p.top+0.35});l.position.set(p.home[0],l.userData.base,p.home[1]);}
-  {const l=solidSign('Stardew\n3D Wiki',7,{unit:1,fit:27});Object.assign(l.userData,{title:true,base:23.4,see:()=>titled});l.position.set(CENTRE.x,23.4,CENTRE.z);}
+  {const TB=20,TZ=-97,l=solidSign('Stardew\n3D Wiki',7,{unit:1,fit:27});Object.assign(l.userData,{title:true,base:TB,see:()=>titled});l.position.set(CENTRE.x,TB,TZ);}
   {const l=solidSign('Mines',1,{unit:0.1}),[x,z]=out(PIT,0,1.2);Object.assign(l.userData,{pit:true,face:PIT.turn,base:G+5.2,see:()=>tracking&&tracking.l||visiting===2||visiting===3?0:1});l.position.set(x,G+5.2,z);}
   {const l=solidSign('Fishing',1,{unit:0.1}),z=LAKE.z-LAKE.d-0.4;Object.assign(l.userData,{lake:true,face:0,base:G+0.9,see:()=>tracking&&tracking.l||visiting>1?0:1});l.position.set(LAKE.x,G+0.9,z);}
   if(hall){const l=solidSign('Community\nCenter',1,{unit:0.075}),[x,z]=out(HALL,0,0.2);Object.assign(l.userData,{hall:true,face:HALL.turn,base:G+10.9,see:()=>tracking&&tracking.l||visiting>1&&visiting<5?0:1});l.position.set(x,G+10.9,z);}
@@ -1837,7 +1841,7 @@ function visit(side){
   if(tracking){tracking=null;picked=null;card.style.display='none';} // glide over to the barns or the coops, far enough back to fit all three pens
   Workshop.close();nav('stay');visiting=side;mark();
   const wide=Math.tan(camera.fov*Math.PI/360)*camera.aspect;
-  Object.assign(glide.to,{turn:-side*1.36,tilt:Math.PI/2-0.6,far:Math.min(84,Math.max(47,31/wide))});glide.to.at.set(side*28.5,1.5,0);
+  Object.assign(glide.to,{turn:-side*1.36,tilt:Math.PI/2-0.6,far:Math.min(110,Math.max(66,44/wide))});glide.to.at.set(side*47,1.5,0);
 }
 // ---------- fishing: down through the lake and back up ----------
 let cover=0; // how much of the screen the fishing panel takes
@@ -1859,7 +1863,7 @@ function plunge(down,swap){ // water washes over the screen, and the view change
   setTimeout(()=>{swap();diving=false;},475);
 }
 const jumpTo=(at,turn,tilt,far)=>{glide=null;level=at.y;controls.target.copy(at);polar.set(far,tilt,turn);camera.position.setFromSpherical(polar).add(at);};
-const LIMITS={maxDistance:90,minPolarAngle:0.25,maxPolarAngle:1.47,minAzimuthAngle:-Infinity,maxAzimuthAngle:Infinity,enablePan:true,zoomToCursor:true,minDistance:2.6};
+const LIMITS={maxDistance:130,minPolarAngle:0.25,maxPolarAngle:1.47,minAzimuthAngle:-Infinity,maxAzimuthAngle:Infinity,enablePan:true,zoomToCursor:true,minDistance:2.6};
 // at the dock a fish leaps out of the lake and hangs in the air; tap it and you both go under
 const leaper={m:new THREE.Mesh(undefined,undefined),age:-1,fall:-1,wait:0,sign:null},AIR=new THREE.Vector3(LAKE.x+0.5,G+3.1,LAKE.z-1.3),RISE=0.75;
 leaper.m.visible=false;leaper.m.castShadow=true;scene.add(leaper.m);
@@ -2062,8 +2066,8 @@ function shopView(open,chest){ // the panel opened, closed or moved to another c
     if(board){Object.assign(glide.to,{turn:notice.rotation.y+0.08,tilt:Math.PI/2-0.1,far:Math.max(6.4,1.7/wide)});glide.to.at.set(BOARD[0],1.75,BOARD[1]);} // up to the notice board instead
   }else if(!open&&visiting===2){visiting=0;mark();}
 }
-const HOME=72,TILT=0.58; // how far back the camera starts, and how steeply it looks down
-const CENTRE=new THREE.Vector3(-0.5,1.5,1.5);
+const HOME=100,TILT=0.62; // how far back the camera starts, and how steeply it looks down
+const CENTRE=new THREE.Vector3(-0.5,1.5,-3);
 function frame(){
   controls.target.copy(CENTRE);
   camera.position.set(CENTRE.x,CENTRE.y+HOME*Math.sin(TILT),CENTRE.z+HOME*Math.cos(TILT));
@@ -2145,7 +2149,7 @@ function steer(dt){
   walk(dt);slide(dt);
   controls.update();
   // never drift away from the farm
-  arm.copy(controls.target);arm.set(Math.max(-44,Math.min(44,arm.x)),glide||tracking&&tracking.a?arm.y:level,Math.max(-45,Math.min(28,arm.z))).sub(controls.target);
+  arm.copy(controls.target);arm.set(Math.max(-66,Math.min(66,arm.x)),glide||tracking&&tracking.a?arm.y:level,Math.max(-88,Math.min(44,arm.z))).sub(controls.target);
   controls.target.add(arm);camera.position.add(arm);
 }
 const letGo=()=>{if(glide){glide=null;level=controls.target.y;}};

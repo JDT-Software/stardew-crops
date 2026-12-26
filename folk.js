@@ -51,7 +51,7 @@ const smooth=x=>x*x*(3-2*x);
 function extra(p,bone){const own=bone.quaternion.clone();return(f,axis,turn)=>{bone.quaternion.copy(own);p.mixer.setTime(f);own.copy(bone.quaternion);bone['rotate'+axis](turn);};}
 function miner(){ // by the campfire at the mine, holding up a lantern
   const {THREE,scene,G}=k,p=People.make({body:'Rogue',head:'Knight',skin:'#d8a077',hair:'#4a2a1a',top:'#5b6f8f',collar:'#c9553f',belt:'#4a3226',straps:'#4a3226',pants:'#5a4632',boots:'#33302e',gloves:'#8a5a36'}),B=p.bones,size=1.35;
-  const x=-12.5,z=-35.7,y=k.landY(x,z),turn=0.35,arm=['upperarmr','lowerarmr','wristr','handr'];
+  const x=-25.5,z=-56.7,y=k.landY(x,z),turn=0.35,arm=['upperarmr','lowerarmr','wristr','handr'];
   p.play('2H_Ranged_Aiming');p.mixer.setTime(0.8);const hold=arm.map(n=>B[n].quaternion.clone());p.play('Idle');
   k.standAt({name:'The miner',line:'Linus camps just west of the Mines, and the Dwarf is inside. Demetrius works in his lab at home.',knows:['Linus','Dwarf','Demetrius'],turn:0.62,tilt:0.16,far:6.6,spot:V(x+0.2,y+1.7,z),hat:0.1},p,size,[x,y,z]);
   p.g.rotation.y=turn;scene.add(p.g);roomy(k.wear(B.head,'helmet'));k.wear(B.head,'chinstrap','#4a2a1a');
@@ -62,7 +62,7 @@ function miner(){ // by the campfire at the mine, holding up a lantern
 }
 function carpenter(){ // saws through a plank, takes a breather, and starts again
   const {scene}=k,p=People.make({body:'Mage',head:'Mage',skin:'#e0a884',hair:'#2c2523',top:'#4f7a4a',trim:'#e9dfc4',belt:'#8a5a36',book:'#8a5a36',pants:'#46587a',boots:'#5a3a26',tie:'#e9dfc4'}),B=p.bones,size=1.35;
-  const x=-21.8,z=-35.2,y=k.landY(x,z),turn=0.75;
+  const x=-34.8,z=-56.2,y=k.landY(x,z),turn=0.75;
   k.standAt({name:'The carpenter',line:'Robin runs the carpenter’s shop. Maru is in the lab there most mornings.',knows:['Robin','Maru'],turn:0.42,tilt:0.22,far:7,spot:V(x+0.5,y+1.5,z+0.5),hat:0.1},p,size,[x,y,z]);
   p.g.rotation.y=turn;scene.add(p.g);k.wear(B.head,'cap');k.wear(B.handslotr,'saw');k.wear(p.g,'trestle').castShadow=true;p.play('1H_Melee_Attack_Stab');const pose=extra(p,B.head);
   const step=t=>{const c=t%7,go=c<5.2?smooth(Math.min(1,c*2,(5.2-c)*2)):0;pose((13.5+go*1.7*Math.sin(c*6.2))/30,'Y',(1-go)*Math.sin((c-5.2)*1.7)*0.35);}; // these frames move the hand level, to and fro
@@ -70,7 +70,7 @@ function carpenter(){ // saws through a plank, takes a breather, and starts agai
 }
 function farmhand(){ // forks hay off a stack
   const {scene}=k,p=People.make({body:'Rogue',head:'Rogue',skin:'#e3b08a',hair:'#2f2622',top:'#c9503f',collar:'#f1dfb8',belt:'#6b4024',straps:'#4a6a94',pants:'#4a6a94',boots:'#7a4a2b',gloves:'#d9b27c'}),B=p.bones,size=1.35;
-  const x=-31.5,z=10,y=k.landY(x,z),turn=0.1;
+  const x=-50.5,z=22.5,y=k.landY(x,z),turn=0.1;
   k.standAt({name:'The farmhand',line:'Marnie runs the ranch, and Jas lives there too. Penny teaches Jas at the museum.',knows:['Marnie','Jas','Penny'],turn:0.95,tilt:0.2,far:7.2,spot:V(x,y+1.6,z+0.7),hat:0.1},p,size,[x,y,z]);
   p.g.rotation.y=turn;scene.add(p.g);k.wear(B.head,'straw');k.wear(B.handslotr,'fork');const load=k.wear(B.handslotr,'forkful'),pile=k.wear(p.g,'stack');pile.castShadow=true;pile.position.set(-0.25,0,2.15);
   p.play('2H_Melee_Attack_Stab');const LONG=1.6,pose=extra(p,B.spine);
@@ -103,7 +103,7 @@ function friend(){ // on the bench by the door with something hot to drink
 }
 function gardener(){ // waters a patch of flowers beside the spring crops
   const {THREE,scene,G}=k,p=People.make({body:'Barbarian',head:'Mage',skin:'#c58a62',hair:'#2a1f1c',top:'#7fae5a',trim:'#f1e6c8',belt:'#8a5a36',pants:'#7a6a9a',boots:'#4f6a4a'}),B=p.bones,size=1.35;
-  const x=9.2,z=-20.6,y=k.landY(x,z),turn=0.5;
+  const x=27.7,z=-32.6,y=k.landY(x,z),turn=0.5;
   k.standAt({name:'The gardener',line:'Evelyn tends the flowers in town. Caroline and Jodi are in the square most afternoons.',knows:['Evelyn','Caroline','Jodi'],turn:0.95,tilt:0.2,far:6.8,spot:V(x+0.5,y+1.6,z+0.6),hat:0.1},p,size,[x,y,z]);
   p.g.rotation.y=turn;scene.add(p.g);k.wear(B.head,'kerchief');k.wear(B.head,'curls','#2a1f1c');const bed=k.wear(p.g,'patch');bed.castShadow=true;bed.position.set(-0.3,0,1.75);
   const arm=reach(p),can=level(B.handslotr,'can',turn);p.play('Idle');
@@ -114,7 +114,7 @@ function gardener(){ // waters a patch of flowers beside the spring crops
 }
 function seller(){ // stands by the seed cart and calls people over
   const {scene}=k,p=People.make({body:'Rogue',head:'Barbarian',skin:'#c98f66',hair:'#2c211d',top:'#7a5aa6',collar:'#f2c230',belt:'#4a2f20',straps:'#5a3a26',pants:'#4a4238',boots:'#7a4a2b',gloves:'#c98f66'}),B=p.bones,size=1.35;
-  const x=-14.6,z=8.4,y=k.landY(x,z),turn=1.05;
+  const x=-16.6,z=19.9,y=k.landY(x,z),turn=1.05;
   k.standAt({name:'The seed seller',line:'Pierre sells seeds too, at his store in town.',knows:['Pierre'],turn:1.2,tilt:0.2,far:8,spot:V(x-0.5,y+1.8,z-0.6),hat:0.2},p,size,[x,y,z]);
   p.g.rotation.y=turn;scene.add(p.g);k.wear(B.head,'sprig');const c=k.wear(scene,'cart');c.castShadow=true;c.receiveShadow=true;const [cx,cz]=[x-1.6,z-1.9];c.position.set(cx,k.landY(cx,cz),cz);c.rotation.y=turn+0.1;c.scale.setScalar(1.25);
   const wave=p.clip('Cheer'),idle=p.clip('Idle'),LONG=wave.getClip().duration;idle.play();wave.play();
@@ -123,7 +123,7 @@ function seller(){ // stands by the seed cart and calls people over
 }
 function picker(){ // looking for mushrooms under the trees
   const {scene}=k,p=People.make({body:'Barbarian',head:'Knight',skin:'#e6b795',hair:'#a8582c',top:'#8a7f45',trim:'#e9dcc0',belt:'#6b4024',pants:'#5a4a5f',boots:'#4a3226'}),size=1.35;
-  const x=39.6,z=-36.5,y=k.landY(x,z),turn=0.45;
+  const x=55.6,z=-60.5,y=k.landY(x,z),turn=0.45;
   k.standAt({name:'The mushroom picker',line:'The Wizard’s tower is far out in the forest. Krobus has a shop in the sewers.',knows:['Wizard','Krobus'],turn:0.2,tilt:0.2,far:6.8,spot:V(x+0.2,y+1.7,z),hat:0.15},p,size,[x,y,z]);
   p.g.rotation.y=turn;scene.add(p.g);k.wear(p.bones.head,'beret');k.wear(p.bones.head,'shortcurls','#a8582c');k.wear(p.bones.head,'stubbybeard','#a8582c');
   for(const [a,b,s,r] of[[-1.7,-0.5,1.3,0.4],[1.7,0.1,1.1,2.6]]){const m=k.wear(scene,'ring');m.position.set(x+a,k.landY(x+a,z+b)-0.02,z+b);m.scale.setScalar(s);m.rotation.y=r;}
@@ -131,7 +131,7 @@ function picker(){ // looking for mushrooms under the trees
 }
 function traveller(){ // checks the map, then looks about for the way
   const {scene}=k,p=People.make({body:'Rogue',head:'Mage',skin:'#7a4d34',hair:'#1f1a1a',top:'#d9a05a',collar:'#3f8f8b',belt:'#5a3a26',straps:'#5a3a26',pants:'#6f6a55',boots:'#7a4a2b',gloves:'#7a4d34'}),B=p.bones,size=1.35;
-  const x=-8,z=-50.4,y=k.landY(x,z),turn=-0.7;
+  const x=-8.5,z=-79.4,y=k.landY(x,z),turn=-0.7;
   k.standAt({name:'The traveller',line:'Sandy runs the Oasis, way out in the desert. Leah has a cottage in the forest.',knows:['Sandy','Leah'],turn:0.3,tilt:0.18,far:7,spot:V(x+0.2,y+1.8,z),hat:0.15},p,size,[x,y,z]);
   p.g.rotation.y=turn;scene.add(p.g);k.wear(B.head,'brim');k.wear(B.head,'braids','#1f1a1a');k.wear(B.chest,'pack');
   const arm=reach(p,['upperarml','lowerarml','wristl','handl']),plan=level(B.handslotl,'chart',turn),stick=level(B.handslotr,'staff',turn);p.play('Idle');const pose=extra(p,B.head);
