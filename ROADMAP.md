@@ -283,7 +283,7 @@ Sources: [List of All Gifts](https://stardewvalleywiki.com/List_of_All_Gifts), [
   *Check:* crop names and signs can still be read at midnight. Frame rate on a phone while the slider moves.
 - [x] **9. The time matters.** Fishing opens at the season and hour you picked. Animals head for their building at 5 PM and are asleep by 7 PM ([Day Cycle](https://stardewvalleywiki.com/Day_Cycle)), but can still be tapped and found. The tavern's windows go dark at nightfall.
   *Check:* pick 9 PM in summer, open Fishing, and compare three fish with the wiki.
-- [ ] **10. Finish.** README and welcome box, then delete `docs/room`.
+- [x] **10. Finish.** README and welcome box, then delete `docs/room`.
 
 | Person | | They know |
 |---|---|---|
