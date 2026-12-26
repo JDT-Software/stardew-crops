@@ -250,7 +250,7 @@ Sources: [List of All Gifts](https://stardewvalleywiki.com/List_of_All_Gifts), [
 
 **Goal:** more space between things, room for what comes next, a small bar at the bottom, and people who are there from the start.
 
-**The look:** `docs/room/map.jpg`, `night.jpg`, `bar.jpg` and `cards.jpg`. Everything in them ran in the real page. `docs/room/mockup.js` is the rough code behind the cards, the bar and the time of day. The two `.patch` files were made from commit `d657c9c`; if one doesn't apply, make the same changes by hand.
+**The look:** the mock-ups were in `docs/room` until step 10 deleted them, and are still in the git history.
 
 **What the survey found**
 
