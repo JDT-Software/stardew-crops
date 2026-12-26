@@ -33,7 +33,7 @@ button:focus-visible{outline:3px solid #2f8fe0;outline-offset:2px}
 #bar button{flex:1 1 0;min-width:0;min-height:48px;padding:3px 4px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-right:3px solid #3b2212;position:relative;white-space:nowrap}#bar button:last-child{border-right:0}#bar button[aria-expanded=true]{background:#ffd54f}#bar button:focus-visible{outline-offset:-4px}
 #bar svg{order:-1;flex:none;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}#bar em{position:absolute;top:-12px;right:8px;min-width:20px;padding:0 3px;box-sizing:border-box;border:2px solid #3b2212;background:#c93a27;color:#fff;font-style:normal;font-size:17px;line-height:18px;text-align:center}#bar em:empty{display:none}
 .panel{z-index:3;position:fixed;left:50%;bottom:88px;transform:translateX(-50%);width:min(560px,calc(100% - 28px));box-sizing:border-box;padding:7px;display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:6px;background:#f3dfb0;border:4px solid #8a4b1f;box-shadow:0 0 0 3px #3b2212,0 12px 26px rgba(0,0,0,.45)}.panel[hidden]{display:none}
-.panel button{padding:4px 2px;min-height:50px;line-height:1;display:grid;align-content:center;justify-items:center;gap:2px}.panel small{font-size:17px;color:#6d4522}#seasons button:before{content:'';width:14px;height:14px;border:2px solid #3b2212;background:var(--c)}#mine{grid-template-columns:repeat(3,minmax(0,1fr))}.clock{grid-column:1/-1}.clock span{display:flex;justify-content:space-between;align-items:baseline;margin:1px 2px 4px;font-size:21px;line-height:1}.clock b{font-weight:400}.clock em{font-style:normal;color:#6d4522;font-size:18px}
+.panel button{padding:4px 2px;min-height:50px;line-height:1;display:grid;align-content:center;justify-items:center;gap:2px}.panel small{font-size:17px;color:#6d4522}#seasons button:before{content:'';width:14px;height:14px;border:2px solid #3b2212;background:var(--c)}#mine{grid-template-columns:repeat(3,minmax(0,1fr))}#seasons{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:400px){#seasons button{font-size:20px}}.clock{grid-column:1/-1}.clock span{display:flex;justify-content:space-between;align-items:baseline;margin:1px 2px 4px;font-size:21px;line-height:1}.clock b{font-weight:400}.clock em{font-style:normal;color:#6d4522;font-size:18px}
 .clock input{appearance:none;-webkit-appearance:none;display:block;width:100%;height:44px;margin:0;border:3px solid #3b2212;border-radius:0;box-sizing:border-box;cursor:pointer;touch-action:none}.clock input:focus-visible{outline:3px solid #2f8fe0;outline-offset:2px}.clock input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:38px;background:#ffd54f;border:3px solid #3b2212;box-shadow:0 0 0 3px #fff4d6}.clock input::-moz-range-thumb{box-sizing:border-box;width:26px;height:38px;background:#ffd54f;border:3px solid #3b2212;border-radius:0}
 #bar small{font-size:17px;color:#6d4522;line-height:1}@media(min-width:621px){#bar button:has(small){display:grid;grid-template-columns:auto auto;gap:0 8px;line-height:.9;text-align:left}#bar button:has(small) svg{grid-row:1/3}}
 .panel#places{display:block;padding:0;container-type:inline-size;width:min(480px,calc(100% - 28px),calc((100vh - 118px)*.925));z-index:5}#places[hidden]{display:none!important}
@@ -231,7 +231,7 @@ const SHOP={x:28,z:28,turn:-.14};
 const out=(o,x,z)=>[o.x+x*Math.cos(o.turn)+z*Math.sin(o.turn),o.z-x*Math.sin(o.turn)+z*Math.cos(o.turn)]; // from a plot's own grid to the farm
 const into=(o,x,z)=>[(x-o.x)*Math.cos(o.turn)-(z-o.z)*Math.sin(o.turn),(x-o.x)*Math.sin(o.turn)+(z-o.z)*Math.cos(o.turn)]; // and back
 const laid=(o,list)=>list.map(([x,y,z,w,h,d,shade=1,turn=0,lean=0])=>{const [a,b]=out(o,x,z);return[a,y,b,w,h,d,shade,turn+o.turn,lean];});
-const SEASONS=['Spring','Summer','Fall'];
+const SEASONS=['Spring','Summer','Fall'],YEAR=[...SEASONS,'Winter']; // the three with a field of crops, and all four
 const DATA=[[["Strawberry",26000,5],["Potato",16000,4],["Rhubarb",14000,2],["Cauliflower",11067,2],["Kale",10773,4],["Green Bean",9600,6],["Garlic",8400,6],["Parsnip",5600,6],["Blue Jazz",3880,3],["Tulip",2773,4],["Unmilled Rice",-320,3]],[["Starfruit",42987,2],["Red Cabbage",27000,3],["Blueberry",22773,4],["Hops",18680,17],["Melon",18587,2],["Hot Pepper",14400,8],["Tomato",13000,5],["Radish",11573,4],["Poppy",9000,3],["Summer Spangle",7480,3],["Wheat",5040,6],["Corn",3973,4],["Sunflower",-12000,3]],[["Cranberries",24067,5],["Pumpkin",24000,2],["Grape",21600,6],["Artichoke",20400,3],["Beet",16800,4],["Eggplant",14200,5],["Amaranth",14080,3],["Fairy Rose",12987,2],["Bok Choy",12000,6],["Yam",11200,2],["Wheat",5040,6],["Corn",3973,4],["Sunflower",-12000,3]]];
 const INFO={'Strawberry':[8,4,100,120,1],'Potato':[6,0,50,100,1.25],'Rhubarb':[13,0,100,220,1],'Cauliflower':[12,0,80,175,1],'Kale':[6,0,70,110,1],'Green Bean':[10,3,60,40,1],'Garlic':[4,0,40,60,1],'Parsnip':[4,0,20,35,1],'Blue Jazz':[7,0,30,50,1],'Tulip':[6,0,20,30,1],'Unmilled Rice':[8,0,40,30,1],
 'Starfruit':[13,0,400,750,1],'Red Cabbage':[9,0,100,260,1],'Blueberry':[13,4,80,50,3],'Hops':[11,1,60,25,1],'Melon':[12,0,80,250,1],'Hot Pepper':[5,3,40,40,1],'Tomato':[11,4,50,60,1],'Radish':[6,0,40,90,1],'Poppy':[7,0,100,140,1],'Summer Spangle':[8,0,50,90,1],'Wheat':[4,0,10,25,1],'Corn':[14,4,150,50,1],'Sunflower':[8,0,200,80,1],
@@ -299,31 +299,31 @@ Object.assign(controls,{enableDamping:true,dampingFactor:0.09,rotateSpeed:0.55,z
   zoomToCursor:true,          // zoom towards whatever you point at
   screenSpacePanning:false}); // panning slides along the ground
 
-// one look per button: All, Spring, Summer, Fall. Everything below blends from one column to the next.
+// one look per button: All, Spring, Summer, Fall, Winter. Everything below blends from one column to the next.
 const LOOK={
-  skyTop:  ['#3f97e6','#6fb4f2','#2f8fe0','#5b7fb8'],
-  skyLow:  ['#d3efff','#ffe3ee','#ffe6ad','#ffcf9e'],
-  sunlight:['#fff1cf','#fff4ea','#ffdc94','#ffb070'],
-  bounce:  ['#ffffff','#fff3fa','#fff3da','#ffe2cc'],
-  ground:  ['#72ab45','#7fbf55','#7fb83a','#c2a046'],
-  tuftA:   ['#639a3b','#6cab45','#6fa531','#a98238'],
-  tuftB:   ['#83bd52','#98d468','#a3cf4e','#d9b355'],
-  leafA:   ['#2f7d32','#f4a6c6','#2f8a2c','#d9621e'],
-  leafB:   ['#3f9142','#7cc25a','#4f9e30','#e79a1f'],
-  leafC:   ['#357f3a','#ffc9de','#3d9333','#b8391f'],
-  pine:    ['#2a6b45','#357a50','#356637','#4a6338'],
-  hill:    ['#5f9a4a','#74b45a','#74a83f','#bb8d42'],
-  rock:    ['#7f8a9a','#8d95ab','#9c9288','#94797a'],
-  snow:    ['#ffffff','#fff5fb','#fff8e6','#ffe6d2'],
-  cloud:   ['#ffffff','#fff0f6','#fff3d9','#ffdcc4'],
-  soil:    ['#80502d','#744628','#935f36','#6f4227'],
-  path:    ['#d2ac72','#d9b887','#dfb66c','#c4935a'],
-  clod:    ['#6b4124','#5f3920','#7d4f2c','#5a341e'],
-  lamp:    ['#ffe9a0','#fff0b8','#ffe9a0','#ffb347'],
-  water:   ['#4b9cdd','#66b4ea','#42abea','#5484b2'],
-  deep:    ['#2f7ec6','#4798da','#2690d9','#3c6b9b']
+  skyTop:  ['#3f97e6','#6fb4f2','#2f8fe0','#5b7fb8','#5f9bd3'],
+  skyLow:  ['#d3efff','#ffe3ee','#ffe6ad','#ffcf9e','#e4eff8'],
+  sunlight:['#fff1cf','#fff4ea','#ffdc94','#ffb070','#f6f4ff'],
+  bounce:  ['#ffffff','#fff3fa','#fff3da','#ffe2cc','#eff6ff'],
+  ground:  ['#72ab45','#7fbf55','#7fb83a','#c2a046','#dde8f0'],
+  tuftA:   ['#639a3b','#6cab45','#6fa531','#a98238','#9fb0a4'],
+  tuftB:   ['#83bd52','#98d468','#a3cf4e','#d9b355','#c4d0c8'],
+  leafA:   ['#2f7d32','#f4a6c6','#2f8a2c','#d9621e','#b7c6cf'],
+  leafB:   ['#3f9142','#7cc25a','#4f9e30','#e79a1f','#cfdbe2'],
+  leafC:   ['#357f3a','#ffc9de','#3d9333','#b8391f','#a5b6c1'],
+  pine:    ['#2a6b45','#357a50','#356637','#4a6338','#3d6a5e'],
+  hill:    ['#5f9a4a','#74b45a','#74a83f','#bb8d42','#cfdce8'],
+  rock:    ['#7f8a9a','#8d95ab','#9c9288','#94797a','#8590a3'],
+  snow:    ['#ffffff','#fff5fb','#fff8e6','#ffe6d2','#ffffff'],
+  cloud:   ['#ffffff','#fff0f6','#fff3d9','#ffdcc4','#f1f6fb'],
+  soil:    ['#80502d','#744628','#935f36','#6f4227','#6b564b'],
+  path:    ['#d2ac72','#d9b887','#dfb66c','#c4935a','#b8a798'],
+  clod:    ['#6b4124','#5f3920','#7d4f2c','#5a341e','#574740'],
+  lamp:    ['#ffe9a0','#fff0b8','#ffe9a0','#ffb347','#ffdf9a'],
+  water:   ['#4b9cdd','#66b4ea','#42abea','#5484b2','#6ba9d2'],
+  deep:    ['#2f7ec6','#4798da','#2690d9','#3c6b9b','#437fb0']
 };
-const LIGHT={sun:[1.9,1.8,2.3,2.2],sky:[1.6,1.75,1.5,1.5],x:[-24,-20,-42,-40],y:[48,52,30,26],z:[36,34,20,14]};
+const LIGHT={sun:[1.9,1.8,2.3,2.2,1.9],sky:[1.6,1.75,1.5,1.5,1.6],x:[-24,-20,-42,-40,-38],y:[48,52,30,26,30],z:[36,34,20,14,26]};
 const blend={};for(const k in LOOK)blend[k]=new THREE.Color(LOOK[k][0]);
 const mix={};for(const k in LIGHT)mix[k]=LIGHT[k][0];
 const target=new THREE.Color();
@@ -441,7 +441,7 @@ const POSTS=['post0','post1','post2','post3'],RAILS=['rail0','rail1','rail2','ra
 // flowers: {name: places}. The real models, in their own colours. Each is petals on a stem, kept apart so the petals can open and close
 const FLOWERS=['tulip','dandelion','daffodil'],noFlowers=()=>Object.fromEntries(FLOWERS.map(n=>[n,[]]));
 const flower=(x,y,z,h,shade,turn)=>[x,y,z,h*1.55,h*1.55,h*1.55,shade,(turn-3)*0.5]; // h: how tall. They all face more or less towards you
-const BLOOM=[0.35,1,0.45,0],opening={value:BLOOM[0]}; // how open the flowers are for All, Spring, Summer and Fall. At 0 they are small buds
+const BLOOM=[0.35,1,0.45,0,0],opening={value:BLOOM[0]}; // how open the flowers are for All, Spring, Summer, Fall and Winter. At 0 they are small buds
 const HEADS={tulip:[0.01,0.5,0.02],dandelion:[-0.02,0.46,0.03],daffodil:[0.02,0.62,0.05]},petalPaint={}; // where the petals join the stem
 function petals(n){ // the petals grow out of the stem in the shader, starting in the middle of the farm and spreading outwards
   if(petalPaint[n])return petalPaint[n];
@@ -679,7 +679,7 @@ const bits=new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.75),new THREE.
 bits.frustumCulled=false;bits.visible=false;scene.add(bits);
 const flakes=Array.from({length:BITS},()=>({x:(rnd()-0.5)*84,y:rnd()*22,z:(rnd()-0.5)*84,p:rnd()*Math.PI*2,k:0.7+rnd()*0.7}));
 const bit=new THREE.Object3D();
-let drift=0,amount=0,season=0; // season: 0 All, 1 Spring, 2 Summer, 3 Fall
+let drift=0,amount=0,season=0; // season: 0 All, 1 Spring, 2 Summer, 3 Fall, 4 Winter
 function float(t,dt){
   if(still.matches){bits.visible=false;return;}
   if(drift!==season){amount=Math.max(0,amount-dt*2.5);if(amount===0){drift=season;const d=DRIFT[drift],c=new THREE.Color();
@@ -706,7 +706,7 @@ let titled=0,shown=0,pets_=0,visiting=0; // visiting: -1 at the barns, 1 at the 
 const faders=[],bright=[1,1,1,1],dull=new THREE.Color('#6b5a4c');
 let calm=0,shown_=-1,tick=0;
 // ---------- the time of day, laid over whatever season it is. Hours run from 6 to 26, which is 2 AM ----------
-const DARK_AT=[20,20,20,19]; // when it gets dark in All, Spring, Summer and Fall, from the wiki's Day Cycle page
+const DARK_AT=[20,20,20,19,18]; // when it gets dark in All, Spring, Summer, Fall and Winter, from the wiki's Day Cycle page
 const noon={skyTop:blend.skyTop.clone(),skyLow:blend.skyLow.clone()}; // the season's own sky, before the hour colours it
 let hour=12,now_=12,nightAt=20,night=0,lit_=-1; // hour: the one you picked. now_ follows it. night: 0 by day, 1 when it is fully dark
 const ease_=(a,b,v)=>{const k=Math.min(1,Math.max(0,(v-a)/(b-a)));return k*k*(3-2*k);};
@@ -755,7 +755,7 @@ function weather(t,dt){
   shown+=((season?1:near)-shown)*k;pets_+=((visiting||near>0.5?1:0)-pets_)*k;
   { // the title hangs over the whole farm, and gets out of the way when you go in close or look straight down
     const far=camera.position.distanceTo(controls.target),steep=(camera.position.y-controls.target.y)/far;
-    titled+=((visiting||tracking||season||far<52||steep>0.78?0:1)-titled)*k;
+    titled+=((visiting||tracking||PLOTS[season-1]||far<52||steep>0.78?0:1)-titled)*k;
   }
   opening.value=still.matches?BLOOM[season]:opening.value+Math.max(-dt*0.4,Math.min(dt*0.4,BLOOM[season]-opening.value)); // about two seconds from bud to flower
   if(!still.matches)glint.value=t/1000%3600;
@@ -1924,7 +1924,7 @@ const failed=()=>{card.style.display='block';card.textContent='The 3D farm did n
 
 function highlight(r){ // colour the valley for a season and fly to its field; All flies back out
   season=r+1;visiting=0;tracking=null;picked=null;card.style.display='none';Workshop.close();
-  if(r<0)nav('home');
+  if(!PLOTS[r])nav('home'); // All, and Winter, which has no field of its own
   else{
     nav('stay');
     const wide=Math.tan(camera.fov*Math.PI/360)*camera.aspect;
@@ -1934,7 +1934,7 @@ function highlight(r){ // colour the valley for a season and fly to its field; A
 }
 const mark=()=>{ // light up where you are, and put the season's name on its button
   for(const b of document.querySelectorAll('#seasons button,#mine button'))b.setAttribute('aria-pressed',b.dataset.season?+b.dataset.season===season&&visiting<2:visiting!==0&&+b.dataset.to===visiting&&(visiting!==2||(b.firstChild.textContent==='Today')===Workshop.isToday()));
-  bar.querySelector('[data-sheet=seasons] span').textContent=season?SEASONS[season-1]:'Season';tellTime();
+  bar.querySelector('[data-sheet=seasons] span').textContent=season?YEAR[season-1]:'Season';tellTime();
 };
 function visit(side){
   if(tracking){tracking=null;picked=null;card.style.display='none';} // glide over to the barns or the coops, far enough back to fit all three pens
@@ -2261,7 +2261,7 @@ const bar=document.getElementById('bar');
 // four buttons. Season, Map and My farm each open a small panel above the bar, one at a time
 const sheets=[...document.querySelectorAll('.panel')],openers=[...document.querySelectorAll('#nav [data-sheet],#bar [data-sheet]')];
 const put_=(sheet,name,to,go,color)=>{const b=document.createElement('button');b.append(name);if(color){b.style.setProperty('--c',color);b.dataset.season=to;}else b.dataset.to=to;b.onclick=go;document.getElementById(sheet).append(b);return b;};
-['All',...SEASONS].forEach((n,j)=>put_('seasons',n,j,()=>highlight(j-1),j?TINT[j-1]:'#fff4d6')); // stays open, so you can try them one after the other
+['All',...YEAR].forEach((n,j)=>put_('seasons',n,j,()=>highlight(j-1),['#fff4d6',...TINT,'#cfeaf5'][j])); // stays open, so you can try them one after the other
 { // and the hour, from 6 AM to 2 AM
   const box=document.createElement('label');box.className='clock';box.innerHTML='<span><b></b><em></em></span><input type="range" min="6" max="26" step="0.5" value="12" aria-label="Time of day">';document.getElementById('seasons').append(box);
 }
@@ -2270,7 +2270,7 @@ function tellTime(){
   const d=DARK_AT[season],at=h=>(h-6)/20*100+'%',t=clock(hour);
   document.querySelector('.clock b').textContent=onBar.textContent=t;document.querySelector('.clock em').textContent='Dark from '+clock(d);
   dial.setAttribute('aria-valuetext',t);dial.style.background=`linear-gradient(90deg,#ffc79a 0,#8fd0f5 14%,#6fc0f2 ${at(d-4)},#ff9560 ${at(d-0.9)},#3a3f86 ${at(d+0.6)},#0c1536 100%)`;
-  bar.querySelector('[data-sheet=seasons]').setAttribute('aria-label',(season?SEASONS[season-1]:'Season')+', '+t);
+  bar.querySelector('[data-sheet=seasons]').setAttribute('aria-label',(season?YEAR[season-1]:'Season')+', '+t);
 }
 dial.addEventListener('input',()=>{hour=+dial.value;tellTime();});
 const leaveFor=go=>()=>{closeSheet();go();};
