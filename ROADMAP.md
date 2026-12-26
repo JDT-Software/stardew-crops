@@ -263,9 +263,9 @@ Sources: [List of All Gifts](https://stardewvalleywiki.com/List_of_All_Gifts), [
 | The same at 360 × 640 | 70 to 100% | 0% |
 | Buttons on the bottom bar | 11, soon 12 or more | 4 |
 
-- [ ] **1. People from the start.** Apply `docs/room/people-first.patch`. On a computer, `called` waits for `t-start>3000` and `!tuning` before it even fetches them. The patch fetches them straight away, and the map waits for them, 2.5 seconds at most.
+- [x] **1. People from the start.** Apply `docs/room/people-first.patch`. On a computer, `called` waits for `t-start>3000` and `!tuning` before it even fetches them. The patch fetches them straight away, and the map waits for them, 2.5 seconds at most.
   *Check:* on a computer and at phone size, nobody pops in after the farm is up.
-- [ ] **2. Cards on a phone.** At 620 wide or less, a card sits along the bottom, at most 42% of the height, and scrolls inside. What someone says sits right on top of it. The bottom bar hides while a card is open. The camera aims at the middle of the space that's left, and stands further back when that space is small.
+- [x] **2. Cards on a phone.** At 620 wide or less, a card sits along the bottom, at most 42% of the height, and scrolls inside. What someone says sits right on top of it. The bottom bar hides while a card is open. The camera aims at the middle of the space that's left, and stands further back when that space is small.
   Two small ones while you're there: in the tavern on a computer, the pool player's head is in front of the barkeeper when you search for Gus or Emily. In a window about 1024 wide, Shane's bubble covers the "Back to the farm" button.
   *Check:* at 412 × 839 and 360 × 640, tap every person, one of each animal, a crop and a building. None of them is behind the card or the bubble.
 - [ ] **3. Men talk about men, women about women.** Use the table below. Nine people change, and some villagers move to someone else, so everyone only knows villagers of their own gender. Rewrite the lines to match, and keep them true to `villagers.js`. Update `Tavern.WHERE` and `CAKES`.
