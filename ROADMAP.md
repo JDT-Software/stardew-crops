@@ -277,7 +277,7 @@ Sources: [List of All Gifts](https://stardewvalleywiki.com/List_of_All_Gifts), [
   *Check:* get the opening view approved on a computer and a phone.
 - [x] **6. The bar.** Four buttons in one strip: **Season**, **Map**, **My farm** and **Search**. Season opens the five seasons (Winter once it's built). My farm opens Today, Crafting and Bundles, each with a small count from the save. Search moves down from the top corner, and the Home button stays there. Esc or a tap outside closes a panel, and only one is open at a time.
   *Check:* everything the old 11 buttons did can still be reached. One row at 360 wide, and every button is at least 44 tall.
-- [ ] **7. The map.** A small drawn map, made from the real positions (`PLOTS`, `pens`, `LAKE` and so on) and the real paths, so it's never out of date. Tap a place to go there. A red dot shows where you are. It works from inside the mines, the lake, the hall and the tavern too.
+- [x] **7. The map.** A small drawn map, made from the real positions (`PLOTS`, `pens`, `LAKE` and so on) and the real paths, so it's never out of date. Tap a place to go there. A red dot shows where you are. It works from inside the mines, the lake, the hall and the tavern too.
   *Check:* every place can be tapped at 360 wide, and reached with the keyboard.
 - [ ] **8. Time of day.** A slider under the seasons, from 6 AM to 2 AM, starting at noon. The sun moves across, dawn and dusk colour the sky, and stars and lit windows come out at night. It gets dark at 8 PM in spring and summer, 7 PM in fall and 6 PM in winter ([Day Cycle](https://stardewvalleywiki.com/Day_Cycle)). The Season button shows both, like "Fall, 7 PM".
   *Check:* crop names and signs can still be read at midnight. Frame rate on a phone while the slider moves.
