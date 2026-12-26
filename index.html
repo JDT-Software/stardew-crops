@@ -33,9 +33,11 @@ button:focus-visible{outline:3px solid #2f8fe0;outline-offset:2px}
 #bar button{flex:1 1 0;min-width:0;min-height:48px;padding:3px 4px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-right:3px solid #3b2212;position:relative;white-space:nowrap}#bar button:last-child{border-right:0}#bar button[aria-expanded=true]{background:#ffd54f}#bar button:focus-visible{outline-offset:-4px}
 #bar svg{order:-1;flex:none;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}#bar em{position:absolute;top:-12px;right:8px;min-width:20px;padding:0 3px;box-sizing:border-box;border:2px solid #3b2212;background:#c93a27;color:#fff;font-style:normal;font-size:17px;line-height:18px;text-align:center}#bar em:empty{display:none}
 .panel{z-index:3;position:fixed;left:50%;bottom:88px;transform:translateX(-50%);width:min(560px,calc(100% - 28px));box-sizing:border-box;padding:7px;display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:6px;background:#f3dfb0;border:4px solid #8a4b1f;box-shadow:0 0 0 3px #3b2212,0 12px 26px rgba(0,0,0,.45)}.panel[hidden]{display:none}
-.panel button{padding:4px 2px;min-height:50px;line-height:1;display:grid;align-content:center;justify-items:center;gap:2px}.panel small{font-size:17px;color:#6d4522}.panel [style]:before{content:'';width:14px;height:14px;border:2px solid #3b2212;background:var(--c)}#places{grid-template-columns:repeat(4,minmax(0,1fr))}#mine{grid-template-columns:repeat(3,minmax(0,1fr))}#places button{min-height:46px}#places button:last-child{grid-column:span 2}
-@media(max-width:620px){#bar button{flex-direction:column;gap:0;font-size:20px;line-height:1;min-height:56px}.panel{bottom:98px}#places{grid-template-columns:repeat(3,minmax(0,1fr))}#places button:last-child{grid-column:1/-1}}
-body.low .panel,.diving .panel{display:none}#nav .in{display:none}.diving #nav .in,body.low #nav .in{display:grid}@media(max-width:620px){.shopping #nav .in{display:grid}.shopping .panel{display:none}}
+.panel button{padding:4px 2px;min-height:50px;line-height:1;display:grid;align-content:center;justify-items:center;gap:2px}.panel small{font-size:17px;color:#6d4522}#seasons [style]:before{content:'';width:14px;height:14px;border:2px solid #3b2212;background:var(--c)}#mine{grid-template-columns:repeat(3,minmax(0,1fr))}.panel#places{display:block;padding:0;container-type:inline-size;width:min(480px,calc(100% - 28px),calc((100vh - 118px)*.925));z-index:5}#places[hidden]{display:none!important}
+#places svg{display:block;width:100%}#places button{position:absolute;transform:translate(-50%,-50%);min-width:44px;min-height:44px;padding:0;border:0;background:none;z-index:1}#places button:hover{background:rgba(255,196,60,.35)}#places button:active{background:rgba(255,196,60,.7)}
+#places span{position:absolute;left:50%;bottom:0;transform:translateX(-50%);white-space:nowrap;font-size:clamp(13px,4.7cqw,20px);line-height:1;pointer-events:none;text-shadow:2px 0 #f3dfb0,-2px 0 #f3dfb0,0 2px #f3dfb0,0 -2px #f3dfb0,1px 1px #f3dfb0,-1px 1px #f3dfb0,1px -1px #f3dfb0,-1px -1px #f3dfb0}#places .over{bottom:auto;top:0}
+@media(max-width:620px){#bar button{flex-direction:column;gap:0;font-size:20px;line-height:1;min-height:56px}.panel{bottom:98px}}
+body.low .panel:not(#places),.diving .panel:not(#places){display:none}body.low #places,.diving #places,.shopping #places{bottom:14px}#nav .in{display:none}.diving #nav .in,body.low #nav .in{display:grid}@media(max-width:620px){.shopping #nav .in{display:grid}.shopping .panel:not(#places){display:none}}
 button{font:22px 'VT323',monospace;color:#3b2212;background:#ffe9b8;border:3px solid #3b2212;min-height:44px;padding:4px 18px;cursor:pointer}
 button[aria-pressed=true]{background:#ffd54f}
 #card{left:50%;top:50%;transform:translate(-50%,-100%);display:none;width:280px;max-width:calc(100% - 24px);padding:0;background:#4a2a14;color:#fff4d6;border-color:#ffb627;box-shadow:0 0 0 3px #3b2212,0 10px 24px rgba(0,0,0,.45);font-size:17px;line-height:1.05}
@@ -117,7 +119,7 @@ body.low #card{width:calc(100% - 24px);box-sizing:border-box}body.low #bar{visib
 .diving #surface{display:block}.diving #bar,.diving #about{display:none}
 @media(min-width:621px){.tray{grid-template-columns:1fr 1fr}.tray>div{grid-column:1/-1}}
 @media(max-width:620px){.tray .lure p{min-height:3em}.tray.hooked{display:none}.tray{padding:8px;gap:6px}.tray .four{flex-basis:100%}}
-@media(max-height:560px){.diving #nav,.tray.hooked{display:none}}
+@media(max-height:560px){.diving #nav button:not([data-sheet]),.tray.hooked{display:none}.panel#places{width:min(calc(100% - 28px),calc((100vh - 96px)*.925));bottom:80px}.diving #places,body.low #places{bottom:14px;width:calc((100vh - 36px)*.925)}}
 #splash{position:fixed;inset:-30% 0;z-index:4;pointer-events:none;background:linear-gradient(#e9fbff,#7fd3ea 9%,#2f93b6 40%,#2f93b6 60%,#7fd3ea 91%,#e9fbff);transform:translateY(110%)}
 #splash span{position:absolute;border:3px solid #dff6ff;border-radius:50%;background:rgba(255,255,255,.25)}
 #hello{width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);box-sizing:border-box;padding:0;overflow:hidden;background:#ffe9b8;color:#3b2212;border:4px solid #8a4b1f;box-shadow:0 0 0 3px #3b2212,0 14px 34px rgba(0,0,0,.45);font-size:20px;line-height:1.12}
@@ -144,6 +146,7 @@ body.low #card{width:calc(100% - 24px);box-sizing:border-box}body.low #bar{visib
 <section class="box" id="shop" aria-label="Crafting" hidden></section>
 <div id="nav">
 <button data-nav="home" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 10v9h12v-9"/></svg></button>
+<button class="in" data-sheet="places" aria-label="Map" title="Map" aria-expanded="false" aria-controls="places"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg></button>
 <button class="in" id="seek-top" aria-label="Search" title="Search ( / )"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg></button>
 </div>
 <section class="box" id="seek" role="search" aria-label="Search the wiki" hidden><div class="line"><input type="search" id="seek-in" role="combobox" aria-expanded="false" aria-controls="seek-list" aria-autocomplete="list" aria-label="Search the wiki" placeholder="Crop, animal, fish, ore, monster…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button aria-label="Close search">×</button></div><ul id="seek-list" role="listbox" aria-label="Results"></ul></section>
@@ -155,7 +158,7 @@ body.low #card{width:calc(100% - 24px);box-sizing:border-box}body.low #bar{visib
 <button id="seek-open" aria-expanded="false" aria-controls="seek" title="Search ( / )"><span>Search</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg></button>
 </nav>
 <div class="panel" id="seasons" role="group" aria-label="Season" hidden></div>
-<div class="panel" id="places" role="group" aria-label="Places" hidden></div>
+<div class="panel" id="places" role="group" aria-label="Map" hidden></div>
 <div class="panel" id="mine" role="group" aria-label="My farm" hidden></div>
 <div class="box tray" id="dive" hidden></div>
 <div class="box tray" id="pit" hidden></div>
@@ -1852,7 +1855,7 @@ const ready=gltf=>{
     const under=[Fishing,Mines,Hall,Tavern].find(w=>w.isOpen())||null;
     if(phone&&under!==Mines&&(visiting===4||heading!==null))Mines.warm(heading===null?4:8,heading??0); // the floors you will arrive at get ready while the cart waits, or the screen goes dark
     if(under){if(move)glint.value=t/1000%3600;under.step(t,dt);if(under===Mines&&!tracking)keepLevel();}else{weather(t,dt);roam(t,dt);lids(dt);smith(t,dt);if(window.Folk)Folk.step(t,camera,still.matches);leap(dt);roll(dt);}
-    turnSigns(t);steer(dt);renderer.render(under?under.root:scene,camera);follow();speak();
+    turnSigns(t);steer(dt);renderer.render(under?under.root:scene,camera);follow();speak();if(!chart.hidden)youAreHere();
   });
 };
 const failed=()=>{card.style.display='block';card.textContent='The 3D farm did not load. Try reloading the page.';};
@@ -1868,7 +1871,7 @@ function highlight(r){ // colour the valley for a season and fly to its field; A
   mark();
 }
 const mark=()=>{ // light up where you are, and put the season's name on its button
-  for(const b of document.querySelectorAll('.panel button'))b.setAttribute('aria-pressed',b.dataset.season?+b.dataset.season===season&&visiting<2:visiting!==0&&+b.dataset.to===visiting&&(visiting!==2||(b.firstChild.textContent==='Today')===Workshop.isToday()));
+  for(const b of document.querySelectorAll('#seasons button,#mine button'))b.setAttribute('aria-pressed',b.dataset.season?+b.dataset.season===season&&visiting<2:visiting!==0&&+b.dataset.to===visiting&&(visiting!==2||(b.firstChild.textContent==='Today')===Workshop.isToday()));
   bar.querySelector('[data-sheet=seasons] span').textContent=season?SEASONS[season-1]:'Season';
 };
 function visit(side){
@@ -1894,7 +1897,7 @@ function plunge(down,swap){ // water washes over the screen, and the view change
   if(still.matches){swap();return;}
   if(diving)return;diving=true;const y=down?['110%','0%','-110%']:['-110%','0%','110%'];
   splash.animate([{transform:`translateY(${y[0]})`},{transform:`translateY(${y[1]})`,offset:0.45},{transform:`translateY(${y[1]})`,offset:0.55},{transform:`translateY(${y[2]})`}],{duration:950,easing:'ease-in-out'});
-  setTimeout(()=>{swap();diving=false;},475);
+  setTimeout(()=>{diving=false;swap();},475);
 }
 const jumpTo=(at,turn,tilt,far)=>{glide=null;level=at.y;controls.target.copy(at);polar.set(far,tilt,turn);camera.position.setFromSpherical(polar).add(at);};
 const LIMITS={maxDistance:130,minPolarAngle:0.25,maxPolarAngle:1.47,minAzimuthAngle:-Infinity,maxAzimuthAngle:Infinity,enablePan:true,zoomToCursor:true,minDistance:2.6};
@@ -2013,7 +2016,7 @@ function goHome(){ // the house button: from the lake or the mines it brings you
 const dark_=document.getElementById('dark');
 function blackout(swap){
   if(still.matches){swap();return;}
-  if(diving)return;diving=true;dark_.animate([{opacity:0},{opacity:1,offset:0.42},{opacity:1,offset:0.6},{opacity:0}],{duration:900,easing:'ease-in-out'});setTimeout(()=>{swap();diving=false;},460);
+  if(diving)return;diving=true;dark_.animate([{opacity:0},{opacity:1,offset:0.42},{opacity:1,offset:0.6},{opacity:0}],{duration:900,easing:'ease-in-out'});setTimeout(()=>{diving=false;swap();},460);
 }
 function henInHat(){ // the foreman
   const k=KINDS.hen,g=new THREE.Group(),h=new THREE.Group();h.position.set(...k.neck);
@@ -2192,11 +2195,36 @@ const letGo=()=>{if(glide){glide=null;level=controls.target.y;}};
 controls.addEventListener('start',letGo);canvas.addEventListener('wheel',letGo,{passive:true});
 const bar=document.getElementById('bar');
 // four buttons. Season, Map and My farm each open a small panel above the bar, one at a time
-const sheets=[...document.querySelectorAll('.panel')],openers=[...bar.querySelectorAll('[data-sheet]')];
+const sheets=[...document.querySelectorAll('.panel')],openers=[...document.querySelectorAll('#nav [data-sheet],#bar [data-sheet]')];
 const put_=(sheet,name,to,go,color)=>{const b=document.createElement('button');b.append(name);if(color){b.style.setProperty('--c',color);b.dataset.season=to;}else b.dataset.to=to;b.onclick=go;document.getElementById(sheet).append(b);return b;};
 ['All',...SEASONS].forEach((n,j)=>put_('seasons',n,j,()=>highlight(j-1),j?TINT[j-1]:'#fff4d6')); // stays open, so you can try them one after the other
 const leaveFor=go=>()=>{closeSheet();go();};
-for(const [n,to,go] of[['Barns',-1,()=>visit(-1)],['Coops',1,()=>visit(1)],['Fishing',3,lakeView],['Mines',4,mineView],['Community Center',5,hallView],['Tavern',6,tavernView],['Crafting',2,()=>Workshop.open()]])put_('places',n,to,leaveFor(go));
+// the map: drawn from where everything really stands, so it moves when they do. x and z are metres on the farm, north at the top
+const chart=document.getElementById('places'),AREA=[-74,-104,148,160],here=document.createElementNS('http://www.w3.org/2000/svg','g');
+{
+  const n1=v=>v.toFixed(1),bed=(o,{w,d},look)=>`<path d="M${[[-w,-d],[w,-d],[w,d],[-w,d]].map(q=>out(o,...q).map(n1).join(' ')).join('L')}z" ${look}/>`,lane=l=>`<path d="M${l.pts.filter((_,n)=>n%2===0||n===l.pts.length-1).map(p=>n1(p.x)+' '+n1(p.z)).join('L')}"/>`;
+  const house=(x,z,w,roof,wall)=>`<g transform="translate(${n1(x)} ${n1(z)})" stroke="#3b2212" stroke-width="1.1" stroke-linejoin="round"><path d="M${-w/2} -2h${w}v7h${-w}z" fill="${wall}"/><path d="M${-w/2-1.5} -2L0 -9L${w/2+1.5} -2z" fill="${roof}"/><path d="M-1.5 5v-4h3v4z" fill="#3b2212"/></g>`;
+  const yard=side=>pens.filter(p=>p.side===side),ends=side=>{const l=yard(side).map(p=>p.home),xs=l.map(q=>q[0]),zs=l.map(q=>q[1]);return[(Math.min(...xs)+Math.max(...xs))/2,(Math.min(...zs)+Math.max(...zs))/2+1,Math.max(...xs)-Math.min(...xs)+18,Math.max(...zs)-Math.min(...zs)+26];};
+  const go_=(room,go)=>()=>{closeSheet();if(diving||room&&room.isOpen())return;land(go);}; // out of the mines, the water or a building first. If you are already in there, you stay
+  // [name, middle and size of the place you tap, where it goes, name above instead of below]
+  const PLACES=[['Tavern',TAVERN.x,TAVERN.z-3.5,22,24,go_(Tavern,tavernView),1],['Mines',PIT.x,PIT.z+1,24,25,go_(Mines,mineView)],['Fishing',LAKE.x,LAKE.z+3.5,21,23,go_(Fishing,lakeView)],['Community Center',HALL.x,HALL.z+1.5,24,25,go_(Hall,hallView)],
+    ...PLOTS.map((o,r)=>[SEASONS[r],o.x,o.z+2.5,25,23,go_(0,()=>highlight(r))]),['Barns',...ends(-1),go_(0,()=>visit(-1))],['Coops',...ends(1),go_(0,()=>visit(1))],['Crafting',SHOP.x,SHOP.z+1.5,22,23,go_(0,()=>Workshop.open())]];
+  const firs=[];for(const [x,,z] of trunks)if(Math.abs(x)<71&&z>-98&&z<54&&!firs.some(q=>Math.hypot(q[0]-x,q[1]-z)<6.5)&&!PLACES.some(([n,a,b,w,h])=>Math.abs(x-a)<Math.max(w/2,n.length*2)+2&&z>b-h/2-1&&z<b+h/2+6)&&!clear(x,z,2))firs.push([x,z]); // the real trees, thinned out
+  const {x:px,z:pz}=PIT,pen='fill="#cfe0a0" stroke="#8a5a30" stroke-width="1"';
+  chart.innerHTML=`<svg viewBox="${AREA.join(' ')}" aria-hidden="true">${firs.map(([x,z])=>`<path d="M${n1(x)} ${n1(z-5)}l3 6h-6z" fill="#7fa35a" stroke="#4f6e3a" stroke-width=".7"/>`).join('')}
+    <g fill="none" stroke="#b97a50" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${[...lanes,...lateLanes].map(lane).join('')}</g>${pens.map(p=>bed(p,PEN,pen)).join('')}<circle cx="${n1(POND.x)}" cy="${n1(POND.z)}" r="${POND.r}" fill="#5aa7d6"/>
+    <ellipse cx="${LAKE.x}" cy="${LAKE.z}" rx="${LAKE.w}" ry="${LAKE.d}" fill="#5aa7d6" stroke="#2f6f9c" stroke-width="1.2"/><path d="M${px-11} ${pz+5}l7-14 5 4 5-7 8 17z" fill="#a4a4a8" stroke="#3b2212" stroke-width="1.1" stroke-linejoin="round"/><path d="M${px-2.5} ${pz+5}v-4a2.5 2.5 0 0 1 5 0v4z" fill="#2a1608"/>
+    ${PLOTS.map((o,r)=>bed(o,FIELD,`fill="${TINT[r]}" stroke="#5a3418" stroke-width="1.2"`)).join('')}${pens.map(p=>house(p.home[0],p.home[1],8+p.tier,p.side<0?'#b5432f':'#4f86b5',p.side<0?'#d9694f':'#e9c48a')).join('')}${house(HALL.x,HALL.z,13,'#7a4f9a','#c9a06a')}${house(TAVERN.x,TAVERN.z,12,'#c9402f','#e9d2a0')}${house(SHOP.x,SHOP.z,13,'#4f9a98','#b9793c')}</svg>`;
+  here.innerHTML='<circle r="5.6" fill="none" stroke="#d9432f" stroke-width=".9"/><circle r="3.4" fill="#d9432f" stroke="#fff4d6" stroke-width="1.3"/>';
+  const over=document.createElementNS(here.namespaceURI,'svg');over.setAttribute('viewBox',AREA.join(' '));over.setAttribute('aria-hidden','true');over.style.cssText='position:absolute;inset:0;z-index:2;pointer-events:none';over.append(here);
+  for(const [n,x,z,w,h,go,up] of PLACES){const b=document.createElement('button'),t=document.createElement('span');t.textContent=n;if(up)t.className='over';b.append(t);b.onclick=go;Object.assign(b.style,{left:(x-AREA[0])/AREA[2]*100+'%',top:(z-AREA[1])/AREA[3]*100+'%',width:w/AREA[2]*100+'%',height:h/AREA[3]*100+'%'});b.place=[n,x,z];chart.append(b);}
+  chart.append(over);
+}
+function youAreHere(){ // the red dot: the spot you are looking at, or the place you are inside
+  const o=Mines.isOpen()||Fishing.isOpen()&&cameFrom!==null?PIT:Fishing.isOpen()?LAKE:Hall.isOpen()?HALL:Tavern.isOpen()?TAVERN:controls.target;
+  here.setAttribute('transform',`translate(${Math.max(-68,Math.min(68,o.x)).toFixed(1)} ${Math.max(-98,Math.min(50,o.z)).toFixed(1)})`);
+  return[...chart.querySelectorAll('button')].reduce((a,b)=>Math.hypot(b.place[1]-o.x,b.place[2]-o.z)<Math.hypot(a.place[1]-o.x,a.place[2]-o.z)?b:a);
+}
 const yours=[['Today',2,()=>Workshop.open({today:true})],['Crafting',2,()=>Workshop.open()],['Bundles',5,hallView]].map(([n,to,go])=>{const b=put_('mine',n,to,leaveFor(go));b.append(document.createElement('small'));return b.lastChild;});
 function counts(){ // from your save: what is on today, what you can make and which bundles are left
   const s=Workshop.save,made=Workshop.made,today=s?Today.list(s).length:0,can=s&&made?made.list.filter(r=>r.known&&r.times).length:0,rooms=s&&s.rooms?Object.values(s.rooms).flatMap(r=>r.bundles||[]):null,left=rooms?rooms.filter(b=>b.left>0).length:0;
@@ -2205,14 +2233,15 @@ function counts(){ // from your save: what is on today, what you can make and wh
   yours[2].textContent=rooms&&rooms.length?left?left+' left':'All done':'What they take';
   const b=bar.querySelector('[data-sheet=mine]');b.querySelector('em').textContent=today||'';if(today)b.setAttribute('aria-label',`My farm, ${yours[0].textContent} today`);else b.removeAttribute('aria-label');
 }
-function closeSheet(back){const was=sheets.find(s=>!s.hidden);if(!was)return false;was.hidden=true;const b=openers.find(b=>b.dataset.sheet===was.id);b.setAttribute('aria-expanded',false);if(back)b.focus();return true;}
+function closeSheet(back){const was=sheets.find(s=>!s.hidden);if(!was)return false;was.hidden=true;for(const b of openers)if(b.dataset.sheet===was.id){b.setAttribute('aria-expanded',false);if(back)b.focus();}return true;}
 function openSheet(id,keys){
   const again=!document.getElementById(id).hidden;closeSheet();if(again||diving)return;
-  closeSeek();Workshop.close();counts();mark();const s=document.getElementById(id);s.hidden=false;openers.find(b=>b.dataset.sheet===id).setAttribute('aria-expanded',true);
-  if(keys)(s.querySelector('[aria-pressed=true]')||s.firstElementChild).focus(); // opened from the keyboard: straight into it
+  closeSeek();Workshop.close();counts();mark();const s=document.getElementById(id);s.hidden=false;for(const b of openers)if(b.dataset.sheet===id)b.setAttribute('aria-expanded',true);
+  let near=null;if(s===chart){near=youAreHere();chart.setAttribute('aria-label','Map. You are near '+near.place[0]);}
+  if(keys)(near||s.querySelector('[aria-pressed=true]')||s.firstElementChild).focus(); // opened from the keyboard: straight into it
 }
-bar.addEventListener('click',e=>{const b=e.target.closest('[data-sheet]');if(b)openSheet(b.dataset.sheet,!e.detail);});
-addEventListener('pointerdown',e=>{if(!e.target.closest('.panel,#bar'))closeSheet();},true); // a tap anywhere else
+for(const b of openers)b.addEventListener('click',e=>openSheet(b.dataset.sheet,!e.detail));
+addEventListener('pointerdown',e=>{if(!e.target.closest('.panel,#bar,#nav [data-sheet]'))closeSheet();},true); // a tap anywhere else
 addEventListener('keydown',e=>{if(e.key==='Escape'&&closeSheet(true))e.stopImmediatePropagation();},true);
 let closeSeek=()=>{};
 const zones=DATA.flatMap((row,r)=>row.map(([n,v],i)=>{
