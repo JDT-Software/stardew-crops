@@ -21,11 +21,15 @@ API.start=kit=>{
     for(const x of[0.35,2.55])things.push(['shelflarge',x,y,-4.14,1.1,0]);
     for(let n=0;n<8;n++)things.push([shapes[(n*3+Math.round(y*2))%8],-0.4+n*0.53,y+0.11,-3.88,0.72,n*1.3]);
   }
+  // the window behind the bar: blue sky by day, the sunset as it was painted, and dark once night falls
+  const glass=[],DAY=['#8fc6ee','#b4daf3','#d9eef8'].map(c=>new THREE.Color(c)),NIGHT=['#0c1533','#111c40','#1a274e'].map(c=>new THREE.Color(c)),tint=new THREE.Color();let pane=null;
+  function outside(night,dusk){for(const [n,was,row] of glass){tint.copy(DAY[row]).lerp(was,dusk).lerp(NIGHT[row],night);pane.setXYZ(n,tint.r,tint.g,tint.b);}if(pane)pane.needsUpdate=true;}
   function build(){
     built=true;if(!window.TAVERNS)return;
     const put=([n,x,y,z,k,turn,tall=k])=>piece(n).clone().scale(k,tall,k).rotateY(turn).translate(x,y,z);
     const all=[...['room','bar','lamps','art','hearth'].map(n=>piece(n).clone()),...things.map(put),...STOOLS.map((x,n)=>put(['stool',x,0,-0.45,1,n*0.8,SEAT/0.5]))];
-    root.add(new THREE.Mesh(merge(all),colours),new THREE.Mesh(piece('innglow'),shine));
+    const light=piece('innglow').clone(),q=light.attributes.position,c=light.attributes.color;for(let n=0;n<q.count;n++)if(Math.abs(q.getX(n)+1.62)<0.7&&q.getZ(n)<-3.5){const was=new THREE.Color(c.getX(n),c.getY(n),c.getZ(n));glass.push([n,was,was.r>was.b?2:was.r>was.g*1.1?1:0]);}
+    pane=c;root.add(new THREE.Mesh(merge(all),colours),new THREE.Mesh(light,shine));
     for(const [x,z,w,tall,n] of[[0,-3.7,1,0.95,0],[-0.28,-3.68,0.75,0.68,0],[0.29,-3.7,0.78,0.74,0],[-0.12,-3.58,0.66,0.62,1],[0.13,-3.57,0.6,0.54,1],[0,-3.5,0.42,0.36,2]]){const m=new THREE.Mesh(piece('flame'+n),shine);m.position.set(FIRE+x,0.26,z);m.scale.set(w,tall,w);m.userData={w,tall};tongues.push(m);root.add(m);}
     puss=new THREE.Mesh(piece('cat'),colours);puss.position.set(-4.55,0.13,0.55);puss.rotation.y=-0.25;puss.scale.setScalar(0.95);root.add(puss);all.forEach(g=>g.dispose()); // one mesh for the lot
   }
@@ -99,7 +103,7 @@ API.start=kit=>{
   const WHERE={Gus:'bar',Emily:'bar',Pam:'bar',Haley:'bar',Shane:'fire',Abigail:'fire',Sam:'pool',Sebastian:'pool'};
   Object.assign(API,{root,people,WHERE,ready:()=>come(),look(to){spot=narrow()?to:'room';mark();},at:()=>V(...here().slice(1,4)),
     far:(tall,wide,cover)=>2.6+Math.max(here()[5]/tall/(1-cover),here()[4]/wide),
-    show(){open=true;spot='room';mark();if(!built)build();come();box.hidden=false;},hide(){open=false;box.classList.remove('hooked');box.hidden=true;},isOpen:()=>open,
+    show(night=0,dusk=0){open=true;spot='room';mark();if(!built)build();outside(night,dusk);come();box.hidden=false;},hide(){open=false;box.classList.remove('hooked');box.hidden=true;},isOpen:()=>open,
     step(t,dt){
       if(!open)return;box.classList.toggle('hooked',kit.talking());if(still.matches)return;
       time+=dt;if(busy.length){const seen=Folk.hands.sees(kit.camera);busy.forEach(({at,f},n)=>{if(seen(at,1.6))f(time+LATE[n]);});}

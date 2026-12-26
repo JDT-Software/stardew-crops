@@ -214,7 +214,7 @@ body.low #card{width:calc(100% - 24px);box-sizing:border-box}body.low #bar{visib
 <script src="hall-data.js?v=2"></script>
 <script src="hall.js?v=5"></script>
 <script src="tavern-data.js?v=3"></script>
-<script src="tavern.js?v=7"></script>
+<script src="tavern.js?v=8"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -893,8 +893,10 @@ const speckle=(x,y,z)=>{const v=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5;return 
 // a coat: a colour, or a function of the place, with a little life in every facet
 const coat=(color,by=0.05)=>(x,y,z)=>new THREE.Color(typeof color==='function'?color(x,y,z):color).multiplyScalar(1-by+speckle(x,y,z)*by*2);
 // a big soft eye: dark, a coloured iris, a glint, and a lid over the top. out: how far round the side of the head it looks
+let asleep_=false; // while this is on, eyes are drawn shut
 function eye(s,x,y,z,r,{iris='#7a4826',ball:whole='#2b1a14',lid,out=1,bar,lash}={}){
   const dx=s*Math.sin(out),dz=Math.cos(out),p=(q,c,u=0,k=q,w=q)=>[ball(),c,s*x+dx*u*r,y,z+dz*u*r,r*w,r*k,r*w];
+  if(asleep_)return[...(lid?[[ball(),lid,s*x,y,z,r*1.02,r*1.02,r*1.02]]:[]),[ball(),'#2b1a14',s*x+dx*0.12*r,y-0.22*r,z+dz*0.12*r,r*0.98,r*0.2,r*0.98]];
   return[p(1,whole,0,1.1),p(0.8,iris,0.15),bar?[ball(),'#17100c',s*x+dx*0.38*r,y,z+dz*0.38*r,r*0.62,r*0.26,r*0.62]:p(0.58,'#150e0b',0.3),
     [nub(),'#ffffff',s*x+dx*0.47*r+dz*0.1*r*s,y+0.17*r,z+dz*0.47*r+0.1*r,r*0.27,r*0.27,r*0.27],[nub(),'#ffffff',s*x+dx*0.5*r-dz*0.14*r*s,y-0.15*r,z+dz*0.5*r-0.09*r,r*0.12,r*0.12,r*0.12],
     ...(lid?[[ball(),lid,s*x-dx*0.1*r,y+0.34*r,z-dz*0.1*r,r*1.14,r*0.64,r*1.14]]:[]),
@@ -1445,14 +1447,28 @@ function place(a,from){ // somewhere free to stand, with a clear walk there
   }
   return null;
 }
-function settle(a){a.g.position.y=a.kind==='duck'?G+0.13:G;}
+function settle(a){const p=a.g.position;p.y=G;if(a.kind==='duck')p.y+=0.13*Math.min(1,Math.max(0,(POND.r+0.2-Math.hypot(p.x-POND.x,p.z-POND.z))/0.5));}
 const LIVE=[['cow',0],['browncow',0],['cow',0],['ostrich',0],['goat',1],['goat',1],['goat',1],['sheep',2],['sheep',2],['sheep',2],['pig',2],['pig',2],
   ['hen',3],['hen',3],['hen',3],['hen',3],['duck',4],['duck',4],['dino',4],['voidhen',4],['goldhen',4],['rabbit',5],['rabbit',5],['rabbit',5]];
 for(const [kind,pen] of LIVE)addAnimal(kind,pens[pen]);
-function hop(a){if(!still.matches&&!a.hop)a.hop=0.001;}
+// evenings, from the wiki's Day Cycle page: home at 5 PM, asleep from 7 PM. They settle down by the door of their building, where you can still see them and tap them
+const HOMEWARD=17,BEDTIME=19,BEDS=[[[5.2,3.9],[5.2,1.3],[2.7,2.7],[2.9,-0.1],[5.3,-1.6]],[[5.9,1.4],[5.8,0.2],[4.8,1],[4.7,-0.3]],[[5.9,3.2],[4.8,4.5],[6,-2.6],[4.9,-4.3],[3.5,4.7]]]; // big animals, small ones, and round the pond: [towards the building, across]
+pens.forEach((p,n)=>animals.filter(a=>a.pen===p).forEach((a,k)=>{const [u,v]=BEDS[n<3?0:n===4?2:1][k],[x,z]=out(p,p.side*u,v),[fx,fz]=out(p,p.side*(u-1),v+Math.sin(k*2.4)*0.7);a.bed=[x,z];a.faces=Math.atan2(fx-x,fz-z);a.nap=0;a.rush=1;}));
+const lying=a=>{const k=a.k;if(k.low==null){k.geo.body.geometry.computeBoundingBox();k.low=Math.max(0,k.geo.body.geometry.boundingBox.min.y-0.02,k.legs?k.legs[1]*0.8:0);asleep_=true;k.geo.shut=clump(k.head()).geometry;asleep_=false;}return k.low;}; // how far it sinks to lie on the grass
+const sunk=a=>a.nap?a.nap*lying(a)*a.k.size:0;
+function goToBed(a,dt){ // called while it is evening
+  const p=a.g.position,d=Math.hypot(a.bed[0]-p.x,a.bed[1]-p.z),quick=still.matches;
+  if(quick&&d>0.12){p.x=a.bed[0];p.z=a.bed[1];}
+  const there=quick||d<=0.12;let turned_=quick;
+  if(there){a.goal=null;a.wait=Math.max(a.wait,0.5);let turn=a.faces-a.g.rotation.y;turn-=Math.round(turn/(Math.PI*2))*Math.PI*2;if(!(a.look>0)||quick)a.g.rotation.y+=turn*(quick?1:Math.min(1,dt*4));turned_=turned_||Math.abs(turn)<0.06||a.nap>0.5;}
+  else if(!(a.look>0)&&a.nap<0.05&&a.goal!==a.bed){a.goal=a.bed;a.rush=Math.max(2,d/(hour>=BEDTIME?2.4:6)/a.k.speed);} // the later it is, the more they hurry
+  if(hour>=BEDTIME&&a.goal===a.bed)a.rush=Math.max(a.rush,d/2/a.k.speed);
+  return there&&turned_&&hour>=BEDTIME; // round to its side first, then down
+}
+function hop(a){if(!still.matches&&!a.hop&&a.nap<0.1)a.hop=0.001;}
 function shuffle(dt){
   for(const a of animals)for(const b of animals){
-    if(a===b||a.pen!==b.pen)continue;
+    if(a===b||a.pen!==b.pen||a.nap>0.05||a.goal===a.bed)continue;
     const p=a.g.position,q=b.g.position,dx=p.x-q.x||(animals.indexOf(a)<animals.indexOf(b)?0.01:-0.01),dz=p.z-q.z,d=Math.hypot(dx,dz),gap=ROOM[a.kind]+ROOM[b.kind]-d;
     if(gap<=0)continue;
     // step aside: away from the other one, and slightly round it
@@ -1464,30 +1480,35 @@ function roam(t,dt){
   const T=t/1000;
   if(!still.matches)shuffle(dt);
   for(const a of animals){
-    const p=a.g.position;
+    const p=a.g.position,late=hour>=HOMEWARD,down=late&&goToBed(a,dt);
+    if(!late&&a.goal===a.bed)a.goal=null;
+    if(still.matches&&!late&&a.nap){const q=place(a)||a.bed;p.x=q[0];p.z=q[1];}
+    if(a.nap||down){a.nap=still.matches?+down:Math.abs(down-a.nap)<0.004?+down:a.nap+(down-a.nap)*Math.min(1,dt*2.6);lying(a);a.head.children[0].geometry=(a.nap>0.6?a.k.geo.shut:a.k.geo.head.geometry);}
     if(!still.matches){
-      if(a.goal){
+      if(a.goal){const rush=a.goal===a.bed?a.rush:1;
         const dx=a.goal[0]-p.x,dz=a.goal[1]-p.z,d=Math.hypot(dx,dz);
         let turn=Math.atan2(dx,dz)-a.g.rotation.y;turn-=Math.round(turn/(Math.PI*2))*Math.PI*2;
-        a.g.rotation.y+=turn*Math.min(1,dt*3.5);
-        const go=Math.min(d,a.k.speed*dt*Math.max(0,1-Math.abs(turn)*0.9));
+        a.g.rotation.y+=turn*Math.min(1,dt*(rush>1?8:3.5));
+        const go=Math.min(d,a.k.speed*rush*dt*Math.max(0,1-Math.abs(turn)*0.9));
         if(d>0.001){p.x+=dx/d*go;p.z+=dz/d*go;}
+        if(rush>1&&a.kind!=='duck'&&a.pen===pens[4]){const ox=p.x-POND.x,oz=p.z-POND.z,o=Math.hypot(ox,oz),R=POND.r+0.6;if(o<R){const s=Math.sign(ox*dz-oz*dx)||1;p.x=POND.x+ox/o*R-oz/o*go*s;p.z=POND.z+oz/o*R+ox/o*go*s;}} // round the pond, not through it
         a.walk+=((Math.abs(turn)<1?1:0.4)-a.walk)*Math.min(1,dt*6);
-        if(d<0.1){a.goal=null;a.wait=2+Math.random()*6;}
+        if(d<0.1||rush>1&&d-go<0.05){a.goal=null;a.wait=2+Math.random()*6;}
       }else{
         a.walk+=(0-a.walk)*Math.min(1,dt*6);a.wait-=dt;
-        if(a.wait<0){a.goal=place(a,p);a.wait=1;}
+        if(a.wait<0&&!late&&a.nap<0.05){a.goal=place(a,stand(a,p.x,p.z)?p:null);a.wait=1;}
       }
       // heads down to graze or peck while standing about
-      if(a.look>0)a.look-=dt;const busy=!a.goal&&a.wait>0.7&&!(a.look>0);
+      if(a.look>0)a.look-=dt;const busy=!a.goal&&a.wait>0.7&&!(a.look>0)&&!a.nap;
       const want=!busy?0:/hen/.test(a.kind)?Math.max(0,Math.sin(T*7+a.p))*(Math.sin(T*0.9+a.p)>-0.2?1:0):a.kind==='duck'?Math.max(0,Math.sin(T*0.8+a.p)-0.7)*3:0.85+Math.sin(T*3+a.p)*0.08;
       a.dip+=(want-a.dip)*Math.min(1,dt*(/hen/.test(a.kind)?16:3));
       for(const {leg,swing} of a.legs)leg.rotation.x=Math.sin(T*a.k.stride*1.6+a.p)*0.5*swing*a.walk;
       let up=a.kind==='duck'?Math.sin(T*1.8+a.p)*0.03:Math.abs(Math.sin(T*a.k.stride*1.6+a.p))*(a.k.bounce||0.05)*a.walk;
       if(a.hop){a.hop+=dt/0.45;if(a.hop>=1)a.hop=0;else{up+=Math.sin(a.hop*Math.PI)*(/cow|ostrich/.test(a.kind)?0.6:0.8);}}
-      a.lift.position.y=up;a.lift.rotation.z=a.kind==='duck'?Math.sin(T*1.3+a.p)*0.05:0;
-    }
-    a.head.rotation.x=a.dip*a.k.dip;settle(a);
+      a.lift.position.y=up*(1-a.nap);a.lift.rotation.z=a.kind==='duck'?Math.sin(T*1.3+a.p)*0.05*(1-a.nap):0;a.lift.scale.y=1+a.nap*0.018*Math.sin(T*1.5+a.p); // slow breaths
+    }else a.lift.position.y=0;
+    if(a.nap)a.lift.position.y-=a.nap*a.k.low;
+    a.head.rotation.x=a.dip*a.k.dip+a.nap*0.32;settle(a);
   }
   for(const n of names){const p=n.a.g.position;n.l.position.set(p.x,p.y+n.tall,p.z);n.l.userData.base=p.y+n.tall+n.a.lift.position.y;n.l.userData.face=-n.a.pen.side*Math.PI/2+n.a.pen.turn;}
 }
@@ -1751,7 +1772,7 @@ const topOf=k=>Math.max(...[[k.geo.body,0],[k.geo.head,k.neck[1]]].map(([m,y])=>
 const sight=new THREE.Raycaster();
 function clearView(a,side,far,at){
   const s=a.k.size,face=a.g.rotation.y,{x,y,z}=a.g.position,others=pets.filter(m=>m.userData.animal!==a&&m.geometry!==disc),things=[...inWay,...others],top=topOf(a.k)*s,long=(a.k.neck[2]+0.25)*s;
-  const body=[[0,0.25],[0,0.8],[long,0.9],[long,0.6],[-long*0.7,0.5]].map(([f,h])=>new THREE.Vector3(x+Math.sin(face)*f,y+top*h,z+Math.cos(face)*f));
+  const body=[[0,0.25],[0,0.8],[long,0.9],[long,0.6],[-long*0.7,0.5]].map(([f,h])=>new THREE.Vector3(x+Math.sin(face)*f,y+Math.max(0.12,top*h-sunk(a)),z+Math.cos(face)*f));
   const eye=new THREE.Vector3(),way=new THREE.Vector3(),right=new THREE.Vector3(),up=new THREE.Vector3(),edge=new THREE.Vector3(),half=Math.tan(camera.fov*Math.PI/360)*far*0.75;
   for(const m of things)m.updateWorldMatrix(true,false);
   const hits=from=>{way.copy(eye).sub(from);sight.far=way.length();sight.set(from,way.normalize());return sight.intersectObjects(things,false);};
@@ -1771,7 +1792,7 @@ function track(to,side,turn,tilt,far,at){
   if(turn!=null)glide.to.turn=turn;
   Object.assign(glide.to,{tilt:Math.PI/2-tilt,far:fitted(far)});glide.to.at.copy(at);tracking.far=glide.to.far;tracking.at=at.clone();
 }
-const spotOf=(a,v)=>v.copy(a.g.position).setY(a.g.position.y+(a.k.neck[1]+0.55)*a.k.size); // the point the camera keeps in view
+const spotOf=(a,v)=>v.copy(a.g.position).setY(a.g.position.y+(a.k.neck[1]+0.55)*a.k.size-sunk(a)); // the point the camera keeps in view
 function showAnimal(a){
   const name=names.find(n=>n.of===BEASTS[a.kind].name);if(name){name.a=a;name.l.position.copy(a.g.position);pop(name.l);} // the name hops over to the one you tapped
   a.goal=null;a.wait=5;a.look=4.5; // it stops and looks up at you, while the camera comes round to its face
@@ -1782,7 +1803,7 @@ function showAnimal(a){
   picked={at:v=>v.copy(a.g.position).setY(a.g.position.y+(a.k.neck[1]+1)*a.k.size+a.lift.position.y+(a.kind==='ostrich'?0.8:0))};
   const rows=[['Lives in',b.home],['Costs',b.cost?money(b.cost):'Not sold'],...(b.grows?[['Grows up',b.grows]]:[]),['Makes',b.makes],...(b.best?[['At its best',b.best]]:[]),['Every',b.every],
     ...(b.happy?[['Happy income',money(b.happy)]]:[]),...(b.cost?[['Pays off in',b.pays+' days'],['28-day profit',(b.basic<b.cost?'−':'')+money(Math.abs(b.basic-b.cost))]]:[]),...(b.into?[['Turns into',b.into]]:[]),['Resale, 5♥',money(b.sells)]];
-  fill('#ffc9a3',b.name,rows,b.note||'','Income / 28 days',money(b.basic));
+  fill('#ffc9a3',b.name,rows,[hour>=BEDTIME?'Asleep until morning. Animals go to sleep from 7 PM.':hour>=HOMEWARD?'On its way home. Animals head back at 5 PM.':'',b.note].filter(Boolean).join('<br>'),'Income / 28 days',money(b.basic));
 }
 function showHome(p){
   pop(p.l);track({l:p.l},p.side,p.turn-p.side*1.25,0.34,p.side<0?21:18,new THREE.Vector3(p.home[0],G+p.top*0.66,p.home[1]));
@@ -1974,7 +1995,7 @@ function goInn(){ // up to the door, and through it in the dark
 }
 function enterTavern(){
   document.body.classList.add('diving');Object.assign(controls,HOLD,{minPolarAngle:1.2,maxPolarAngle:1.62,minAzimuthAngle:-0.5,maxAzimuthAngle:0.5,enableZoom:true});
-  camera.far=200;camera.updateProjectionMatrix();visiting=0;mark();Tavern.show();Tavern.ready().then(cakes);measure();jumpTo(Tavern.at(),0.25,1.35,snug.far+3);nav('home');exit_.textContent='Back to the farm';
+  camera.far=200;camera.updateProjectionMatrix();visiting=0;mark();Tavern.show(night,Math.max(0,1-Math.abs(now_-(nightAt-0.9))/2.1));Tavern.ready().then(cakes);measure();jumpTo(Tavern.at(),0.25,1.35,snug.far+3);nav('home');exit_.textContent='Back to the farm';
 }
 const backToTavern=()=>backToFarm(TAVERN.x,TAVERN.z+6,1.1,22);
 function goIn(){ // up to the door, and through it in the dark
@@ -1988,10 +2009,11 @@ function enterHall(room){
   camera.far=200;camera.updateProjectionMatrix();visiting=0;mark();Hall.show(room);measure();jumpTo(Hall.at(),0.25,1.42,inside.far+4);nav('home');exit_.textContent='Back to the farm';
 }
 const backToHall=()=>backToFarm(HALL.x,HALL.z+8,1.1,22);
+const tellFish=()=>Fishing.set({hour:Math.min(25,Math.floor(hour)),...(season?{season:season-1}:{})}); // fishing opens at the hour and season you picked. All leaves the season as it was
 function lakeView(){ // down to the water's edge, looking along the dock
   if(indoors()||diving)return;
   if(visiting===3){if(leaper.age>=RISE)fish();return;} // the button again goes under too
-  Workshop.close();nav('stay');tracking=null;picked=null;card.style.display='none';visiting=3;mark();
+  tellFish();Workshop.close();nav('stay');tracking=null;picked=null;card.style.display='none';visiting=3;mark();
   const wide=Math.tan(camera.fov*Math.PI/360)*camera.aspect;
   Object.assign(glide.to,{turn:0.34,tilt:Math.PI/2-0.2,far:Math.min(17,Math.max(11,4.3/wide))});glide.to.at.set(LAKE.x+0.3,1.75,LAKE.z+0.4);
   const {state,FISH,bites,shape,skin}=Fishing,plain_={...state,bait:''},able=FISH.filter(f=>!f.legend&&f.inches<70&&(bites(f,plain_,'r')||bites(f,plain_,'l'))),f=able[Math.random()*able.length|0]||FISH.find(f=>f.id==='142');
@@ -2022,6 +2044,7 @@ function leap(dt){
 const HOLD={maxDistance:26,minDistance:3,enablePan:false,zoomToCursor:false};
 let cameFrom=null; // the floor you were on, if you went fishing from inside the mine
 function enterWater(){
+  tellFish();
   document.body.classList.add('diving');Object.assign(controls,HOLD,{minPolarAngle:1.25,maxPolarAngle:1.72,minAzimuthAngle:-0.6,maxAzimuthAngle:0.6,enableZoom:true});
   camera.far=200;camera.updateProjectionMatrix();visiting=0;leaper.age=leaper.fall=-1;leap(0);mark();Fishing.show();measure();jumpTo(deepAt(),0,1.3,overview.far+5);nav('home');
   exit_.textContent=cameFrom===null?'Back to the farm':'Back to the mine';
