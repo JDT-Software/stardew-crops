@@ -77,13 +77,10 @@ def lamp(seed,arms):
     p.append((P(f'box({l:.3f},.17,.19) | bevel(all,.035)',(mid,0,h-.34)),grain('a9713a',seed+3,0),knock(seed+3,.03)))
     for s in arms:p.append(board(.66,.11,.12,(s*.36,0,h-.68),'8a5a3a',seed+5,[(0,-s*46,0)]));p+=lantern(s*reach,h-.43)
     return p
-def sign(seed,arrows):
-    p=stones(seed,.2,5,.06,.15)+post(seed,2.0,.12)[:1]+[(P(turned([(0,0),(.17,0),(0,.16)],4),(0,0,1.99),[(0,0,45)]),tone(BARK,.95),knock(seed,.02))]
-    for k,(turn,z,l) in enumerate(arrows):
-        o='(%.2f,-.15),(%.2f,-.15),(%.2f,0),(%.2f,.15),(%.2f,.15),(%.2f,0)'%(-.18,l-.18,l,l-.18,-.18,-.12)
-        p.append((P(f'extrude2d([{o}],-.035,.035)',(0,0,z),[(90,0,0),(0,0,turn)]),lambda x,y,z,k=k:tone(('d9a35c','c98f4a','e6b878')[k%3],.9+.18*level(noise(round(z*22),k,seed))),knock(seed+k,.015)))
-        for s in(-1,1):p.append((P('box(.035,.09,.035)',(0,0,z+s*.07),[(0,0,turn)]),IRON))
-    return p
+def signpole(seed=4): return stones(seed,.2,5,.06,.15)+post(seed,2.0,.12)[:1]+[(P(turned([(0,0),(.17,0),(0,.16)],4),(0,0,1.99),[(0,0,45)]),tone(BARK,.95),knock(seed,.02))]
+def signarm(seed,l,c): # one arrow, pointing along x; the page turns it down the path it stands for
+    o='(-.18,-.15),(%.2f,-.15),(%.2f,0),(%.2f,.15),(-.18,.15),(-.12,0)'%(l-.18,l,l-.18)
+    return [(P(f'extrude2d([{o}],-.035,.035)',(0,-.085,0),[(90,0,0)]),lambda x,y,z:tone(c,.9+.18*level(noise(round(z*22),seed))),knock(seed,.015))]+[(P('box(.035,.09,.035)',(0,-.085,s*.07)),IRON) for s in(-1,1)]
 
 # ---------- the notice board: planks in a frame under a little roof, with papers pinned to it. The front faces -y ----------
 def paper(seed,x,z,w,h,turn,c,pin,lines=3,mark=None): # one sheet, a corner lifting away from the board, with a pin and a few lines of writing
@@ -337,7 +334,7 @@ G={**{f'post{k}':post(11+k*7,1.36+.1*noise(k,3)) for k in range(4)},'gatepost':p
    **{f'rail{k}':split(20+k*3) for k in range(5)},
    'gateleft':leaf(0,0,1,40),'gateright':leaf(0,0,-1,60),
    'lamp1':lamp(3,[1]),'glow1':glow(.78,2.62),'lamp2':lamp(8,[-1,1]),'glow2':glow(-.78,2.62)+glow(.78,2.62),
-   'sign1':sign(4,[(12,1.72,.95),(160,1.4,.85),(75,1.08,.8)]),'sign2':sign(9,[(-20,1.7,.9),(120,1.36,.85)]),
+   'signpole':signpole(),'signarm0':signarm(4,.95,'d9a35c'),'signarm1':signarm(9,.85,'c98f4a'),'signarm2':signarm(13,.9,'e6b878'),
    'brick0':brick(3,'c0745a'),'brick1':brick(8,'b3644e'),'brick2':brick(14,'cd8a6c'),'brick3':brick(21,'b06a54',.5),'notice':notice(),'hall':hall(),'halllight':light(),'tavern':tavern(),'tavernlight':tavernlight(),
    **{f'{n}{k}':f(k) for n,f in (('halldoor',halldoor),('hallgarden',hallgarden),('hallpanes',panes),('hallchimney',chimney),('hallwalls',plaster),('hallroof',rooftop)) for k in (0,1)},
    'ivy0':ivy(1),'ivy1':ivy(6),

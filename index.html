@@ -188,7 +188,7 @@ body.low #card{width:calc(100% - 24px);box-sizing:border-box}body.low #bar{visib
 <script src="villagers.js?v=2"></script>
 <script src="people.js?v=9"></script>
 <script src="folk.js?v=9"></script>
-<script src="scenery-data.js?v=5"></script>
+<script src="scenery-data.js?v=6"></script>
 <script src="fish-data.js?v=2"></script>
 <script src="fishing.js?v=4"></script>
 <script src="mines.js?v=4"></script>
@@ -442,18 +442,20 @@ function run(posts,rails,o,x0,z0,x1,z1,heights,ends=[1,1]){
 }
 // dirt lanes that wander from the valley to every gate: [half width, points along the way]
 const gate=PLOTS.map(o=>out(o,0,FIELD.d-0.4));
+const door=(n,far=0)=>out(pens[n],-pens[n].side*(PEN.w+far),0); // the gate of each pen, on the side facing the farm
 const LANES=[
   [1.15,[14.3,67.4],[10.1,56.6],[16.7,47],[13.1,39.1],[17.4,31.2],[13.4,22],[12.3,13.8],gate[1]],
   [0.95,[13.3,40],[3.4,37.7],[-5.7,37.5],gate[2]],
-  [0.85,[-5.2,37.6],[-15.7,39],[-30.2,37.5],[-42.2,34.3]],
+  [0.85,[-5.2,37.6],[-15.7,39],[-30.2,37.5],[-37.5,34.6],door(0,2),door(0)],
   [1,[12.5,15],[2.4,10.7],[-8.4,15.5],[-18.1,8],[-22.1,-2.3],[-13.6,-13.3],gate[0]],
-  [0.8,[-20.6,3.2],[-26.5,4.2],[-33.6,2.1]],
-  [0.85,[-14.9,-12.1],[-25.2,-17.5],[-37.4,-15.9],[-44.7,-25]],
-  [0.9,[-11.8,-16.4],[0.2,-17.1],[12.5,-12.2],[28.3,-16.3],[39.2,-27]],
-  [0.8,[25.1,-15.4],[32.2,-10.6],[40.5,-3.6]],
-  [0.95,[17,32.5],[23.6,35.1],[31.4,35.2],[42.7,32.5]],
-  [0.8,[-26.2,-17.3],[-33.3,-25.7],[-32.1,-35.6],[-22.3,-43.4],[-8.9,-44.4],[2.3,-51],[5.2,-57.7]],
-  [0.8,[-21.8,-43.7],[-26.1,-49],[-27.8,-55.1]]];
+  [0.8,[-20.6,3.2],[-26.5,4.2],door(1,2),door(1)],
+  [0.9,[-11.8,-16.4],[0.2,-17.1],[12.5,-12.2],[25.5,-16],[29.6,-21.5],[31.2,-28.5],door(5,1.6),door(5)],
+  [0.8,[25.1,-15.4],[32.2,-10.6],[36.8,-4.4],door(4,2.4),door(4)],
+  [0.95,[17,32.5],[23.6,35.1],[31.4,35.2],[38,33],door(3,2),door(3)],
+  [0.85,[-14.9,-12.1],[-25.2,-17.3],[-32.4,-24.5],[-32.1,-35.6],[-22.3,-43.4],[-8.9,-44.4],[2.3,-51],[5.2,-57.7]],
+  [0.8,[-21.8,-43.7],[-26.1,-49],[-27.8,-55.1]],
+  [0.8,[-33.4,-30],[-36.4,-31.4],door(2,2),door(2)]];
+LANES.forEach((l,n)=>{if(!n)return;let best=1e9,to;for(const [,...pts] of LANES.slice(0,n===8?n:-1))if(pts!==l&&pts[0]!==l[1])for(const p of new THREE.CatmullRomCurve3(pts.map(([x,z])=>new THREE.Vector3(x,0,z))).getSpacedPoints(90)){const d=Math.hypot(p.x-l[1][0],p.z-l[1][1]);if(d<best){best=d;to=[p.x,p.z];}}l[1]=to;}); // each one starts right on the path it leaves
 const lanes=LANES.map(([wide,...pts])=>{const c=new THREE.CatmullRomCurve3(pts.map(([x,z])=>new THREE.Vector3(x,0,z)));return{wide,pts:c.getSpacedPoints(Math.ceil(c.getLength()/0.75))};});
 // the paths to the hall and the tavern are kept apart from the others: everything is set out as if they and the buildings were not there, then whatever stands in the way is left out
 const laneTo=pts=>{const c=new THREE.CatmullRomCurve3(pts.map(([x,z])=>new THREE.Vector3(x,0,z)));return{wide:0.85,pts:c.getSpacedPoints(Math.ceil(c.getLength()/0.75))};};
@@ -462,10 +464,12 @@ const forHall=(x,z,pad=0)=>within(HALL,x,z,6.4+pad,5.6+pad)||within(TAVERN,x,z,5
 const onLane=(x,z,pad=0)=>lanes.some(l=>l.pts.some(p=>Math.hypot(x-p.x,z-p.z)<l.wide+pad));
 const clear=(x,z,pad)=>PLOTS.some(o=>within(o,x,z,FIELD.w+0.4+pad,FIELD.d+0.4+pad))||onLane(x,z,0.15+pad)||within(SHOP,x,z,5.6+pad,5.4+pad)||pens.some(p=>{const [a,b]=into(p,x,z);return Math.abs(a-p.side*11)<4.6+pad&&Math.abs(b)<4+pad;})||Math.hypot(x-POND.x,z-POND.z)<POND.r+0.6+pad||Math.hypot((x-LAKE.x)/(LAKE.w+1+pad),(z-LAKE.z)/(LAKE.d+1+pad))<1||Math.hypot(x-PIT.x,z-PIT.z)<8.2+pad||kept_(x,z,pad);
 const KEEP=[[-25.5,-56.7],[-34.8,-56.2],[-50.5,22.5],[27.7,-32.6],[-16.6,19.9],[55.6,-60.5],[-8.5,-79.4],out(HALL,-6.6,4.9),out(HALL,4.3,5.6)]; // where people stand: no trees or bushes close by, or between them and you
+const OPEN=[[TAVERN,17,8],[HALL,15,8]]; // the view of a front door: [building, how far out, half as wide]
 const LATER=[[68,-60,10],[-66,-62,12],[34,50,9]]; // kept free of trees for the Museum, the desert and the kitchen
-const kept_=(x,z,pad)=>pad>0.6&&(KEEP.some(([a,b])=>Math.abs(x-a)<3+(z-b)*0.4&&z>b-2.5&&z<b+11)||LATER.some(([a,b,r])=>Math.hypot(x-a,z-b)<r));
+const kept_=(x,z,pad)=>pad>0.6&&(KEEP.some(([a,b])=>Math.abs(x-a)<3+(z-b)*0.4&&z>b-2.5&&z<b+11)||LATER.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)||OPEN.some(([o,far,w])=>{const [a,b]=into(o,x,z);return Math.abs(a)<w&&b>-1&&b<far;}));
 const inPen=(x,z,pad)=>pens.some(p=>within(p,x,z,PEN.w+pad,PEN.d+pad));
 const facing=(x,z)=>{const [a,b]=into(SHOP,x,z);return b>0&&b<26&&Math.abs(a)<4+b*0.45;}; // keep the view into the workshop open
+const GROVES=[[17,-39,4.6,5],[-25.6,-31,3,3],[30,5,5.2,6],[-31,14.5,4.6,5],[-61,-13,5,5],[62,-17,5,5],[62,13,5,5],[-63,14,4.5,4],[-28,50,5.5,5],[-6,50,4.5,4],[56,49,5,5],[-22,-70,3.6,4],[24,-71,4.4,4],[22,-26,3,3],[-3,-37,2.6,2]]; // [x, z, how wide, trees]: small woods in the gaps, instead of single trees dotted about
 const wooded=(x,z)=>!clear(x,z,2.6)&&!inPen(x,z,3)&&Math.hypot(x/74,z/54)>1;
 { // the lanes themselves: sandy earth, paved with bricks laid end to end, with grass growing in from the sides
   const pos=[],col=[],bricks=[],taken={},fringe={tuftA:[],tuftB:[]},ACROSS=[-1,-0.5,0.5,1],LONG=0.6,WIDE=0.285;
@@ -568,18 +572,25 @@ for(let n=0;n<330;n++){
 }
 for(let n=0;n<520;n++){
   const a=rnd()*Math.PI*2,d=112+rnd()*62,x=Math.cos(a)*d,z=Math.sin(a)*d,y=landY(x,z);
-  if(y<8)pine(x,z,1.1+rnd()*1.1,y-0.6);
+  if(y<8&&!(phone&&n%3===0))pine(x,z,1.1+rnd()*1.1,y-0.6);
 }
 { // a few trees dotted about the farm itself, kept clear of everything you tap
   const kept=[];
-  for(let n=0;n<900&&kept.length<48;n++){
+  for(const [a,b,r,count] of GROVES)for(let n=0,got=0;n<60&&got<count;n++){ // groves first: taller in the middle, with a pine or two at the back
+    const u=rnd()*6.283,d=r*Math.sqrt(rnd()),x=a+Math.cos(u)*d,z=b+Math.sin(u)*d;
+    if(clear(x,z,1.5)||inPen(x,z,1.8)||facing(x,z)||kept.some(k=>Math.hypot(x-k[0],z-k[1])<2.9))continue;
+    got++;kept.push([x,z]);const k=0.95-d/r*0.3+rnd()*0.2;if(z<b-r*0.2&&rnd()<0.55)pine(x,z,k*0.95,landY(x,z));else tree(x,z,k,landY(x,z));
+  }
+  const alone=kept.length+14;
+  for(let n=0;n<900&&kept.length<alone;n++){
     const x=(rnd()-0.5)*136,z=(rnd()-0.5)*110;
     if(clear(x,z,1.7)||inPen(x,z,1.8)||facing(x,z)||wooded(x,z)||kept.some(k=>Math.hypot(x-k[0],z-k[1])<7))continue;
     kept.push([x,z]);tree(x,z,0.55+rnd()*0.25,landY(x,z));
   }
   const bush={leafA:[],leafB:[],leafC:[]};let count=0;
-  for(let n=0;n<900&&count<96;n++){
-    const x=(rnd()-0.5)*140,z=(rnd()-0.5)*112;if(clear(x,z,0.7)||inPen(x,z,0.9)||kept.some(k=>Math.hypot(x-k[0],z-k[1])<1.6))continue;
+  for(let n=0;n<1400&&count<(phone?56:84);n++){
+    const g=n%4?GROVES[n%GROVES.length]:0,u=rnd()*6.283,x=g?g[0]+Math.cos(u)*(g[2]+0.6+rnd()*1.6):(rnd()-0.5)*140,z=g?g[1]+Math.sin(u)*(g[2]+0.6+rnd()*1.6):(rnd()-0.5)*112; // most of them round the edge of a grove
+    if(clear(x,z,0.7)||inPen(x,z,0.9)||kept.some(k=>Math.hypot(x-k[0],z-k[1])<1.6))continue;
     count++;const k=0.8+rnd()*0.7,s=0.85+rnd()*0.2,look=['leafA','leafB','leafC'][rnd()*3|0];bush[look].push([x,G+0.3*k,z,1.3*k,0.95*k,1.2*k,s,rnd()*6],[x+0.6*k,G+0.22*k,z+0.2,0.9*k,0.7*k,0.9*k,s*0.94,rnd()*6]);if(forHall(x,z,0.7))bush[look].length-=2;
   }
   for(const k in bush)inWay.push(many(blob(),bush[k],k,!phone));
@@ -591,14 +602,15 @@ for(const k in distant)many(gem(),distant[k],k);
 
 // pen fences, with rails between the posts
 {
-  const uprights=[],rails=[],vines=[],H_=[0.46,0.92];
+  const uprights=[],rails=[],vines=[],ends=[],wingL=[],wingR=[],H_=[0.46,0.92];
   for(const o of pens){
     const w=PEN.w,d=PEN.d,s=o.side,p=[],q=[];
-    run(p,q,o,-w,-d,w,-d,H_);run(p,q,o,-w,d,w,d,H_);run(p,q,o,-s*w,-d,-s*w,d,H_,[0,0]);
+    run(p,q,o,-w,-d,w,-d,H_);run(p,q,o,-w,d,w,d,H_);run(p,q,o,-s*w,-d,-s*w,-1.95,H_,[0,0]);run(p,q,o,-s*w,1.95,-s*w,d,H_,[0,0]); // the gate is on the side facing the farm
+    ends.push(...laid(o,[[-s*w,G,-1.95,0.85,0.85,0.85],[-s*w,G,1.95,0.85,0.85,0.85,1,1]]));wingL.push(...laid(o,[[-s*w,G,1.8,0.98,0.85,0.85,1,Math.PI/2+s*0.35]]));wingR.push(...laid(o,[[-s*w,G,-1.8,0.98,0.85,0.85,1,Math.PI/2+s*0.2]]));
     for(const e of[-1,1])run(p,q,o,s*w,e*d,s*w,e*d*0.66,H_,[0,1]); // a gap for the doorway
     uprights.push(...laid(o,p.map(q=>[...q.slice(0,4),q[4]*0.9,...q.slice(5)])));rails.push(...laid(o,q));
   }
-  inWay.push(...setOut(POSTS,uprights,!phone),...setOut(RAILS,rails,!phone));
+  inWay.push(...setOut(POSTS,uprights,!phone),...setOut(RAILS,rails,!phone),...setOut(['gatepost'],ends,!phone),...setOut(['gateleft'],wingL,!phone),...setOut(['gateright'],wingR,!phone));
   uprights.forEach(([x,y,z],n)=>{if(n%11===4)vines.push([x,y,z,1,0.7+rnd()*0.3,1,0.9+rnd()*0.2,rnd()*6]);});setOut(['ivy1','ivy0'],vines,false,tinted('leafB'));
   seed=1538755104;
   // hay, and the odd truffle in the pigs' corner
@@ -1145,10 +1157,12 @@ function raise([parts,glow,top]){const m=clump(parts),g=clump(glow);g.material=s
   for(let n=0;n<8;n++){const q=find(1.6);if(!q)continue;const [x,y,z]=q,a=rnd()*3,l=2+rnd()*1.2;p.push([tube(8),vary('#7a5138',n+9,0.12),x,y+0.24,z,0.52,l,0.52,1.5708,0,a],[tube(8),'#e2b880',x,y+0.24,z,0.4,l+0.03,0.4,1.5708,0,a],[ball(),'#7fa850',x-Math.sin(a)*0.3,y+0.46,z+Math.cos(a)*0.3,0.5,0.14,0.8,0,-a]);for(let j=0;j<3;j++)shroom(x+Math.cos(a)*(0.45+j*0.16)+(j-1)*0.3,y,z+Math.sin(a)*0.45+(j-1)*0.25,0.7+j*0.15,j%2?'#e0a05a':'#d8553f');}
   for(let n=0;n<13;n++){const q=find(1.3,112,92);if(!q)continue;const [x,y,z]=q,k=0.8+rnd()*0.9;for(const [a,b,w,h] of[[0,0,1.6,1.15],[0.95,0.35,0.95,0.7],[-0.75,0.55,0.75,0.5]])p.push([rough(new THREE.IcosahedronGeometry(0.5,1),0.14),(u,v,w_)=>v>0.27?vary('#86a85c',u*9+w_*7,0.12):vary('#99979a',u*7+v*5+w_*3,0.1),x+a*k,y+h*k*0.26,z+b*k,w*k,h*k,w*k*0.85,0,n+a*5]);fern(x+0.4*k,y,z+1.0*k,1);}
   for(let n=0;n<16;n++){const q=find(0.6);if(q)fern(...q,0.9+rnd()*0.5);}
+  const boulder=(x,z,k,n)=>{const y=landY(x,z);for(const [a,b,w,h] of[[0,0,1.6,1.15],[0.95,0.35,0.95,0.7]])p.push([rough(new THREE.IcosahedronGeometry(0.5,1),0.14),(u,v,w_)=>v>0.27?vary('#86a85c',u*9+w_*7,0.12):vary('#99979a',u*7+v*5+w_*3,0.1),x+a*k,y+h*k*0.26,z+b*k,w*k,h*k,w*k*0.85,0,n+a*5]);};
+  GROVES.forEach(([a,b,r],n)=>{const s=n%2?1:-1,x=a+s*r*0.75,z=b+r*0.8;if(clear(x,z,1)||inPen(x,z,1.4)||facing(x,z)||forHall(x,z,1))return;taken.push([x,z,1.2]);set.push([p.length,false]);boulder(x,z,0.8+speckle(n,4,2)*0.6,n);if(!phone||n%2)fern(x-s*0.9,landY(x,z),z+0.5,1);if(n%3===0)shroom(x-s*0.3,landY(x,z),z+1,1,'#d8553f');});
   for(let n=set.length;n--;)if(set[n][1])p.splice(set[n][0],(n+1<set.length?set[n+1][0]:Infinity)-set[n][0]); // whatever landed where the hall stands
   const m=clump(p);m.castShadow=!phone;m.receiveShadow=true;scene.add(m);
   const drift=noFlowers();
-  for(let n=0;n<(phone?16:30);n++){const q=find(1.1,104,84);if(!q)continue;const k=FLOWERS[n%3];for(let j=0;j<9;j++){const a=j*2.4,d=0.24*Math.sqrt(j)*1.5,x=q[0]+Math.cos(a)*d,z=q[2]+Math.sin(a)*d,h=0.32+rnd()*0.34;if(clear(x,z,0.05))continue;drift[k].push(flower(x,q[1],z,h,0.92+rnd()*0.16,rnd()*6));}}
+  for(let n=0;n<(phone?18:38);n++){const g=n<GROVES.length?GROVES[n]:0,q=g?[g[0]-(n%2?1:-1)*g[2]*0.5,0,g[1]+g[2]+1.2]:find(1.1,136,108);if(!q)continue;q[1]=landY(q[0],q[2]);if(g&&(clear(q[0],q[2],0.6)||inPen(q[0],q[2],1)||facing(q[0],q[2])))continue;const k=FLOWERS[n%3],big=g?(phone?12:26):9;for(let j=0;j<big;j++){const a=j*2.4,d=(g?(phone?0.66:0.5):0.36)*Math.sqrt(j),x=q[0]+Math.cos(a)*d,z=q[2]+Math.sin(a)*d,h=(g?0.5:0.32)+rnd()*0.34;if(clear(x,z,0.05))continue;drift[k].push(flower(x,q[1],z,h,0.92+rnd()*0.16,rnd()*6));}}
   { // small clumps along the paths and at the corners of the fences. They roll their own dice, so nothing else moves
     let roll=0;const luck=()=>speckle(++roll,3,7),bushes=Object.values(leaves).flat().filter(([,y,,,h])=>y-h/2<1.2);
     const clump_=(x,z,n)=>{const k=FLOWERS[luck()*3|0],a=luck()*6.283;for(let j=0;j<n;j++){const b=a+j*2.4,d=j?0.26+luck()*0.14:0,u=x+Math.cos(b)*d,v=z+Math.sin(b)*d,h=0.28+luck()*0.24;
@@ -1250,12 +1264,16 @@ function lids(dt){chests.forEach((c,n)=>{const to=n===chosen?1:0;if(Math.abs(to-
 // the notice board beside the shed: tap it to see what matters today in your save
 const BOARD=out(SHOP,7.55,2.2),notice=window.SCENERY?new THREE.Mesh(piece('notice'),carvedPaint):null;
 if(notice){notice.position.set(BOARD[0],landY(...BOARD),BOARD[1]);notice.rotation.y=SHOP.turn-0.16;notice.scale.setScalar(0.92);notice.castShadow=notice.receiveShadow=true;scene.add(notice);}
+const SPLITS=[[15.6,41.6,[17.5,33],[3,38],[16,48]],[15,16.2,[12.4,9],[3,11],[14,22]],[-18.6,-10.6,[-9.5,-20],[-25,-17],[-19.5,-6]],[27.8,-14.4,[32.5,-10.4],[30.4,-23],[18,-13.5]],[-19.6,-41.8,[-26,-50],[-10,-44.5],[-28,-41]],[6.4,-50.4,[5.2,-57],[22,-49],[-3,-47.5]]];
 { // lamps and signposts along the lanes; the lanterns burn warmer in the fall
   const flame=new THREE.MeshBasicMaterial({vertexColors:true});flame.color=blend.lamp;
   const at=([x,z,turn,k=1])=>[x,landY(x,z),z,k,k,k,1,turn];
-  const one=[[8.6,33,2.6],[8.4,10.8,2.9],[2,-13,1.9],[-9.5,26,-1.3],[21.6,25,1.2]].map(at),two=[[-13.4,-4.6,1.1],[20,-9.4,0.3]].map(at);
+  const beside=([k,f,s])=>{const {wide,pts}=lanes[k],n=Math.max(1,Math.min(pts.length-2,Math.round(f*(pts.length-1)))),a=pts[n-1],b=pts[n+1],l=Math.hypot(b.x-a.x,b.z-a.z),x=-(b.z-a.z)/l*s,z=(b.x-a.x)/l*s;return at([pts[n].x+x*(wide+0.55),pts[n].z+z*(wide+0.55),Math.atan2(z,-x)]);}; // [path, how far along it, which side], with the lantern hanging over the path
+  const one=[[0,0.3,1],[0,0.8,-1],[2,0.45,1],[3,0.35,1],[5,0.4,-1],[7,0.55,1],[8,0.55,1]].map(beside),two=[[3,0.62,-1],[8,0.2,-1]].map(beside);
   inWay.push(...setOut(['lamp1'],one,true),...setOut(['lamp2'],two,true));setOut(['glow1'],one,false,flame);setOut(['glow2'],two,false,flame);
-  setOut(['sign1'],[[4.2,10.6,0.4]].map(at),true);setOut(['sign2'],[[-6.6,-7.7,0.5],[8.9,20.4,-0.7]].map(at),true);
+  const poles=[],arms=[[],[],[]]; // a signpost where paths split: [x, z, then a point down each path], with an arm for each
+  for(const [x,z,...ways] of SPLITS){poles.push(at([x,z,0]));ways.forEach(([a,b],n)=>arms[n].push([x,landY(x,z)+1.74-n*0.36,z,1,1,1,1,Math.atan2(z-b,a-x)]));}
+  setOut(['signpole'],poles,true);arms.forEach((l,n)=>setOut(['signarm'+n],l,true));
 }
 
 // ---------- the forge at work: fire, smoke, and a smith who keeps striking a glowing bar ----------
@@ -1779,7 +1797,7 @@ const ready=gltf=>{
   {const l=craftSign=solidSign('Crafting',6,{unit:0.1}),[x,z]=out(SHOP,0,1.4);Object.assign(l.userData,{craft:true,face:SHOP.turn,base:G+4.2});l.position.set(x,G+4.2,z);}
   if(notice){const l=todaySign=solidSign('Today',6,{unit:0.045});Object.assign(l.userData,{today:true,face:notice.rotation.y,base:G+2.85});l.position.set(BOARD[0],G+2.85,BOARD[1]);}
   for(const p of pens){const l=p.l=solidSign(p.name,p.tier);Object.assign(l.userData,{pen:p,face:p.turn-p.side*Math.PI/2,base:G+p.top+0.35});l.position.set(p.home[0],l.userData.base,p.home[1]);}
-  {const TB=20,TZ=-97,l=solidSign('Stardew\n3D Wiki',7,{unit:1,fit:27});Object.assign(l.userData,{title:true,base:TB,see:()=>titled});l.position.set(CENTRE.x,TB,TZ);}
+  {const TB=17,TZ=-97,l=solidSign('Stardew\n3D Wiki',7,{unit:1,fit:27});Object.assign(l.userData,{title:true,base:TB,see:()=>titled});l.position.set(CENTRE.x,TB,TZ);}
   {const l=solidSign('Mines',1,{unit:0.1}),[x,z]=out(PIT,0,1.2);Object.assign(l.userData,{pit:true,face:PIT.turn,base:G+5.2,see:()=>tracking&&tracking.l||visiting===2||visiting===3?0:1});l.position.set(x,G+5.2,z);}
   {const l=solidSign('Fishing',1,{unit:0.1}),z=LAKE.z-LAKE.d-0.4;Object.assign(l.userData,{lake:true,face:0,base:G+0.9,see:()=>tracking&&tracking.l||visiting>1?0:1});l.position.set(LAKE.x,G+0.9,z);}
   if(hall){const l=solidSign('Community\nCenter',1,{unit:0.075}),[x,z]=out(HALL,0,0.2);Object.assign(l.userData,{hall:true,face:HALL.turn,base:G+10.9,see:()=>tracking&&tracking.l||visiting>1&&visiting<5?0:1});l.position.set(x,G+10.9,z);}
