@@ -321,7 +321,7 @@ Bold means they change. In the pack, `Knight`, `Barbarian` and `Rogue_Hooded` ar
 - [x] **2. Snow falling.** Add snowflakes to `DRIFT`.
 - [x] **3. Snow on things.** White tops on roofs, trees, fences and rocks. Try it in the shader first, using which way each face points, so no new models are needed.
   *Check:* frame rate and triangles at phone size.
-- [ ] **4. Ice.** Freeze the pond by the coops. Leave the lake open, because you can still fish in winter.
+- [x] **4. Ice.** Skipped: ponds don't freeze in the game. The pond and the lake both stay open.
 - [ ] **5. Animals indoors.** Move them into their barns and coops. Their names and cards must still work.
 - [ ] **6. The fields.** Clear them, and give Powdermelon a small bed and a card. Say on the card that it isn't sold.
 - [ ] **7. Join it up.** Open Fishing in winter when Winter is picked. Open the farm in the save's own season. Update the README.
