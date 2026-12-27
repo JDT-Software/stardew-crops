@@ -318,7 +318,7 @@ Bold means they change. In the pack, `Knight`, `Barbarian` and `Rogue_Hooded` ar
 
 - [x] **1. The button and the light.** Add a fifth column to `LOOK` and `LIGHT`, and Winter in the Season panel. Only colours change.
   *Check:* the five seasons still fit in the Season panel on a phone, and the other four looks are unchanged. Try it at noon, 6 PM and midnight.
-- [ ] **2. Snow falling.** Add snowflakes to `DRIFT`.
+- [x] **2. Snow falling.** Add snowflakes to `DRIFT`.
 - [ ] **3. Snow on things.** White tops on roofs, trees, fences and rocks. Try it in the shader first, using which way each face points, so no new models are needed.
   *Check:* frame rate and triangles at phone size.
 - [ ] **4. Ice.** Freeze the pond by the coops. Leave the lake open, because you can still fish in winter.
