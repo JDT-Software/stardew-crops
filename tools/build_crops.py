@@ -252,7 +252,16 @@ def yam():
         c=lambda x,y,z,k=k:tone('8a4a26' if noise(round(x*11),round(y*3),k)>.8 else ('c8642f','b5552a','d0743c')[k],.86+.22*lv(noise(round(x*8),round(y*8),round(z*8)+k)));p.append(lathe(c,[(0,-l/2),(w*.28,-l*.46),(w*.8,-l*.26),(w,-.02),(w*.86,l*.24),(w*.36,l*.44),(0,l/2)],m,9,[r],how=knock(.05,k)))
         for i in range(4):p.append(spike('e0a878',.012,.12,(m[0]+(i-1.5)*l*.2,m[1]-w*.55,m[2]+w*.7),[(70-20*i,0,0)],3))
     return p+tube('7a3a5a',[(-.1,.12,.5),(-.14,.12,.78),(-.32,.1,.94)],(.035,.022),4)+[blade(G1,.42,.22,(x,.1,z),a,34,50,to=G2,shape='heart',rib='c88ab0') for x,z,a in((-.14,.76,20),(-.32,.93,175),(-.24,.88,280),(-.3,.92,80))]
+def powdermelon(): # icy blue with a pale, powdery bloom on top, under a tuft of teal leaves
+    ang=lambda x,y:math.atan2(y,x)
+    c=lambda x,y,z:tone(mix('2f9fd8' if abs(sin(ang(x,y)*4))<.34 else '62c8ee','eafaff',lv((z-.34)/.42)),.93+.12*lv(noise(round(x*8),round(y*8),round(z*8))))
+    p=[lathe(c,[(0,0),(.27,.03),(.5,.18),(.6,.42),(.53,.66),(.32,.84),(.1,.86),(0,.82)],segs=16,how={'warp':lambda x,y,z:(lambda k:(x*k,y*k,z))(1-.05*abs(cos(ang(x,y)*4)))})]
+    p+=tube('2f7f68',[(0,0,.8),(.02,0,.94),(.05,.01,1.04)],(.055,.035))
+    p+=ring(5,'2f8f78',.5,.17,(0,0,.86),12,.03,el=30,droop=48,cup=.3,to='1f6a60',shape='leaf',n=4,rib='8fdcc0')
+    p+=ring(3,'49ae90',.36,.13,(0,0,.9),40,.02,el=66,droop=40,cup=.3,to='2f8f78',shape='leaf',n=4,rib='a8ecd0')
+    return p+ring(5,'287a68',.62,.18,(0,0,.03),30,.34,el=34,droop=44,cup=.28,to='1c5c54',shape='leaf',n=4,rib='7fcab2')
 C={'Strawberry':strawberry,'Potato':potato,'Rhubarb':rhubarb,'Cauliflower':cauliflower,'Kale':kale,'Green Bean':green_bean,'Garlic':garlic,'Parsnip':parsnip,'Blue Jazz':blue_jazz,'Tulip':tulip,'Unmilled Rice':rice,
    'Starfruit':starfruit,'Red Cabbage':red_cabbage,'Blueberry':blueberry,'Hops':hops,'Melon':melon,'Hot Pepper':hot_pepper,'Tomato':tomato,'Radish':radish,'Poppy':poppy,'Summer Spangle':spangle,'Wheat':wheat,'Corn':corn,'Sunflower':sunflower,
-   'Cranberries':cranberries,'Pumpkin':pumpkin,'Grape':grape,'Artichoke':artichoke,'Beet':beet,'Eggplant':eggplant,'Amaranth':amaranth,'Fairy Rose':fairy_rose,'Bok Choy':bok_choy,'Yam':yam}
+   'Cranberries':cranberries,'Pumpkin':pumpkin,'Grape':grape,'Artichoke':artichoke,'Beet':beet,'Eggplant':eggplant,'Amaranth':amaranth,'Fairy Rose':fairy_rose,'Bok Choy':bok_choy,'Yam':yam,
+   'Powdermelon':powdermelon}
 if __name__=='__main__':pack({k.replace(' ',''):f() for k,f in C.items()},'crop-data.js','CROPS','crops','--no-strict')

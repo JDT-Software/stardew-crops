@@ -203,7 +203,7 @@ body.low #card{width:calc(100% - 24px);box-sizing:border-box}body.low #bar{visib
 })();
 </script>
 <script src="farm-data.js?v=2"></script>
-<script src="crop-data.js?v=1"></script>
+<script src="crop-data.js?v=2"></script>
 <script src="workshop.js?v=14"></script>
 <script src="today.js?v=6"></script>
 <script src="villagers.js?v=2"></script>
@@ -235,7 +235,7 @@ const SEASONS=['Spring','Summer','Fall'],YEAR=[...SEASONS,'Winter']; // the thre
 const DATA=[[["Strawberry",26000,5],["Potato",16000,4],["Rhubarb",14000,2],["Cauliflower",11067,2],["Kale",10773,4],["Green Bean",9600,6],["Garlic",8400,6],["Parsnip",5600,6],["Blue Jazz",3880,3],["Tulip",2773,4],["Unmilled Rice",-320,3]],[["Starfruit",42987,2],["Red Cabbage",27000,3],["Blueberry",22773,4],["Hops",18680,17],["Melon",18587,2],["Hot Pepper",14400,8],["Tomato",13000,5],["Radish",11573,4],["Poppy",9000,3],["Summer Spangle",7480,3],["Wheat",5040,6],["Corn",3973,4],["Sunflower",-12000,3]],[["Cranberries",24067,5],["Pumpkin",24000,2],["Grape",21600,6],["Artichoke",20400,3],["Beet",16800,4],["Eggplant",14200,5],["Amaranth",14080,3],["Fairy Rose",12987,2],["Bok Choy",12000,6],["Yam",11200,2],["Wheat",5040,6],["Corn",3973,4],["Sunflower",-12000,3]]];
 const INFO={'Strawberry':[8,4,100,120,1],'Potato':[6,0,50,100,1.25],'Rhubarb':[13,0,100,220,1],'Cauliflower':[12,0,80,175,1],'Kale':[6,0,70,110,1],'Green Bean':[10,3,60,40,1],'Garlic':[4,0,40,60,1],'Parsnip':[4,0,20,35,1],'Blue Jazz':[7,0,30,50,1],'Tulip':[6,0,20,30,1],'Unmilled Rice':[8,0,40,30,1],
 'Starfruit':[13,0,400,750,1],'Red Cabbage':[9,0,100,260,1],'Blueberry':[13,4,80,50,3],'Hops':[11,1,60,25,1],'Melon':[12,0,80,250,1],'Hot Pepper':[5,3,40,40,1],'Tomato':[11,4,50,60,1],'Radish':[6,0,40,90,1],'Poppy':[7,0,100,140,1],'Summer Spangle':[8,0,50,90,1],'Wheat':[4,0,10,25,1],'Corn':[14,4,150,50,1],'Sunflower':[8,0,200,80,1],
-'Cranberries':[7,5,240,75,2],'Pumpkin':[13,0,100,320,1],'Grape':[10,3,60,80,1],'Artichoke':[8,0,30,160,1],'Beet':[6,0,20,100,1],'Eggplant':[5,5,20,60,1],'Amaranth':[7,0,70,150,1],'Fairy Rose':[12,0,200,290,1],'Bok Choy':[4,0,50,80,1],'Yam':[10,0,60,160,1]};
+'Cranberries':[7,5,240,75,2],'Pumpkin':[13,0,100,320,1],'Grape':[10,3,60,80,1],'Artichoke':[8,0,30,160,1],'Beet':[6,0,20,100,1],'Eggplant':[5,5,20,60,1],'Amaranth':[7,0,70,150,1],'Fairy Rose':[12,0,200,290,1],'Bok Choy':[4,0,50,80,1],'Yam':[10,0,60,160,1],'Powdermelon':[7,0,0,60,1]};
 // what else to know about a crop, from the Stardew Valley Wiki:
 // name | item id | f fruit, v vegetable, b bloom | loved by | hated by | how the rest feel | bundles, * if only in remixed ones | good to know
 const MORE=Object.fromEntries(`Strawberry|400|f|Demetrius, Maru||||Seeds are sold at the Egg Festival on Spring 13.
@@ -271,7 +271,8 @@ Eggplant|272|v|||most like it|Fall Crops, Quality Crops* (5 gold)|
 Amaranth|300|v||Elliott|most like it|Dye*|
 Fairy Rose|595|b|Evelyn, Jas|||Garden*|
 Bok Choy|278|v|||most like it||
-Yam|280|v|Linus|||Fall Crops, Quality Crops* (5 gold)|`.split('\n').map(l=>{const [name,id,kind,love,hate,rest,bundles,tip]=l.split('|');return[name,{id,kind,love,hate,rest,bundles,tip}];}));
+Yam|280|v|Linus|||Fall Crops, Quality Crops* (5 gold)|
+Powdermelon|Powdermelon|f|||11 people like it|Winter Star* (5)|Shops don’t sell the seeds. Trade 2 Pine Cones for some at the Raccoon Wife’s Shop, or dig up Seed Spots from Fall 21 to Winter 20.<br>Only Winter Seeds and Fiber Seeds also grow outdoors in winter.`.split('\n').map(l=>{const [name,id,kind,love,hate,rest,bundles,tip]=l.split('|');return[name,{id,kind,love,hate,rest,bundles,tip}];}));
 // what one regular crop turns into. Wine is 3 times the price, juice 2.25 times, a jar twice the price and 50g more
 function made(n){
   const {kind}=MORE[n],p=INFO[n][3];
@@ -365,7 +366,7 @@ function shelter(g){ // marks the faces with something above them, like a porch 
     dry.fill(under/4,n/3,n/3+3);}
   g.setAttribute('dry',new THREE.BufferAttribute(dry,1));return g;
 }
-const BARE=['cloud','water','deep','clod','ground','#a8a29a','#d9b866']; // no snow on these: the sky, the water, the beds, and ground that is white already
+const BARE=['cloud','water','deep','ground']; // no snow on these: the sky, the water, and ground that is white already
 const paints={};
 const paint=c=>{ // a colour, or the name of a row in LOOK that changes with the season
   if(!paints[c]){paints[c]=new THREE.MeshLambertMaterial({color:LOOK[c]?'#ffffff':c,flatShading:true});if(LOOK[c])paints[c].color=blend[c];if(!BARE.includes(c))snowy(paints[c]);}
@@ -841,16 +842,31 @@ const H=v=>Math.max(v,0)/42987*4.2;
   }
   const g=new THREE.BufferGeometry();
   g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();
-  const m=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true});m.color=blend.soil;
+  const m=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true});m.color=blend.soil;snowy(m,{least:0.1});
   const top=new THREE.Mesh(g,m);top.receiveShadow=true;scene.add(top);
-  {const m=many(gem(),lumps,'clod',!phone);if(phone)m.count=m.count*0.6|0;}many(gem(),pebbles,'#a8a29a',true);many(coneUp(3),straw,'#d9b866');
+  {const m=many(gem(),lumps,'clod',!phone);if(phone)m.count=m.count*0.6|0;}many(gem(),pebbles,'#a8a29a',true);many(coneUp(3),straw,'#d9b866').material=snowy(new THREE.MeshLambertMaterial({color:'#d9b866',flatShading:true}),{shrink:1});
 }
 
 const money=v=>v.toLocaleString('en-US')+'g';
 const glint={value:0}; // seconds of shimmer so far, shared by every deluxe name
 const pop=l=>{if(l&&!still.matches)l.userData.pop=performance.now();};
-const crops=[],picks=[],pivots={},coins=[];
+const crops=[],picks=[],pivots={},coins=[],cleared=[]; // cleared: the beams and pits, which are gone in winter
 const JUMP=400;
+let wasCold=-1;
+// the one crop that grows outdoors in winter has a small bed of its own, dug out of the snow in the middle field
+const melons={g:null,picks:[],l:null,at:new THREE.Vector3(PLOTS[1].x,0,PLOTS[1].z)};
+function plantMelons(){
+  if(!window.CROPS)return;
+  const g=melons.g=new THREE.Group(),p=[];g.position.copy(melons.at);g.rotation.y=PLOTS[1].turn;g.visible=false;scene.add(g);
+  p.push([chunk(8),'#5e4435',0,0.36,0,8.4,0.42,4.9]);
+  for(let k=0;k<44;k++){const a=speckle(k,1,3)*7.6-3.8,b=speckle(k,2,5)*4.2-2.1;p.push([nub(),vary('#6a4d3b',k,0.3),a,0.56,b,0.2+speckle(k,3,1)*0.2,0.14,0.2+speckle(k,4,1)*0.2,0,k]);}
+  for(let k=0;k<26;k++){const a=k/26*Math.PI*2,c=Math.cos(a),n=Math.sin(a),q=1/Math.pow(c**8+n**8,1/8);p.push([nub(),vary('#e6eef6',k,0.05),c*q*4.25,0.42,n*q*2.5,0.9,0.42,0.7,0,k]);} // the snow that was dug away
+  const soil=clump(p);soil.receiveShadow=true;g.add(soil);melons.picks.push(soil);
+  const paint_=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true});
+  for(let k=0;k<6;k++){const m=new THREE.Mesh(piece('Powdermelon','CROPS'),paint_);m.position.set((k%3-1)*2.6,0.55,k<3?-1.15:1.15);m.rotation.y=k*1.7;m.scale.setScalar(0.94+speckle(k,5,1)*0.16);m.castShadow=m.receiveShadow=true;g.add(m);melons.picks.push(m);}
+  const l=melons.l=solidSign('Powdermelon',6,{gold:money(INFO.Powdermelon[3])+' each',unit:0.05,far:30,least:0.75,slim:true});
+  Object.assign(l.userData,{melon:true,face:PLOTS[1].turn,base:2.5,see:()=>visiting>1||season!==4||tracking&&tracking.l!==l?0:cold.value});l.position.set(melons.at.x,2.5,melons.at.z);
+}
 const SLIM={pit:0.72,crop:1.08}; // 1 is the original width
 // each profit column is a straight beam of light: a clear shell, a brighter core, a bright rim on top and a glow on the soil
 const BEAM=['#5cff3d','#ffc800','#ff8420'],BEAM_WIDE=0.62;
@@ -1824,7 +1840,17 @@ function meet(o,name,home){ // over to a person, who tells you about someone the
   track({folk:o,from,lake,back},0,o.turn,o.tilt,o.far,o.spot);
   const one=name||o.knows.length===1&&o.knows[0];if(one){picked={flat:true};aboutVillager(Villagers.find(one));}else{picked=null;card.style.display='none';}
 }
+function showMelon(){
+  if(season!==4)highlight(3);
+  const n='Powdermelon',[days,,,price]=INFO[n];pop(melons.l);
+  track({l:melons.l,back:()=>highlight(3)},0,PLOTS[1].turn+0.22,0.5,9.5,melons.at.clone().setY(1.3));
+  picked={at:v=>v.copy(melons.at).setY(3)};
+  const rows=[['Season','Winter'],['Ready in',days+' days'],['After that','Replant'],['Harvests','Up to 3'],['Crops picked','120'],['Plant by','Winter '+(28-days)],
+    ['Regular',money(price)],['Silver',money(Math.floor(price*1.25))],['Gold',money(Math.floor(price*1.5))],...made(n).map(([k,g])=>[k,money(g)]),['One seed','Not sold']];
+  fill('#cfeaf5',n,rows,about(n),'Revenue',money(120*(price+Math.floor(price*1.25)+Math.floor(price*1.5))/3)); // the seeds have no price, so this is not a profit
+}
 function show(r,i){
+  if(season===4)season=r+1; // the fields are bare in winter, so go to the season it grows in
   const l=plants[r+'_'+i],tall=H(DATA[r][i][1]),[x,z]=spot(r,i);pop(l);
   track({l,back:()=>highlight(season-1)},0,PLOTS[r].turn+0.22,0.3,Math.max(9,(tall+4.4)*1.55),new THREE.Vector3(x,(tall+3.4)/2+0.1,z)); // in close, with the whole beam and its name in view
   picked={r,i};
@@ -1936,12 +1962,12 @@ const ready=gltf=>{
   for(const key in groups){
     if(key.startsWith('bar_')){ // the sculpted column gives way to a beam of the same height
       const [,r,i]=key.split('_').map(Number),[x,z]=cell(i),m=new THREE.Mesh(beamShape(r,H(DATA[r][i][1])),beamPaint[r]);
-      m.position.set(x,0,z);m.userData={r,i};beds[r].add(m);picks.push(m);bars.push({g:m,r,i});continue;
+      m.position.set(x,0,z);m.userData={r,i};beds[r].add(m);picks.push(m);bars.push({g:m,r,i});cleared.push(m);continue;
     }
     const g=mergeGeometries(groups[key]);g.computeVertexNormals();
     const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true,side:THREE.DoubleSide}));m.castShadow=m.receiveShadow=true;
     const [kind,r,i]=key.split('_');beds[r].add(m);
-    if(kind==='soil')continue;m.userData={r:+r,i:+i};picks.push(m);faders.push({m:m.material,c:new THREE.Color('#ffffff'),r:+r});
+    if(kind==='soil'){snowy(m.material);continue;}cleared.push(m);m.userData={r:+r,i:+i};picks.push(m);faders.push({m:m.material,c:new THREE.Color('#ffffff'),r:+r});
     const [x,z]=cell(+i),s=SLIM.pit;m.scale.set(s,1,s);m.position.set(x*(1-s),0,z*(1-s));
   }
   DATA.forEach((row,r)=>row.forEach(([n,v],i)=>{
@@ -1954,6 +1980,7 @@ const ready=gltf=>{
     const l=solidSign(n,v>=20000?2:v>=10000?1:0,{gold:money(v),unit:0.032,fit:2.7,far:30,least:0.75,slim:true}); // the best earners glitter
     Object.assign(l.userData,{crop:[r,i],face:PLOTS[r].turn,base:h+1.95,see:()=>visiting>1?0:bright[r]>0.5?(tracking?tracking.l===l?1:0:shown)*(bright[r]*2-1):0});l.position.set(x,h+1.95,z);plants[r+'_'+i]=l;
   }));
+  plantMelons();
   const named={};
   for(const a of animals){
     const b=BEASTS[a.kind];if(named[b.name])continue;named[b.name]=1;
@@ -1986,7 +2013,11 @@ const ready=gltf=>{
     const move=!still.matches;
     const k=move?Math.min(1,Math.max(0,(t-start)/1200)):1,e=1-Math.pow(1-k,3);
     if(!grown){for(const b of bars){const s=Math.max(0.001,e);b.g.scale.y=s;b.g.position.y=0.3*(1-s);}renderer.shadowMap.needsUpdate=true;if(k===1)grown=true;}
-    beamPaint.forEach((m,r)=>m.opacity=(0.35+0.65*bright[r])*(move?0.9+0.1*Math.sin(t/900+r*2):1)); // a slow, gentle pulse
+    beamPaint.forEach((m,r)=>m.opacity=(1-cold.value)*(0.35+0.65*bright[r])*(move?0.9+0.1*Math.sin(t/900+r*2):1)); // a slow, gentle pulse
+    if(cold.value!==wasCold){ // winter clears the fields as the snow comes down, and brings up the Powdermelon bed
+      wasCold=cold.value;const left=Math.max(0,1-wasCold*1.6);for(const c of crops){c.g.scale.setScalar(left+1e-4);c.g.visible=left>0;}for(const m of cleared)m.visible=wasCold<0.9&&(m.material.transparent||left>0);
+      if(melons.g){const up=Math.max(0,wasCold*2-1);melons.g.visible=up>0;melons.g.scale.setScalar(up+1e-4);}
+    }
     for(const c of crops){const h=H(DATA[c.r][c.i][1]);let up=0,turn=0;
       if(c.start){
         const p=Math.min(1,Math.max(0,(performance.now()-c.start)/JUMP));
@@ -2426,13 +2457,14 @@ canvas.addEventListener('pointerup',e=>{
   const someone=ray.intersectObjects([...folk,...treats])[0];
   if(!someone&&visiting===3&&leaper.m.visible&&ray.ray.distanceToPoint(leaper.m.position)<1.5){fish();return;}
   const name3d=ray.intersectObjects(signs.filter(m=>m.visible&&m.parent===scene),false)[0]; // the names can be tapped too
-  const pet=ray.intersectObjects(pets.filter(m=>!shut(m.userData.animal)))[0],crop=ray.intersectObjects(picks)[0];
+  const pet=ray.intersectObjects(pets.filter(m=>!shut(m.userData.animal)))[0],bare=season===4,crop=bare?undefined:ray.intersectObjects(picks)[0],melon=bare&&melons.g&&ray.intersectObjects(melons.picks)[0];
   if(pet&&(!crop||pet.distance<crop.distance)){const a=pet.object.userData.animal;hop(a);showAnimal(a);return;}
   if(name3d&&(!someone||name3d.distance<someone.distance)&&(!crop||name3d.distance<crop.distance)&&(!pet||name3d.distance<pet.distance)){
     const d=name3d.object.userData;
-    if(d.title)document.getElementById('about').click();else if(d.craft)Workshop.open();else if(d.today)Workshop.open({today:true});else if(d.pit)mineView();else if(d.descend)descend();else if(d.dive)fish();else if(d.lake)lakeView();else if(d.hall)hallView();else if(d.tavern)tavernView();else if(d.pen)showHome(d.pen);else if(d.chest>=0)Workshop.open({chest:d.chest});else if(d.season>=0)highlight(d.season);else if(d.crop){show(...d.crop);jump(...d.crop);}else{const n=names.find(n=>n.of===d.pet);hop(n.a);showAnimal(n.a);}
+    if(d.title)document.getElementById('about').click();else if(d.craft)Workshop.open();else if(d.today)Workshop.open({today:true});else if(d.pit)mineView();else if(d.descend)descend();else if(d.dive)fish();else if(d.lake)lakeView();else if(d.hall)hallView();else if(d.tavern)tavernView();else if(d.pen)showHome(d.pen);else if(d.chest>=0)Workshop.open({chest:d.chest});else if(d.season>=0)highlight(d.season);else if(d.melon)showMelon();else if(d.crop){show(...d.crop);jump(...d.crop);}else{const n=names.find(n=>n.of===d.pet);hop(n.a);showAnimal(n.a);}
     return;
   }
+  if(melon&&(!someone||melon.distance<someone.distance)){showMelon();return;}
   const bench=ray.intersectObjects(shopParts)[0],pinned=notice&&ray.intersectObject(notice)[0];
   if(someone&&(!crop||someone.distance<crop.distance)&&(!bench||someone.distance<bench.distance+0.6)){meet(someone.object.userData.folk,someone.object.userData.name);return;}
   if(pinned&&(!crop||pinned.distance<crop.distance)&&(!bench||pinned.distance<bench.distance)){Workshop.open({today:true});return;}
@@ -2448,7 +2480,7 @@ canvas.addEventListener('pointerup',e=>{
   if(inn&&(!crop||inn.distance<crop.distance)){tavernView();return;}
   const home=ray.intersectObjects(buildings)[0];
   if(home&&(!crop||home.distance<crop.distance)){showHome(home.object.userData.pen);return;}
-  const h=crop||ray.intersectObjects(zones)[0];
+  const h=crop||!bare&&ray.intersectObjects(zones)[0];
   if(h){const {r,i}=h.object.userData;show(r,i);jump(r,i);return;}
   const yard=ray.intersectObjects(yards)[0];
   if(yard)showHome(yard.object.userData.pen);else dismiss();
@@ -2462,7 +2494,7 @@ const dig=o=>{if(Mines.isOpen()){Mines.find(o);return;}leave();const from=Math.m
 const visitHall=(room,name)=>{if(Hall.isOpen()){Hall.find(room,name);return;}leave();blackout(()=>{for(const w of[Fishing,Mines,Tavern])if(w.isOpen())w.hide();enterHall(room);Hall.find(room,name);});}; // a room of the Community Center, and one of its bundles
 const flyTo={ // from the Today board, by name
   villager(name){const p=Villagers.find(name);if(p)showVillager(p);},
-  crop(name){const now=Workshop.save?SEASONS.findIndex(s=>s.toLowerCase()===Workshop.save.season):-1,spots=DATA.flatMap((list,r)=>list.flatMap(([n],i)=>n===name?[[r,i]]:[])),to=spots.find(([r])=>r===now)||spots[0];if(to)land(()=>{show(...to);jump(...to);});}, // this season's field, if it grows in more than one
+  crop(name){if(name==='Powdermelon'){land(showMelon);return;}const now=Workshop.save?SEASONS.findIndex(s=>s.toLowerCase()===Workshop.save.season):-1,spots=DATA.flatMap((list,r)=>list.flatMap(([n],i)=>n===name?[[r,i]]:[])),to=spots.find(([r])=>r===now)||spots[0];if(to)land(()=>{show(...to);jump(...to);});}, // this season's field, if it grows in more than one
   fish(name){const f=window.FISH&&Fishing.FISH.find(f=>f.name===name);if(f)swim(f);},
   chest(name){const o=Mines.TREASURE.find(o=>o.name===name);if(o)dig(o);}};
 // where a gift comes from, if it is anywhere here: a field, the water, the mines, an animal or a monster. Gives back the way to it
@@ -2520,6 +2552,7 @@ Workshop.onvisit=(kind,name)=>{if(!diving)flyTo[kind](name);};
   function gather(){ // everything there is to find: {name, what it is, colour, other words that lead to it, go}
     const out=[],add=(name,what,color,also,go)=>out.push({name,key:plain(name),what,color,also:also.filter(a=>a[0]).map(([w,why])=>[plain(w),why]),go});
     DATA.forEach((list,r)=>list.forEach(([n],i)=>{const m=MORE[n];add(n,SEASONS[r]+' crop',TINT[r],[...m.love.split(', ').map(w=>[w,'Loved by '+w]),...m.bundles.replace(/\*|( \([^)]*\))/g,'').split(', ').map(w=>[w,w+' bundle'])],()=>land(()=>{show(r,i);jump(r,i);}));}));
+    add('Powdermelon','Winter crop','#cfeaf5',[['Winter Star','Winter Star bundle']],()=>land(showMelon));
     const met=new Set();for(const a of animals){const b=BEASTS[a.kind];if(met.has(b.name))continue;met.add(b.name);const gives=[b.makes,b.best,b.into].filter(Boolean).map(t=>t.replace(/^\d+ | \d.*$/g,'')).filter(t=>!/^(Large|About)$/.test(t));add(b.name,'Lives in a '+b.home,'#f6c7a0',gives.map(w=>[w,'Gives '+w.toLowerCase()]),()=>land(()=>{const c=animals.find(q=>BEASTS[q.kind]===b)||a;hop(c);showAnimal(c);}));}
     for(const p of pens)add(HOMES[p.side][p.tier][0],'Building',p.side<0?'#ff9d86':'#ffe08a',[],()=>land(()=>showHome(p)));
     if(window.FISH)for(const f of Fishing.FISH)add(f.name,f.legend?'Legendary fish':'Fish',f.legend?'#ffd54f':'#8fd8e8',[[f.bundle||'',f.bundle+' bundle']],()=>swim(f));
