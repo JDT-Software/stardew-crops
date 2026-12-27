@@ -670,23 +670,35 @@ for(let n=0;n<13;n++){
 }
 
 // petals in spring, fireflies in summer, falling leaves in fall
-const BITS=phone?110:230;
+const BITS=phone?110:230,SNOW=phone?380:700; // snow takes more of them
 const DRIFT=[null,
   {colors:['#ffb3d1','#ffd6e6','#ff8fbc','#ffffff'],w:0.34,h:0.05,fall:1.5,blow:2.2,spin:1.6},
   {colors:['#fff27a','#ffe14a','#fffbd0'],w:0.2,h:0.2,fall:0,blow:0,spin:0},
-  {colors:['#e8641b','#f2a01f','#c0391c','#d9861e'],w:0.46,h:0.06,fall:2.4,blow:3.6,spin:2.6}];
-const bits=new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.75),new THREE.MeshBasicMaterial(),BITS);
+  {colors:['#e8641b','#f2a01f','#c0391c','#d9861e'],w:0.46,h:0.06,fall:2.4,blow:3.6,spin:2.6},
+  {colors:['#ffffff','#f4f9ff','#ffffff','#e6f0fb'],w:0.2,h:0.2,fall:2.2,blow:0.7,spin:0.5,snow:true}]; // one for each season: petals, fireflies, leaves and snow
+const bits=new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.75),new THREE.MeshBasicMaterial(),SNOW);
 bits.frustumCulled=false;bits.visible=false;scene.add(bits);
 const flakes=Array.from({length:BITS},()=>({x:(rnd()-0.5)*84,y:rnd()*22,z:(rnd()-0.5)*84,p:rnd()*Math.PI*2,k:0.7+rnd()*0.7}));
+const snow=Array.from({length:SNOW},()=>({x:Math.random(),y:Math.random(),z:Math.random(),p:Math.random()*6.283,k:0.6+Math.random()*0.8})),wrap_=v=>v-Math.floor(v);
 const bit=new THREE.Object3D();
 let drift=0,amount=0,season=0; // season: 0 All, 1 Spring, 2 Summer, 3 Fall, 4 Winter
 function float(t,dt){
   if(still.matches){bits.visible=false;return;}
   if(drift!==season){amount=Math.max(0,amount-dt*2.5);if(amount===0){drift=season;const d=DRIFT[drift],c=new THREE.Color();
-    if(d){for(let n=0;n<BITS;n++)bits.setColorAt(n,c.set(d.colors[n%d.colors.length]));bits.instanceColor.needsUpdate=true;}}}
+    if(d){bits.count=d.snow?SNOW:BITS;for(let n=0;n<bits.count;n++)bits.setColorAt(n,c.set(d.colors[n%d.colors.length]));bits.instanceColor.needsUpdate=true;}}}
   else amount=Math.min(1,amount+dt*0.9);
   const d=DRIFT[drift];bits.visible=!!d&&amount>0;if(!bits.visible)return;
-  const T=t/1000;
+  const T=t/1000;bits.material.color.setScalar(d.snow?1-0.3*night:1);
+  if(d.snow){ // it falls wherever you look: a block of air that grows as you pull back, with the flakes staying put as you turn
+    const c=camera.position,o=controls.target,far=c.distanceTo(o),wide=Math.min(150,Math.max(24,far*1.35)),high=wide*0.5,mx=o.x+(c.x-o.x)*0.3,mz=o.z+(c.z-o.z)*0.3,big=Math.pow(wide/24,0.62)*amount;
+    snow.forEach((f,n)=>{
+      f.y-=d.fall*f.k*dt/high;f.x+=(d.blow+Math.sin(T*0.9+f.p)*0.6)*dt/wide;f.z+=Math.cos(T*0.7+f.p)*0.5*dt/wide;f.y=wrap_(f.y);
+      const x=mx+(wrap_(f.x-mx/wide)-0.5)*wide,z=mz+(wrap_(f.z-mz/wide)-0.5)*wide,y=f.y*high,edge=Math.min(1,(1-f.y)*8,f.y*14); // smaller as they appear and as they land
+      let size=d.w*f.k*big*edge;if(y<7&&within(SHOP,x,z,5.4,4.6))size=0; // dry inside the shed
+      bit.position.set(x,y,z);size*=Math.min(1,c.distanceTo(bit.position)/Math.max(9,far*0.75));bit.rotation.set(T*d.spin+f.p,f.p,0);bit.scale.setScalar(size+1e-4);bit.updateMatrix();bits.setMatrixAt(n,bit.matrix);
+    });
+    bits.instanceMatrix.needsUpdate=true;return;
+  }
   flakes.forEach((f,n)=>{
     let x=f.x,y=f.y,z=f.z,size=amount*f.k;
     if(d.fall){
