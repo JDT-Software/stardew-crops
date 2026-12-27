@@ -323,7 +323,7 @@ Bold means they change. In the pack, `Knight`, `Barbarian` and `Rogue_Hooded` ar
   *Check:* frame rate and triangles at phone size.
 - [x] **4. Ice.** Skipped: ponds don't freeze in the game. The pond and the lake both stay open.
 - [x] **5. Animals indoors.** Move them into their barns and coops. Their names and cards must still work.
-- [ ] **6. The fields.** Clear them, and give Powdermelon a small bed and a card. Say on the card that it isn't sold.
+- [x] **6. The fields.** Clear them, and give Powdermelon a small bed and a card. Say on the card that it isn't sold.
 - [ ] **7. Join it up.** Open Fishing in winter when Winter is picked. Open the farm in the save's own season. Update the README.
 
 ## 7. The smaller ones
