@@ -339,9 +339,36 @@ scene.add(sky);
 
 // the land around the field: built from simple shapes
 const G=-0.35;
+// winter: snow settles on every face that looks up, in the shader, so it needs no models of its own
+const cold={value:0}; // 0 to 1
+function snowy(m,{least=0.42,shrink=0,wither=0}={}){ // least: how far up a face must look; shrink: gone in winter; wither: turns to straw
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,{cold,least:{value:least},shrink:{value:shrink},wither:{value:wither}});
+    s.vertexShader='attribute float dry;varying float vDry;uniform float cold;uniform float shrink;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvDry=dry;transformed*=1.0-cold*shrink;');
+    s.fragmentShader='varying float vDry;uniform float cold;uniform float least;uniform float wither;\n'+s.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.42,0.32,0.17),cold*wither);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.86,0.92,1.0),0.94*cold*(1.0-vDry)*smoothstep(least,least+0.14,inverseTransformDirection(normal,viewMatrix).y));`);};
+  return m;
+}
+const CELL=0.2;
+function shelter(g){ // marks the faces with something above them, like a porch floor, so they stay free of snow
+  const p=g.attributes.position.array,top=new Map(),key=(x,z)=>Math.floor(x/CELL)*4096+Math.floor(z/CELL);
+  for(let n=0;n<p.length;n+=9){
+    const [ax,ay,az,bx,by,bz,cx,cy,cz]=p.subarray(n,n+9),d=(bz-cz)*(ax-cx)+(cx-bx)*(az-cz);if(Math.abs(d)<1e-6)continue; // upright, so it covers nothing
+    for(let i=Math.floor(Math.min(ax,bx,cx)/CELL);i*CELL<=Math.max(ax,bx,cx);i++)for(let j=Math.floor(Math.min(az,bz,cz)/CELL);j*CELL<=Math.max(az,bz,cz);j++){
+      const x=(i+0.5)*CELL-cx,z=(j+0.5)*CELL-cz,u=((bz-cz)*x+(cx-bx)*z)/d,v=((cz-az)*x+(ax-cx)*z)/d;if(u<0||v<0||u+v>1)continue;
+      const k=i*4096+j,y=u*ay+v*by+(1-u-v)*cy;if(!(top.get(k)>=y))top.set(k,y);
+    }
+  }
+  const dry=new Float32Array(p.length/3);
+  for(let n=0;n<p.length;n+=9){let under=0;
+    for(const [u,v,w] of[[0.34,0.33,0.33],[0.6,0.2,0.2],[0.2,0.6,0.2],[0.2,0.2,0.6]])if(top.get(key(u*p[n]+v*p[n+3]+w*p[n+6],u*p[n+2]+v*p[n+5]+w*p[n+8]))>u*p[n+1]+v*p[n+4]+w*p[n+7]+0.35)under++;
+    dry.fill(under/4,n/3,n/3+3);}
+  g.setAttribute('dry',new THREE.BufferAttribute(dry,1));return g;
+}
+const BARE=['cloud','water','deep','clod','ground','#a8a29a','#d9b866']; // no snow on these: the sky, the water, the beds, and ground that is white already
 const paints={};
 const paint=c=>{ // a colour, or the name of a row in LOOK that changes with the season
-  if(!paints[c]){paints[c]=new THREE.MeshLambertMaterial({color:LOOK[c]?'#ffffff':c,flatShading:true});if(LOOK[c])paints[c].color=blend[c];}
+  if(!paints[c]){paints[c]=new THREE.MeshLambertMaterial({color:LOOK[c]?'#ffffff':c,flatShading:true});if(LOOK[c])paints[c].color=blend[c];if(!BARE.includes(c))snowy(paints[c]);}
   return paints[c];
 };
 function put(shape,c,x,y,z){const m=new THREE.Mesh(shape,paint(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;scene.add(m);return m;}
@@ -404,7 +431,7 @@ for(const k in faces){
   faces[k].forEach((p,n)=>{pos.push(p[0],p[1]+G,p[2]);if(n%3===0){const [x,y,z]=p,wave=Math.sin(x*0.21+Math.sin(z*0.17)*2)*Math.cos(z*0.23-x*0.05),s=k==='ground'?0.965+wave*0.055+rnd()*0.06:k==='rock'?0.84+(Math.sin(y*1.5+x*0.05)>0?0.12:0)+rnd()*0.16:0.9+wave*0.05+rnd()*0.16;for(let m=0;m<9;m++)col.push(s);}});
   const g=new THREE.BufferGeometry();
   g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();
-  const m=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true});m.color=blend[k];
+  const m=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true});m.color=blend[k];if(k==='rock')snowy(m,{least:0.5});
   const mesh=new THREE.Mesh(g,m);mesh.receiveShadow=true;scene.add(mesh);
 }
 put(new THREE.CircleGeometry(400,40),'ground',0,G-1,0).rotation.x=-Math.PI/2;
@@ -430,13 +457,13 @@ function piece(name,set='SCENERY'){
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeVertexNormals();
   return cut_[name]=g;
 }
-const carvedPaint=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true});
-function setOut(names,list,shadow,paint_=carvedPaint){ // share the places out between the versions of a piece, so no two neighbours match
+const carvedPaint=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true}),outside=snowy(carvedPaint.clone()),gone=()=>snowy(carvedPaint.clone(),{shrink:1}); // outside: the same paint, but snow settles on it
+function setOut(names,list,shadow,paint_=outside){ // share the places out between the versions of a piece, so no two neighbours match
   if(!window.SCENERY)return[];
   return names.flatMap((name,k)=>{const mine=list.filter((_,n)=>n%names.length===k);if(!mine.length)return[];const m=many(piece(name),mine,'#ffffff',shadow);m.receiveShadow=true;m.material=paint_;return[m];});
 }
 const dice_=q=>{const v=Math.sin(q[0]*12.99+q[2]*78.23)*437.58;return v-Math.floor(v);};
-const tinted=look=>{const m=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true});m.color=blend[look];return m;};
+const tinted=look=>{const m=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true});m.color=blend[look];return snowy(m);};
 const POSTS=['post0','post1','post2','post3'],RAILS=['rail0','rail1','rail2','rail3','rail4'];
 // flowers: {name: places}. The real models, in their own colours. Each is petals on a stem, kept apart so the petals can open and close
 const FLOWERS=['tulip','dandelion','daffodil'],noFlowers=()=>Object.fromEntries(FLOWERS.map(n=>[n,[]]));
@@ -446,13 +473,14 @@ const HEADS={tulip:[0.01,0.5,0.02],dandelion:[-0.02,0.46,0.03],daffodil:[0.02,0.
 function petals(n){ // the petals grow out of the stem in the shader, starting in the middle of the farm and spreading outwards
   if(petalPaint[n])return petalPaint[n];
   const m=petalPaint[n]=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true});
-  m.onBeforeCompile=s=>{Object.assign(s.uniforms,{opening,head:{value:new THREE.Vector3(...HEADS[n])},middle:{value:new THREE.Vector2(CENTRE.x,CENTRE.z)}});
-    s.vertexShader='uniform float opening;uniform vec3 head;uniform vec2 middle;\n'+s.vertexShader.replace('#include <begin_vertex>',`float away=distance(instanceMatrix[3].xz,middle)/60.0;
-      vec3 transformed=head+(position-head)*mix(0.22,1.0,smoothstep(0.0,1.0,opening*1.8-away*0.8));`);};
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,{opening,cold,head:{value:new THREE.Vector3(...HEADS[n])},middle:{value:new THREE.Vector2(CENTRE.x,CENTRE.z)}});
+    s.vertexShader='uniform float opening;uniform float cold;uniform vec3 head;uniform vec2 middle;\n'+s.vertexShader.replace('#include <begin_vertex>',`float away=distance(instanceMatrix[3].xz,middle)/60.0;
+      vec3 transformed=head+(position-head)*mix(0.22,1.0,smoothstep(0.0,1.0,opening*1.8-away*0.8));transformed*=1.0-cold;`);};
   return m;
 }
+const stems=gone();
 function plant(beds){
-  for(const n in beds){setOut([n+'stem'],beds[n],false);setOut([n],beds[n],false,petals(n));}
+  for(const n in beds){setOut([n+'stem'],beds[n],false,stems);setOut([n],beds[n],false,petals(n));}
   for(let n=0;n<108;n++)rnd(); // the gems that stood here before used this many, so everything after them stays where it was
 }
 // a run of fence from one corner to another, in steps of about two: [posts], [rails]
@@ -529,7 +557,7 @@ const wooded=(x,z)=>!clear(x,z,2.6)&&!inPen(x,z,3)&&Math.hypot(x/74,z/54)>1;
   });
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();
   const m=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true});m.color=blend.path;const mesh=new THREE.Mesh(g,m);mesh.receiveShadow=true;scene.add(mesh);
-  bricks.sort((a,b)=>dice_(a)-dice_(b));setOut(['brick0','brick1','brick0','brick2','brick1','brick3'],bricks,false);
+  bricks.sort((a,b)=>dice_(a)-dice_(b));setOut(['brick0','brick1','brick0','brick2','brick1','brick3'],bricks,false,carvedPaint); // the paths are kept swept
   for(const k in fringe){fringe[k]=fringe[k].filter(([x,,z])=>!lateLanes.some(l=>l.pts.some(p=>Math.hypot(x-p.x,z-p.z)<l.wide)));const m=many(coneUp(3),fringe[k],k);if(phone)m.count=m.count*0.6|0;}
 }
 seed=786185126; // keeps the grass, trees and bushes where they have always been
@@ -618,7 +646,7 @@ for(let n=0;n<520;n++){
 }
 inWay.push(many(new THREE.CylinderGeometry(0.28,0.5,1,6,1,true).translate(0,0.5,0),trunks,'#6d4320',true));
 for(const k in leaves)inWay.push(many(k==='pine'?skirt():blob(),leaves[k],k,k!=='pine'));
-many(gem(),fruit,'#d8402f');
+many(gem(),fruit,'#d8402f').material=snowy(new THREE.MeshLambertMaterial({color:'#d8402f',flatShading:true}),{shrink:1});
 for(const k in distant)many(gem(),distant[k],k);
 
 // pen fences, with rails between the posts
@@ -642,9 +670,10 @@ for(const k in distant)many(gem(),distant[k],k);
 }
 // duck pond with an uneven shore and lily pads
 const shore=(size,wob)=>new THREE.Shape(Array.from({length:12},(_,n)=>{const a=n/12*Math.PI*2,r=size+Math.sin(a*3+1)*wob+Math.cos(a*2)*wob;return new THREE.Vector2(Math.cos(a)*r,Math.sin(a)*r);}));
+const pads=snowy(new THREE.MeshLambertMaterial({color:'#4f9e30',flatShading:true}),{shrink:1}); // lily pads die back in winter
 const flat=(shape,c,y)=>{const m=put(new THREE.ExtrudeGeometry(shape,{depth:0.12,bevelEnabled:false}),c,POND.x,y,POND.z);m.rotation.x=-Math.PI/2;m.castShadow=false;return m;};
 flat(shore(POND.r+0.45,0.2),'#d8b57c',G-0.03);flat(shore(POND.r,0.2),'water',G+0.02);flat(shore(POND.r-0.75,0.25),'deep',G+0.04);
-many(new THREE.CylinderGeometry(0.5,0.5,1,7),[[POND.x+1.4,G+0.17,POND.z+1.4,0.9,0.06,0.8],[POND.x-1.4,G+0.17,POND.z-1.7,0.8,0.06,0.8,1.1]],'#4f9e30');
+many(new THREE.CylinderGeometry(0.5,0.5,1,7),[[POND.x+1.4,G+0.17,POND.z+1.4,0.9,0.06,0.8],[POND.x-1.4,G+0.17,POND.z-1.7,0.8,0.06,0.8,1.1]],'#4f9e30').material=pads;
 many(gem(),Array.from({length:13},(_,n)=>{const a=n/13*Math.PI*2+rnd()*0.2;return[POND.x+Math.cos(a)*3.6,G+0.1,POND.z+Math.sin(a)*3.6,0.5+rnd()*0.4,0.35+rnd()*0.3,0.5+rnd()*0.4,0.9+rnd()*0.2,rnd()*6];}),'#9aa0a6',!phone);
 // the lake, with a dock to dive from
 const lakeParts=[];
@@ -653,8 +682,8 @@ const lakeParts=[];
     const m=put(new THREE.ExtrudeGeometry(sh,{depth:0.12,bevelEnabled:false}),c,LAKE.x,y,LAKE.z);m.rotation.x=-Math.PI/2;m.castShadow=false;lakeParts.push(m);};
   bank(0.6,'#d8b57c',G-0.03);bank(0,'water',G+0.02);bank(-1.3,'deep',G+0.04);
   many(gem(),Array.from({length:30},(_,n)=>{const a=n/30*Math.PI*2+rnd()*0.15,front=Math.sin(a)>0.86;return[LAKE.x+Math.cos(a)*(LAKE.w+0.7),front?G-0.6:G+0.12,LAKE.z+Math.sin(a)*(LAKE.d+0.7),0.6+rnd()*0.6,0.4+rnd()*0.4,0.6+rnd()*0.5,0.85+rnd()*0.3,rnd()*6];}).filter(([x,,z])=>Math.hypot(x-LAKE.shells[0],z-LAKE.shells[1])>1.5),'#9aa0a6',!phone);
-  many(new THREE.ConeGeometry(0.5,1,4).translate(0,0.5,0),Array.from({length:40},(_,n)=>{const a=Math.PI*(1.05+0.9*(n/40))+rnd()*0.1;return[LAKE.x+Math.cos(a)*(LAKE.w-0.3),G,LAKE.z+Math.sin(a)*(LAKE.d-0.3),0.16,1+rnd()*1.1,0.16,0.85+rnd()*0.3,rnd()*6,(rnd()-0.5)*0.3];}).filter(([x,,z])=>Math.hypot(x-LAKE.shells[0],z-LAKE.shells[1])>2.2),'#6f9a3a'); // none in front of whoever is picking shells
-  many(new THREE.CylinderGeometry(0.5,0.5,1,8),[[-6,-1.6,1.3],[-4.9,-0.7,0.9],[6.2,-2.2,1.2],[7,-0.9,1],[-7,1.2,0.8]].map(([x,z,w])=>[LAKE.x+x,G+0.18,LAKE.z+z,w,0.06,w,0.9+rnd()*0.2]),'#4f9e30');
+  many(new THREE.ConeGeometry(0.5,1,4).translate(0,0.5,0),Array.from({length:40},(_,n)=>{const a=Math.PI*(1.05+0.9*(n/40))+rnd()*0.1;return[LAKE.x+Math.cos(a)*(LAKE.w-0.3),G,LAKE.z+Math.sin(a)*(LAKE.d-0.3),0.16,1+rnd()*1.1,0.16,0.85+rnd()*0.3,rnd()*6,(rnd()-0.5)*0.3];}).filter(([x,,z])=>Math.hypot(x-LAKE.shells[0],z-LAKE.shells[1])>2.2),'#6f9a3a').material=snowy(new THREE.MeshLambertMaterial({color:'#6f9a3a',flatShading:true}),{wither:1}); // none in front of whoever is picking shells
+  many(new THREE.CylinderGeometry(0.5,0.5,1,8),[[-6,-1.6,1.3],[-4.9,-0.7,0.9],[6.2,-2.2,1.2],[7,-0.9,1],[-7,1.2,0.8]].map(([x,z,w])=>[LAKE.x+x,G+0.18,LAKE.z+z,w,0.06,w,0.9+rnd()*0.2]),'#4f9e30').material=pads;
   const box=new THREE.BoxGeometry(1,1,1),deck=many(box,Array.from({length:13},(_,n)=>[LAKE.x+(rnd()-0.5)*0.12,G+0.42,LAKE.z+LAKE.d+0.9-n*0.44,2.1,0.12,0.38,0.86+rnd()*0.26,(rnd()-0.5)*0.05]),'#b07b45',true);
   many(new THREE.CylinderGeometry(0.5,0.5,1,6),[-1,1].flatMap(x=>[0.6,-1.9,-4.2].map(z=>[LAKE.x+x,G+0.35,LAKE.z+LAKE.d+z,0.24,1.1,0.24])),'#7a4d28',true);
   lakeParts.push(deck);
@@ -769,6 +798,7 @@ function weather(t,dt){
     const far=camera.position.distanceTo(controls.target),steep=(camera.position.y-controls.target.y)/far;
     titled+=((visiting||tracking||PLOTS[season-1]||far<52||steep>0.78?0:1)-titled)*k;
   }
+  {const to=season===4?1:0;cold.value=still.matches?to:cold.value+Math.max(-dt*0.5,Math.min(dt*0.5,to-cold.value));} // about two seconds to turn white
   opening.value=still.matches?BLOOM[season]:opening.value+Math.max(-dt*0.4,Math.min(dt*0.4,BLOOM[season]-opening.value)); // about two seconds from bud to flower
   if(!still.matches)glint.value=t/1000%3600;
   if(!still.matches)clouds.rotation.y=t/260000;
@@ -1217,7 +1247,7 @@ function coopShape(tier){
 }
 const shine=new THREE.MeshBasicMaterial({vertexColors:true}); // windows and lamps, lit from inside
 const panes=shine.clone();afterDark.push([panes,'#b4c3cc']); // the ones on the farm, which are only glass by day
-function raise([parts,glow,top]){const m=clump(parts),g=clump(glow);g.material=panes;g.raycast=()=>{};m.add(g);m.userData.top=top;return m;}
+function raise([parts,glow,top]){const m=clump(parts),g=clump(glow);m.material=outside;shelter(m.geometry);g.material=panes;g.raycast=()=>{};m.add(g);m.userData.top=top;return m;}
 { // odds and ends in the grass: stumps, fallen logs, mushrooms, ferns, mossy boulders and drifts of flowers
   const p=[],taken=[],set=[],free=(x,z,pad)=>!clear(x,z,pad)&&!inPen(x,z,pad+0.6)&&!facing(x,z)&&!taken.some(([a,b,r])=>Math.hypot(x-a,z-b)<r+pad),find=(pad,wide=150,deep=124)=>{for(let n=0;n<60;n++){const x=(rnd()-0.5)*wide,z=(rnd()-0.5)*deep;if(free(x,z,pad)){taken.push([x,z,pad]);set.push([p.length,forHall(x,z,1)]);return[x,landY(x,z),z];}}return null;};
   const shroom=(x,y,z,k,c)=>p.push([tube(5),'#f3e6cf',x,y+0.1*k,z,0.09*k,0.22*k,0.09*k],[new THREE.ConeGeometry(0.5,1,7),c,x,y+0.25*k,z,0.32*k,0.18*k,0.32*k],[nub(),'#fff6e6',x+0.06*k,y+0.29*k,z+0.05*k,0.05*k,0.03*k,0.05*k]);
@@ -1229,7 +1259,7 @@ function raise([parts,glow,top]){const m=clump(parts),g=clump(glow);g.material=p
   const boulder=(x,z,k,n)=>{const y=landY(x,z);for(const [a,b,w,h] of[[0,0,1.6,1.15],[0.95,0.35,0.95,0.7]])p.push([rough(new THREE.IcosahedronGeometry(0.5,1),0.14),(u,v,w_)=>v>0.27?vary('#86a85c',u*9+w_*7,0.12):vary('#99979a',u*7+v*5+w_*3,0.1),x+a*k,y+h*k*0.26,z+b*k,w*k,h*k,w*k*0.85,0,n+a*5]);};
   GROVES.forEach(([a,b,r],n)=>{const s=n%2?1:-1,x=a+s*r*0.75,z=b+r*0.8;if(clear(x,z,1)||inPen(x,z,1.4)||facing(x,z)||forHall(x,z,1))return;taken.push([x,z,1.2]);set.push([p.length,false]);boulder(x,z,0.8+speckle(n,4,2)*0.6,n);if(!phone||n%2)fern(x-s*0.9,landY(x,z),z+0.5,1);if(n%3===0)shroom(x-s*0.3,landY(x,z),z+1,1,'#d8553f');});
   for(let n=set.length;n--;)if(set[n][1])p.splice(set[n][0],(n+1<set.length?set[n+1][0]:Infinity)-set[n][0]); // whatever landed where the hall stands
-  const m=clump(p);m.castShadow=!phone;m.receiveShadow=true;scene.add(m);
+  const m=clump(p);m.material=snowy(carvedPaint.clone(),{least:0.12});m.castShadow=!phone;m.receiveShadow=true;scene.add(m);
   const drift=noFlowers();
   for(let n=0;n<(phone?18:38);n++){const g=n<GROVES.length?GROVES[n]:0,q=g?[g[0]-(n%2?1:-1)*g[2]*0.5,0,g[1]+g[2]+1.2]:find(1.1,136,108);if(!q)continue;q[1]=landY(q[0],q[2]);if(g&&(clear(q[0],q[2],0.6)||inPen(q[0],q[2],1)||facing(q[0],q[2])))continue;const k=FLOWERS[n%3],big=g?(phone?12:26):9;for(let j=0;j<big;j++){const a=j*2.4,d=(g?(phone?0.66:0.5):0.36)*Math.sqrt(j),x=q[0]+Math.cos(a)*d,z=q[2]+Math.sin(a)*d,h=(g?0.5:0.32)+rnd()*0.34;if(clear(x,z,0.05))continue;drift[k].push(flower(x,q[1],z,h,0.92+rnd()*0.16,rnd()*6));}}
   { // small clumps along the paths and at the corners of the fences. They roll their own dice, so nothing else moves
@@ -1261,17 +1291,17 @@ const pitParts=[];
 }
 // the Community Center: each room you finish mends its own part of the outside. Without a save it is still run down
 const MENDS={'Crafts Room':'halldoor',Pantry:'hallgarden','Fish Tank':'hallpanes','Boiler Room':'hallchimney','Bulletin Board':'hallwalls',Vault:'hallroof'};
-const hall=window.SCENERY?new THREE.Mesh(piece('hall'),carvedPaint):null,hallLight=hall&&new THREE.Mesh(piece('halllight'),panes);let hallLook='';
+const hall=window.SCENERY?new THREE.Mesh(piece('hall'),outside):null,hallLight=hall&&new THREE.Mesh(piece('halllight'),panes);let hallLook='';
 if(hall){hall.position.set(HALL.x,landY(HALL.x,HALL.z),HALL.z);hall.rotation.y=HALL.turn;hall.castShadow=hall.receiveShadow=true;hall.add(hallLight);scene.add(hall);mend(null);}
 const tavernPanes=panes.clone();afterDark.push([tavernPanes,'#b4c3cc']);
-const tavern=window.SCENERY?new THREE.Mesh(piece('tavern'),carvedPaint):null;
+const tavern=window.SCENERY?new THREE.Mesh(shelter(piece('tavern')),outside):null;
 if(tavern){tavern.position.set(TAVERN.x,landY(TAVERN.x,TAVERN.z),TAVERN.z);tavern.rotation.y=TAVERN.turn;tavern.castShadow=tavern.receiveShadow=true;tavern.add(new THREE.Mesh(piece('tavernlight'),tavernPanes));scene.add(tavern);pool(...out(TAVERN,0,6),13);}
 function mend(save){
   if(!hall)return;
   const rooms=save&&save.rooms||{},parts=Object.entries(MENDS).map(([room,part])=>part+(rooms[room]&&rooms[room].done>=rooms[room].total?1:0));
   if(parts.join()===hallLook)return;
   if(hallLook)hall.geometry.dispose();
-  hallLook=parts.join();hall.geometry=mergeGeometries(['hall',...parts].map(n=>piece(n)));hallLight.visible=parts.includes('hallpanes1');
+  hallLook=parts.join();hall.geometry=shelter(mergeGeometries(['hall',...parts].map(n=>piece(n))));hallLight.visible=parts.includes('hallpanes1');
 }
 const ROOM={cow:1.2,browncow:1.2,ostrich:0.8,goat:0.8,sheep:0.8,pig:0.95,hen:0.35,voidhen:0.35,goldhen:0.35,duck:0.45,dino:0.8,rabbit:0.45}; // personal space
 const buildings=[],yards=[];
@@ -1324,7 +1354,7 @@ function stock(save){ // set out one chest for each of yours, in its own colour
   const list=save?save.chests.slice(0,8):Array.from({length:4},()=>({}));
   list.forEach((c,n)=>{
     const [x,z,turn]=STANDS[n],[wx,wz]=out(SHOP,x,z),g=new THREE.Group(),parts=chestShape(c.color,!save||c.items.length>0);g.position.set(wx,G,wz);g.rotation.y=SHOP.turn+turn;scene.add(g);
-    for(const m of parts){m.castShadow=m.receiveShadow=true;m.userData.chest=save?n:-1;g.add(m);shopParts.push(m);}
+    parts[1].material=outside;for(const m of parts){m.castShadow=m.receiveShadow=true;m.userData.chest=save?n:-1;g.add(m);shopParts.push(m);}
     let l=null;if(save){l=solidSign(c.name,0,{gold:c.items.length+(c.items.length===1?' kind':' kinds'),unit:0.026,fit:1.75,far:20,least:0.6,slim:true});Object.assign(l.userData,{chest:n,face:SHOP.turn,base:G+1.6,see:()=>tracking?0:pets_});l.position.set(wx,G+1.6,wz);}
     chests.push({g,parts,lid:parts[1],l,open:0});
   });
@@ -1332,7 +1362,7 @@ function stock(save){ // set out one chest for each of yours, in its own colour
 }
 function lids(dt){chests.forEach((c,n)=>{const to=n===chosen?1:0;if(Math.abs(to-c.open)<0.002)return;c.open+=(to-c.open)*(still.matches?1:1-Math.exp(-dt*9));c.lid.rotation.x=-1.25*c.open;if(c.l)c.l.userData.base=G+1.6+c.open*0.75;});}
 // the notice board beside the shed: tap it to see what matters today in your save
-const BOARD=out(SHOP,7.55,2.2),notice=window.SCENERY?new THREE.Mesh(piece('notice'),carvedPaint):null;
+const BOARD=out(SHOP,7.55,2.2),notice=window.SCENERY?new THREE.Mesh(shelter(piece('notice')),outside):null;
 if(notice){notice.position.set(BOARD[0],landY(...BOARD),BOARD[1]);notice.rotation.y=SHOP.turn-0.16;notice.scale.setScalar(0.92);notice.castShadow=notice.receiveShadow=true;scene.add(notice);}
 const SPLITS=[[15.6,41.6,[17.5,33],[3,38],[16,48]],[15,16.2,[12.4,9],[3,11],[14,22]],[-18.6,-10.6,[-9.5,-20],[-25,-17],[-19.5,-6]],[27.8,-14.4,[32.5,-10.4],[30.4,-23],[18,-13.5]],[-19.6,-41.8,[-26,-50],[-10,-44.5],[-28,-41]],[6.4,-50.4,[5.2,-57],[22,-49],[-3,-47.5]]];
 { // lamps and signposts along the lanes; the lanterns burn warmer in the fall
