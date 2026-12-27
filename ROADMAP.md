@@ -316,7 +316,7 @@ Bold means they change. In the pack, `Knight`, `Barbarian` and `Rogue_Hooded` ar
 
 **Facts:** almost nothing grows outside. Powdermelon takes 7 days, gives up to 3 harvests a season and sells for 60g. Its seeds aren't sold in shops. Winter Seeds and Fiber Seeds also take 7 days. Bee houses make no honey, and animals can't go outside. Source: [Winter](https://stardewvalleywiki.com/Winter)
 
-- [ ] **1. The button and the light.** Add a fifth column to `LOOK` and `LIGHT`, and Winter in the Season panel. Only colours change.
+- [x] **1. The button and the light.** Add a fifth column to `LOOK` and `LIGHT`, and Winter in the Season panel. Only colours change.
   *Check:* the five seasons still fit in the Season panel on a phone, and the other four looks are unchanged. Try it at noon, 6 PM and midnight.
 - [ ] **2. Snow falling.** Add snowflakes to `DRIFT`.
 - [ ] **3. Snow on things.** White tops on roofs, trees, fences and rocks. Try it in the shader first, using which way each face points, so no new models are needed.
